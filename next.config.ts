@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 // one value per build, compiled into the bundle and served as app-version.json; next dev evaluates this file more than once, so keep the first
-process.env.NEXT_PUBLIC_BUILD_TIME ??= new Date().toISOString();
+const buildTime = (process.env.NEXT_PUBLIC_BUILD_TIME ??=
+  new Date().toISOString());
 
 const PUBLIC_CACHE = [
   {
@@ -23,6 +24,10 @@ const REGISTRY_CACHE = [
 ];
 
 const nextConfig: NextConfig = {
+  deploymentId:
+    process.env.NODE_ENV === "production"
+      ? buildTime.replace(/[^\w-]/g, "")
+      : undefined,
   async headers() {
     return [
       {
