@@ -8,7 +8,7 @@ import { motion, useReducedMotion } from "motion/react";
 import useMeasure from "react-use-measure";
 import CopyButton from "@/components/CopyButton";
 import HeroGlassEntry from "@/components/HeroGlassEntry";
-import { sweepFrom, sweepPage } from "@/components/liquid-glass/glass-sweep";
+import { SWEEP, sweepFrom, sweepPage } from "@/components/liquid-glass/glass-sweep";
 import { REGISTRY_URL, registryItemUrl } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/components/i18n/I18nProvider";
@@ -16,12 +16,12 @@ import { useI18n } from "@/components/i18n/I18nProvider";
 const INSTALL_COMMAND = `npx shadcn@latest add ${registryItemUrl("fluid-orb")}`;
 const REGISTRY_BASE = REGISTRY_URL.replace("{name}.json", "");
 const TUNE = {
-  gather: 450,
-  beat: 140,
-  snap: 260,
+  tones: 0.15,
+  linger: 0.3,
   sink: 1,
+  beat: 380,
   ripple: 0,
-  wave: { travel: 1.15, rimStrength: 0, hairlineOpacity: 0, particleCount: 0 },
+  wave: { rimStrength: 0, hairlineOpacity: 0, particleCount: 0 },
 };
 const DOCS_RENDER_TIMEOUT = 3000;
 
@@ -51,9 +51,10 @@ function waitForDocs(navigate: () => void, signal: AbortSignal) {
 async function playFallbackWave(
   { x, y }: { x: number; y: number },
   signal: AbortSignal,
+  navigate: () => Promise<void>,
 ) {
   const ring = document.createElement("div");
-  if (typeof ring.animate !== "function") return;
+  if (typeof ring.animate !== "function") return navigate();
 
   const radius = Math.hypot(
     Math.max(x, window.innerWidth - x),
@@ -81,8 +82,11 @@ async function playFallbackWave(
   );
   const cancel = () => animation.cancel();
   signal.addEventListener("abort", cancel, { once: true });
+  const finished = animation.finished.catch(() => {}).finally(() => ring.remove());
   try {
-    await animation.finished;
+    await animation.ready;
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+    if (!signal.aborted) await Promise.all([navigate(), finished]);
   } catch {
     // leaving the page cancels the animation
   } finally {
@@ -129,56 +133,67 @@ export default function HeroCta() {
   const { m, href } = useI18n();
   const router = useRouter();
   const quickStart = useRef<HTMLAnchorElement>(null);
-  const opening = useRef<AbortController | null>(null);
+  const opening = useRef<{ controller: AbortController; navigating: boolean } | null>(null);
   const [sliderKey, setSliderKey] = useState(0);
   const destination = href("/components");
 
   useEffect(() => {
-    const cancel = () => {
-      opening.current?.abort();
-      opening.current = null;
-    };
     const restore = (event: PageTransitionEvent) => {
       if (event.persisted) setSliderKey((key) => key + 1);
     };
-    window.addEventListener("pagehide", cancel);
     window.addEventListener("pageshow", restore);
     return () => {
-      window.removeEventListener("pagehide", cancel);
       window.removeEventListener("pageshow", restore);
-      cancel();
+      if (!opening.current?.navigating) opening.current?.controller.abort();
     };
   }, []);
 
+  useEffect(() => {
+    router.prefetch(destination);
+  }, [router, destination]);
+
   async function openDocs(origin: Element, holdConfirmation = false) {
     if (opening.current) return;
-    const attempt = new AbortController();
+    const attempt = { controller: new AbortController(), navigating: false };
     opening.current = attempt;
-    const { signal } = attempt;
-    router.prefetch(destination);
-    const work = holdConfirmation
-      ? new Promise<void>((resolve) => window.setTimeout(resolve, TUNE.gather))
-      : Promise.resolve();
-    const isActive = () => !signal.aborted && origin.isConnected;
-    const navigate = async () => {
-      if (!isActive()) return;
-      setSliderKey((key) => key + 1);
-      await waitForDocs(() => router.push(destination), signal);
+    const { signal } = attempt.controller;
+    const cancel = () => attempt.controller.abort();
+    const cleanup = () => {
+      window.removeEventListener("popstate", cancel);
+      window.removeEventListener("pagehide", cancel);
+      signal.removeEventListener("abort", cleanup);
       if (opening.current === attempt) opening.current = null;
     };
+    window.addEventListener("popstate", cancel);
+    window.addEventListener("pagehide", cancel);
+    signal.addEventListener("abort", cleanup, { once: true });
+    router.prefetch(destination);
+    const work = holdConfirmation
+      ? new Promise<void>((resolve) => window.setTimeout(resolve, SWEEP.gather))
+      : Promise.resolve();
+    const navigate = async () => {
+      if (attempt.navigating || signal.aborted || !origin.isConnected) return;
+      attempt.navigating = true;
+      setSliderKey((key) => key + 1);
+      await waitForDocs(() => router.push(destination), signal);
+    };
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      void navigate();
+      await navigate().finally(cleanup);
       return;
     }
 
     const source = sweepFrom(origin, "center");
     const finishOpening = async (played: boolean) => {
-      if (!played) {
-        await work;
-        if (!isActive()) return;
-        await playFallbackWave(source.at, signal);
+      try {
+        if (attempt.navigating || signal.aborted) return;
+        if (played) {
+          await navigate();
+        } else if (origin.isConnected) {
+          await playFallbackWave(source.at, signal, navigate);
+        }
+      } finally {
+        cleanup();
       }
-      await navigate();
     };
     let started = false;
     try {
@@ -189,6 +204,7 @@ export default function HeroCta() {
         tune: TUNE,
         work,
         signal,
+        change: navigate,
         onFinish: (played) => void finishOpening(played),
       });
     } catch (error) {
@@ -248,6 +264,7 @@ export default function HeroCta() {
         <Link
           ref={quickStart}
           href={destination}
+          prefetch
           onNavigate={(event) => {
             if (!quickStart.current) return;
             event.preventDefault();

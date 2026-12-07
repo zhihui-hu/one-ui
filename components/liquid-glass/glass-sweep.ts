@@ -793,6 +793,7 @@ function turnBehindWave({ point, keep, under, span, above, work, change, onFinis
     if (phase === 'run') leave()
   }
   const run = () => {
+    if (finished) return
     runAt = performance.now()
     breakFrom = now.gather
     phase = 'run'
@@ -800,6 +801,7 @@ function turnBehindWave({ point, keep, under, span, above, work, change, onFinis
   /** The wave over the page that is there, with no old page to carry: the new one took too long, or the browser gave no transition. */
   const alone = (changed: Promise<unknown>) =>
     changed.catch(() => {}).then(() => {
+      if (finished) return
       leave()
       two = false
       take(0, 'content')
@@ -822,18 +824,19 @@ function turnBehindWave({ point, keep, under, span, above, work, change, onFinis
     let changed: Promise<unknown> = Promise.resolve()
     let late = false
     const vt = document.startViewTransition(async () => {
-      changed = Promise.resolve().then(change)
+      changed = Promise.resolve().then(() => { if (!finished) return change() })
       late = !(await Promise.race([changed.then(() => true, () => true), wait(FREEZE).then(() => false)]))
       // The new page is there, under the browser's picture of the old one: its own picture is taken now.
-      if (!late) {
+      if (!finished && !late) {
         two = take(1, 'revealed')
         unname(unnamed)
       }
     })
     transition = vt
-    vt.finished.catch(() => {}).then(settle)
+    vt.finished.catch(() => {}).then(() => { if (transition === vt) settle() })
     vt.ready.then(
       () => {
+        if (finished) return
         if (late) {
           vt.skipTransition()
           void alone(changed)
@@ -863,7 +866,10 @@ function turnBehindWave({ point, keep, under, span, above, work, change, onFinis
     lean?.end()
     lean = null
     sunk.end()
-    transition?.skipTransition()
+    if (transition) {
+      transition.skipTransition()
+      settle()
+    }
     uncut()
     if (!renderer.lost) renderer.clear()
     canvas.remove()
@@ -888,7 +894,7 @@ function turnBehindWave({ point, keep, under, span, above, work, change, onFinis
 
   engine.drive(() => {
     if (finished || !playing) return false
-    if ((!change || phase === 'run') && renderer.lost) {
+    if ((!change || signal || phase === 'run') && renderer.lost) {
       finish(false)
       return false
     }
@@ -1307,6 +1313,7 @@ export function sweepPage({ at: point, keep, under = keep, span, above, tune, wo
     if (phase === 'run') leave()
   }
   const run = () => {
+    if (finished) return
     runAt = performance.now()
     rampFrom = now.strength
     breakFrom = now.gather
@@ -1328,19 +1335,21 @@ export function sweepPage({ at: point, keep, under = keep, span, above, tune, wo
     let changed: Promise<unknown> = Promise.resolve()
     let late = false
     const vt = document.startViewTransition(async () => {
-      changed = Promise.resolve().then(change)
+      changed = Promise.resolve().then(() => { if (!finished) return change() })
       late = !(await Promise.race([changed.then(() => true, () => true), wait(FREEZE).then(() => false)]))
-      if (!late) unname(unnamed)
+      if (!finished && !late) unname(unnamed)
     })
     transition = vt
-    vt.finished.catch(() => {}).then(settle)
+    vt.finished.catch(() => {}).then(() => { if (transition === vt) settle() })
     vt.ready.then(
       () => {
+        if (finished) return
         // A page that took too long is not waited for under a still picture: the band runs over it
         // once it is there, with no pictures to cut, so the lean goes as the page comes.
         if (late) {
           vt.skipTransition()
           changed.catch(() => {}).then(() => {
+            if (finished) return
             leave()
             requestAnimationFrame(run)
           })
@@ -1396,6 +1405,7 @@ export function sweepPage({ at: point, keep, under = keep, span, above, tune, wo
       // No transition after all (the browser skipped it): the band still runs, over the new page.
       () =>
         changed.catch(() => {}).then(() => {
+          if (finished) return
           leave()
           run()
         }),
@@ -1411,7 +1421,10 @@ export function sweepPage({ at: point, keep, under = keep, span, above, tune, wo
     lean?.end()
     lean = null
     sunk.end()
-    transition?.skipTransition()
+    if (transition) {
+      transition.skipTransition()
+      settle()
+    }
     canvas.remove()
     playing = false
     if (pressed) {
@@ -1434,7 +1447,7 @@ export function sweepPage({ at: point, keep, under = keep, span, above, tune, wo
 
   engine.drive(() => {
     if (finished || !playing) return false
-    if (!change && gl.isContextLost()) {
+    if ((!change || signal) && gl.isContextLost()) {
       finish(false)
       return false
     }
