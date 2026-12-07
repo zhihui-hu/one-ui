@@ -3,6 +3,10 @@ import type { NextConfig } from "next";
 // one value per build, compiled into the bundle and served as app-version.json; next dev evaluates this file more than once, so keep the first
 const buildTime = (process.env.NEXT_PUBLIC_BUILD_TIME ??=
   new Date().toISOString());
+const deploymentId =
+  process.env.NODE_ENV === "production"
+    ? process.env.NEXT_DEPLOYMENT_ID || buildTime.replace(/[^\w-]/g, "")
+    : undefined;
 
 const PUBLIC_CACHE = [
   {
@@ -24,12 +28,19 @@ const REGISTRY_CACHE = [
 ];
 
 const nextConfig: NextConfig = {
-  deploymentId:
-    process.env.NODE_ENV === "production"
-      ? buildTime.replace(/[^\w-]/g, "")
-      : undefined,
+  deploymentId,
   async headers() {
     return [
+      // opennext cache interception bypasses next's navigation response headers.
+      ...(deploymentId
+        ? [
+            {
+              source: "/:path*",
+              has: [{ type: "header" as const, key: "rsc", value: "1" }],
+              headers: [{ key: "x-nextjs-deployment-id", value: deploymentId }],
+            },
+          ]
+        : []),
       {
         source: "/:dir(logos|assets|fonts)/:path*",
         headers: PUBLIC_CACHE,
