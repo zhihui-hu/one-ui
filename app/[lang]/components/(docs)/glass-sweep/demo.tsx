@@ -45,7 +45,7 @@ export default function Demo() {
 
   return (
     <section
-      className={`grid h-full place-items-center overflow-hidden px-6 ${revealed ? "bg-[#fff0e4] dark:bg-[#32221d]" : "bg-background"}`}
+      className={`absolute inset-0 grid place-items-center overflow-hidden rounded-[inherit] px-6 [corner-shape:inherit] ${revealed ? "bg-[#fff0e4] dark:bg-[#32221d]" : "bg-card"}`}
     >
       <div className="relative flex w-full max-w-sm flex-col items-center gap-7 text-center">
         <h2

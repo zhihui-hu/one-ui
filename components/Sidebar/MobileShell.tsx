@@ -16,7 +16,7 @@ export default function MobileShell({
   const item = useActiveComponent();
 
   return (
-    <div className="no-scrollbar h-full overflow-y-auto">
+    <div className="no-scrollbar h-full overflow-x-hidden overflow-y-auto">
       <div className="flex flex-col gap-2 pb-2">
         <div className={cn(CARD, "relative h-[88svh] shrink-0 p-4")}>
           <MobileSidebar />

@@ -1,26 +1,49 @@
 "use client";
 
-import { useState } from "react";
-import dynamic from "next/dynamic";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Squircle } from "@squircle-js/react";
 import { motion, useReducedMotion } from "motion/react";
 import useMeasure from "react-use-measure";
 import CopyButton from "@/components/CopyButton";
+import HeroGlassEntry from "@/components/HeroGlassEntry";
+import {
+  SWEEP,
+  sweepFrom,
+  sweepPage,
+} from "@/components/liquid-glass/glass-sweep";
 import { REGISTRY_URL, registryItemUrl } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/components/i18n/I18nProvider";
 
 const INSTALL_COMMAND = `npx shadcn@latest add ${registryItemUrl("fluid-orb")}`;
 const REGISTRY_BASE = REGISTRY_URL.replace("{name}.json", "");
-const HeroGlassEntry = dynamic(() => import("./HeroGlassEntry"), {
-  ssr: false,
-});
+const TUNE = { edge: 30, tones: 0.15, linger: 0.3, sink: 1, beat: 380 };
+const SWEEP_START_TIMEOUT = SWEEP.gather + TUNE.beat + SWEEP.snap + 1000;
+const SUCCESS_HOLD_WITHOUT_SWEEP = 520;
+const DOCS_RENDER_TIMEOUT = 3000;
 
 const spring = { type: "spring", stiffness: 300, damping: 22 } as const;
 
 const GROW_PX = 18;
 const SIDE_SHIFT = GROW_PX / 2;
+
+function waitForDocs(navigate: () => void) {
+  return new Promise<void>((resolve) => {
+    const finish = () => {
+      observer.disconnect();
+      window.clearTimeout(timeout);
+      resolve();
+    };
+    const observer = new MutationObserver(() => {
+      if (document.getElementById("component-docs")) finish();
+    });
+    const timeout = window.setTimeout(finish, DOCS_RENDER_TIMEOUT);
+    observer.observe(document.body, { childList: true, subtree: true });
+    navigate();
+  });
+}
 
 function StretchSquircleBg({
   hovered,
@@ -58,11 +81,70 @@ export default function HeroCta() {
   const [hovered, setHovered] = useState<"pill" | "cta" | null>(null);
   const shift = (px: number) => (reduceMotion ? 0 : px);
   const { m, href } = useI18n();
+  const router = useRouter();
+  const quickStart = useRef<HTMLAnchorElement>(null);
+  const fallback = useRef<number | undefined>(undefined);
+  const opening = useRef(false);
+  const destination = href("/components");
+
+  useEffect(() => {
+    return () => {
+      window.clearTimeout(fallback.current);
+      opening.current = false;
+    };
+  }, []);
+
+  async function openDocs(origin: Element, holdConfirmation = false) {
+    if (opening.current) return;
+    opening.current = true;
+    router.prefetch(destination);
+    const work = holdConfirmation
+      ? new Promise<void>((resolve) => window.setTimeout(resolve, SWEEP.gather))
+      : Promise.resolve();
+    let navigating = false;
+    const navigate = () => {
+      if (navigating || !origin.isConnected) return;
+      navigating = true;
+      return waitForDocs(() => router.push(destination)).finally(() => {
+        opening.current = false;
+      });
+    };
+    if (
+      sweepPage({
+        ...sweepFrom(origin, "center"),
+        under: null,
+        colors: null,
+        tune: TUNE,
+        work,
+        change: () => {
+          window.clearTimeout(fallback.current);
+          return navigate();
+        },
+      })
+    ) {
+      // keep navigation available if the rendering context disappears
+      fallback.current = window.setTimeout(() => {
+        if (!navigating && origin.isConnected) {
+          navigating = true;
+          window.location.assign(destination);
+        }
+      }, SWEEP_START_TIMEOUT);
+      return work;
+    }
+
+    if (!holdConfirmation || reduceMotion) {
+      void navigate();
+      return;
+    }
+    await work;
+    if (!origin.isConnected) return;
+    fallback.current = window.setTimeout(navigate, SUCCESS_HOLD_WITHOUT_SWEEP);
+  }
 
   return (
     <div className="mt-7 flex min-w-[min(21rem,calc(100vw-3rem))] flex-col items-center justify-center gap-x-3 gap-y-4 sm:flex-row sm:flex-wrap md:mt-10 md:min-w-104 md:gap-y-5">
       <div className="mb-6 flex h-(--hero-slide-height) w-full basis-full items-center justify-center [--hero-slide-height:4rem] min-[375px]:[--hero-slide-height:5rem] md:mb-9">
-        <HeroGlassEntry />
+        <HeroGlassEntry onOpenDocs={(slider) => openDocs(slider, true)} />
       </div>
       <motion.div
         initial={false}
@@ -104,7 +186,13 @@ export default function HeroCta() {
           bgClassName="bg-primary transition-colors duration-150 ease-out group-hover:bg-primary-hover"
         />
         <Link
-          href={href("/components")}
+          ref={quickStart}
+          href={destination}
+          onNavigate={(event) => {
+            if (!quickStart.current) return;
+            event.preventDefault();
+            void openDocs(quickStart.current);
+          }}
           className="relative flex h-12 items-center px-6 text-sm font-semibold font-rund text-primary-foreground"
         >
           {m.home.quickStart}
