@@ -11,7 +11,14 @@ import {
 } from "@/components/liquid-glass/glass-sweep";
 
 const COLORS = ["#6c2f24", "#e76032", "#f8ad76", "#ffe5c6"];
-const TUNE = { gather: 400, beat: 140, snap: 300, sink: 1 };
+const TUNE = {
+  gather: 400,
+  beat: 140,
+  snap: 300,
+  sink: 1,
+  ripple: 0,
+  wave: { rimStrength: 0, hairlineOpacity: 0 },
+};
 
 export default function Demo() {
   const { m } = useI18n();

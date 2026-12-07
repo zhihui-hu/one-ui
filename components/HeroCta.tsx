@@ -8,20 +8,21 @@ import { motion, useReducedMotion } from "motion/react";
 import useMeasure from "react-use-measure";
 import CopyButton from "@/components/CopyButton";
 import HeroGlassEntry from "@/components/HeroGlassEntry";
-import {
-  SWEEP,
-  sweepFrom,
-  sweepPage,
-} from "@/components/liquid-glass/glass-sweep";
+import { sweepFrom, sweepPage } from "@/components/liquid-glass/glass-sweep";
 import { REGISTRY_URL, registryItemUrl } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/components/i18n/I18nProvider";
 
 const INSTALL_COMMAND = `npx shadcn@latest add ${registryItemUrl("fluid-orb")}`;
 const REGISTRY_BASE = REGISTRY_URL.replace("{name}.json", "");
-const TUNE = { edge: 30, tones: 0.15, linger: 0.3, sink: 1, beat: 380 };
-const SWEEP_START_TIMEOUT = SWEEP.gather + TUNE.beat + SWEEP.snap + 1000;
-const SUCCESS_HOLD_WITHOUT_SWEEP = 520;
+const TUNE = {
+  gather: 450,
+  beat: 140,
+  snap: 260,
+  sink: 1,
+  ripple: 0,
+  wave: { travel: 1.15, rimStrength: 0, hairlineOpacity: 0, particleCount: 0 },
+};
 const DOCS_RENDER_TIMEOUT = 3000;
 
 const spring = { type: "spring", stiffness: 300, damping: 22 } as const;
@@ -29,11 +30,12 @@ const spring = { type: "spring", stiffness: 300, damping: 22 } as const;
 const GROW_PX = 18;
 const SIDE_SHIFT = GROW_PX / 2;
 
-function waitForDocs(navigate: () => void) {
+function waitForDocs(navigate: () => void, signal: AbortSignal) {
   return new Promise<void>((resolve) => {
     const finish = () => {
       observer.disconnect();
       window.clearTimeout(timeout);
+      signal.removeEventListener("abort", finish);
       resolve();
     };
     const observer = new MutationObserver(() => {
@@ -41,8 +43,52 @@ function waitForDocs(navigate: () => void) {
     });
     const timeout = window.setTimeout(finish, DOCS_RENDER_TIMEOUT);
     observer.observe(document.body, { childList: true, subtree: true });
+    signal.addEventListener("abort", finish, { once: true });
     navigate();
   });
+}
+
+async function playFallbackWave(
+  { x, y }: { x: number; y: number },
+  signal: AbortSignal,
+) {
+  const ring = document.createElement("div");
+  if (typeof ring.animate !== "function") return;
+
+  const radius = Math.hypot(
+    Math.max(x, window.innerWidth - x),
+    Math.max(y, window.innerHeight - y),
+  );
+  ring.setAttribute("aria-hidden", "true");
+  Object.assign(ring.style, {
+    position: "fixed",
+    pointerEvents: "none",
+    zIndex: "2147483000",
+    left: `${x - radius}px`,
+    top: `${y - radius}px`,
+    width: `${radius * 2}px`,
+    height: `${radius * 2}px`,
+    borderRadius: "50%",
+    border: "3px solid var(--primary)",
+  });
+  document.body.append(ring);
+  const animation = ring.animate(
+    [
+      { transform: "scale(0.03)", opacity: 0.85 },
+      { transform: "scale(1)", opacity: 0 },
+    ],
+    { duration: 580, easing: "cubic-bezier(0.2, 0.65, 0.25, 1)" },
+  );
+  const cancel = () => animation.cancel();
+  signal.addEventListener("abort", cancel, { once: true });
+  try {
+    await animation.finished;
+  } catch {
+    // leaving the page cancels the animation
+  } finally {
+    signal.removeEventListener("abort", cancel);
+    ring.remove();
+  }
 }
 
 function StretchSquircleBg({
@@ -83,68 +129,82 @@ export default function HeroCta() {
   const { m, href } = useI18n();
   const router = useRouter();
   const quickStart = useRef<HTMLAnchorElement>(null);
-  const fallback = useRef<number | undefined>(undefined);
-  const opening = useRef(false);
+  const opening = useRef<AbortController | null>(null);
+  const [sliderKey, setSliderKey] = useState(0);
   const destination = href("/components");
 
   useEffect(() => {
+    const cancel = () => {
+      opening.current?.abort();
+      opening.current = null;
+    };
+    const restore = (event: PageTransitionEvent) => {
+      if (event.persisted) setSliderKey((key) => key + 1);
+    };
+    window.addEventListener("pagehide", cancel);
+    window.addEventListener("pageshow", restore);
     return () => {
-      window.clearTimeout(fallback.current);
-      opening.current = false;
+      window.removeEventListener("pagehide", cancel);
+      window.removeEventListener("pageshow", restore);
+      cancel();
     };
   }, []);
 
   async function openDocs(origin: Element, holdConfirmation = false) {
     if (opening.current) return;
-    opening.current = true;
+    const attempt = new AbortController();
+    opening.current = attempt;
+    const { signal } = attempt;
     router.prefetch(destination);
     const work = holdConfirmation
-      ? new Promise<void>((resolve) => window.setTimeout(resolve, SWEEP.gather))
+      ? new Promise<void>((resolve) => window.setTimeout(resolve, TUNE.gather))
       : Promise.resolve();
-    let navigating = false;
-    const navigate = () => {
-      if (navigating || !origin.isConnected) return;
-      navigating = true;
-      return waitForDocs(() => router.push(destination)).finally(() => {
-        opening.current = false;
-      });
+    const isActive = () => !signal.aborted && origin.isConnected;
+    const navigate = async () => {
+      if (!isActive()) return;
+      setSliderKey((key) => key + 1);
+      await waitForDocs(() => router.push(destination), signal);
+      if (opening.current === attempt) opening.current = null;
     };
-    if (
-      sweepPage({
-        ...sweepFrom(origin, "center"),
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      void navigate();
+      return;
+    }
+
+    const source = sweepFrom(origin, "center");
+    const finishOpening = async (played: boolean) => {
+      if (!played) {
+        await work;
+        if (!isActive()) return;
+        await playFallbackWave(source.at, signal);
+      }
+      await navigate();
+    };
+    let started = false;
+    try {
+      started = sweepPage({
+        ...source,
         under: null,
         colors: null,
         tune: TUNE,
         work,
-        change: () => {
-          window.clearTimeout(fallback.current);
-          return navigate();
-        },
-      })
-    ) {
-      // keep navigation available if the rendering context disappears
-      fallback.current = window.setTimeout(() => {
-        if (!navigating && origin.isConnected) {
-          navigating = true;
-          window.location.assign(destination);
-        }
-      }, SWEEP_START_TIMEOUT);
-      return work;
+        signal,
+        onFinish: (played) => void finishOpening(played),
+      });
+    } catch (error) {
+      console.warn("[one-ui] Glass sweep unavailable", error);
     }
-
-    if (!holdConfirmation || reduceMotion) {
-      void navigate();
-      return;
-    }
-    await work;
-    if (!origin.isConnected) return;
-    fallback.current = window.setTimeout(navigate, SUCCESS_HOLD_WITHOUT_SWEEP);
+    if (!started) void finishOpening(false);
+    return work;
   }
 
   return (
     <div className="mt-7 flex min-w-[min(21rem,calc(100vw-3rem))] flex-col items-center justify-center gap-x-3 gap-y-4 sm:flex-row sm:flex-wrap md:mt-10 md:min-w-104 md:gap-y-5">
       <div className="mb-6 flex h-(--hero-slide-height) w-full basis-full items-center justify-center [--hero-slide-height:4rem] min-[375px]:[--hero-slide-height:5rem] md:mb-9">
-        <HeroGlassEntry onOpenDocs={(slider) => openDocs(slider, true)} />
+        <HeroGlassEntry
+          key={sliderKey}
+          onOpenDocs={(slider) => openDocs(slider, true)}
+        />
       </div>
       <motion.div
         initial={false}
