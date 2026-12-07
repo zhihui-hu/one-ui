@@ -11,6 +11,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import FluidWave from "./FluidWave";
+import NavLogo from "./NavLogo";
 import { GithubLogo, OneIpLogo, type LogoProps } from "./logos";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import { GUIDE_PATHS } from "@/lib/guide-pages";
@@ -117,7 +118,7 @@ export default function Footer() {
             href={href("/")}
             className="flex h-fit w-fit items-center gap-2.5"
           >
-            <img src="/logos/oneui-stack.svg" alt="" className="size-7 shrink-0" />
+            <NavLogo className="size-7" />
             <span className="font-runde text-2xl font-bold tracking-tight">
               One UI
             </span>
@@ -149,7 +150,7 @@ export default function Footer() {
         <div className="selection-contrast flex flex-col gap-4 pb-8 text-xs text-white/90 [text-shadow:0_1px_2px_rgb(0_35_74_/_0.7)] sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3">
           <span className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
             <span className={ICON_LINK}>
-              <img src="/logos/oneui-stack.svg" alt="" className={ICON} />
+              <NavLogo className="size-3.5" />
               One UI &copy; {new Date().getFullYear()}
             </span>
             <span
