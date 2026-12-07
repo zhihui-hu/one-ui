@@ -1,6 +1,6 @@
 One UI is a shadcn registry built with Next.js, Tailwind CSS, and TypeScript. Every component is animated with Motion, honors `prefers-reduced-motion`, and installs straight into your codebase. You own the code: no package to depend on, restyle anything.
 
-One UI is free. Sponsorship keeps it that way. See the tiers at [ui.huzhihui.com/sponsors](https://ui.huzhihui.com/sponsors).
+One UI is free. For sponsorship inquiries, visit [ui.huzhihui.com/sponsors](https://ui.huzhihui.com/sponsors).
 
 ## Quick start
 

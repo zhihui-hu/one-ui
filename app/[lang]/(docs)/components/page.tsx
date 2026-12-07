@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Footer from "@/components/Footer";
 import ComponentCard from "@/components/gallery/ComponentCard";
-import GooeyNavbar from "@/components/GooeyNavbar";
 import {
   components,
   gallerySections,
@@ -44,11 +43,9 @@ export default async function ComponentsIndexPage({ params }: LocaleParams) {
           __html: JSON.stringify(componentsJsonLd(lang)),
         }}
       />
-      <GooeyNavbar />
-
       <main
         id="component-docs"
-        className="mx-auto w-full max-w-6xl flex-1 px-5 pb-16 pt-32 sm:px-6 md:pt-40"
+        className="mx-auto w-full max-w-6xl px-1 pb-16 pt-14 sm:px-6"
       >
         <header className="flex flex-col items-center gap-3 text-center">
           <h1 className="max-w-2xl text-balance font-runde text-2xl font-bold tracking-tight sm:text-3xl md:text-4xl">
@@ -77,7 +74,7 @@ export default async function ComponentsIndexPage({ params }: LocaleParams) {
           <section
             key={section.id}
             id={section.id}
-            className="mt-14 scroll-mt-28 first:mt-10"
+            className="mt-10 scroll-mt-6"
           >
             <h2 className="font-runde text-lg font-semibold tracking-tight sm:text-xl">
               {m.common.categories[section.id]}{" "}
@@ -88,7 +85,7 @@ export default async function ComponentsIndexPage({ params }: LocaleParams) {
               </span>
             </h2>
 
-            <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {section.items.map((item) => (
                 <ComponentCard key={item.href} item={item} />
               ))}

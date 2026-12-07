@@ -36,9 +36,9 @@ function varyByLocale(response: NextResponse) {
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const { lang, path } = splitLocale(pathname);
+  const url = new URL(request.url);
 
   if (path === "/sitemap") {
-    const url = request.nextUrl.clone();
     url.pathname = "/sitemap.xml";
     return NextResponse.redirect(url, 308);
   }
@@ -46,7 +46,6 @@ export function proxy(request: NextRequest) {
   const prefixed = pathname !== path;
 
   if (prefixed && lang === DEFAULT_LOCALE) {
-    const url = request.nextUrl.clone();
     url.pathname = path;
     return NextResponse.redirect(url);
   }
@@ -54,13 +53,11 @@ export function proxy(request: NextRequest) {
 
   const preferred = preferredLocale(request);
   if (preferred !== DEFAULT_LOCALE) {
-    const url = request.nextUrl.clone();
     url.pathname =
       pathname === "/" ? `/${preferred}` : `/${preferred}${pathname}`;
     return varyByLocale(NextResponse.redirect(url));
   }
 
-  const url = request.nextUrl.clone();
   url.pathname = `/${DEFAULT_LOCALE}${pathname === "/" ? "" : pathname}`;
   return varyByLocale(NextResponse.rewrite(url));
 }

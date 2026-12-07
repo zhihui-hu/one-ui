@@ -1,7 +1,11 @@
 {
   "nav": {
     "home": "首页",
+    "docs": "文档",
     "components": "组件",
+    "changelog": "更新日志",
+    "ai": "AI 接入",
+    "sponsors": "赞助",
     "openMenu": "打开菜单",
     "closeMenu": "关闭菜单"
   },

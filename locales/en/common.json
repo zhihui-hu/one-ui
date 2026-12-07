@@ -1,7 +1,11 @@
 {
   "nav": {
     "home": "Home",
+    "docs": "Docs",
     "components": "Components",
+    "changelog": "Changelog",
+    "ai": "For AI",
+    "sponsors": "Sponsors",
     "openMenu": "Open menu",
     "closeMenu": "Close menu"
   },

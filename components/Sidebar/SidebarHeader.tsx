@@ -19,7 +19,7 @@ export default function SidebarHeader({
 }) {
   const { href } = useI18n();
   return (
-    <div className="flex shrink-0 flex-col gap-3">
+    <div className="flex shrink-0 flex-col gap-2">
       <div className="flex min-h-9 items-center justify-between gap-2 pl-11">
         <Link
           href={href("/")}

@@ -1,0 +1,125 @@
+{
+  "contents": "文档",
+  "getStarted": "入门",
+  "resources": "资源",
+  "commitHistory": "查看提交记录",
+  "llmsDescription": "供 AI 工具读取的纯文本组件目录与安装说明。",
+  "pages": {
+    "introduction": {
+      "title": "介绍",
+      "description": "One UI 是开源 shadcn 组件库，包含 React 动效组件和 Liquid Glass 控件。",
+      "sections": [
+        {
+          "id": "browse",
+          "heading": "浏览组件",
+          "body": "在<components>组件目录</components>按分类浏览，可以查看交互演示、参数、用法和源码。"
+        },
+        {
+          "id": "own",
+          "heading": "在自己的项目里使用",
+          "body": "CLI 会把组件文件复制到你的项目，你可以直接修改样式和交互。先看<installation>安装指南</installation>，也可以配置 <ai>shadcn MCP</ai> 从编辑器添加组件。"
+        }
+      ]
+    },
+    "installation": {
+      "title": "安装",
+      "description": "使用 shadcn CLI 把 One UI 组件添加到 React 项目。",
+      "sections": [
+        {
+          "id": "setup",
+          "heading": "配置 shadcn",
+          "body": "准备一个已配置 Tailwind CSS 和 shadcn 的 React 项目。如果还没有 components.json，按项目框架查看 <shadcn>shadcn 安装说明</shadcn>。"
+        },
+        {
+          "id": "install",
+          "heading": "安装第一个组件",
+          "body": "在项目根目录运行下面的命令安装流体光球。每个<components>组件页面</components>都有对应的安装命令和使用示例。"
+        },
+        {
+          "id": "registry",
+          "heading": "配置 @one-ui 命名空间",
+          "body": "把这段配置合并到 components.json。保留 URL 中的 {name}，CLI 会用你选择的组件名称替换它。"
+        },
+        {
+          "id": "short-command",
+          "heading": "按名称安装",
+          "body": "配置后可以运行下面的短命令。<ai>MCP 接入指南</ai>也使用同一个命名空间。"
+        }
+      ]
+    },
+    "building": {
+      "title": "搭建界面",
+      "description": "用 One UI 组合出控件清晰、交互一致的页面。",
+      "sections": [
+        {
+          "id": "layout",
+          "heading": "先确定页面层次",
+          "body": "让正文区域便于阅读，把玻璃材质用在标签页、悬浮操作等位于内容上方的控件。组合前先到<components>组件目录</components>试一下交互。"
+        },
+        {
+          "id": "controls",
+          "heading": "对齐控件尺寸",
+          "body": "同一行工具栏里的控件使用一致的高度、图标尺寸和间距。给纯图标按钮加上可访问的名称，操作含义需要说明时保留文字。"
+        },
+        {
+          "id": "review",
+          "heading": "检查完整页面",
+          "body": "检查窄屏、键盘操作和减少动态效果。分别在浅色和深色背景确认玻璃控件的对比度，再按需调整<theming>主题</theming>。"
+        }
+      ]
+    },
+    "theming": {
+      "title": "主题",
+      "description": "把 One UI 组件融入项目已有的颜色、表面和外观设置。",
+      "sections": [
+        {
+          "id": "colors",
+          "heading": "设置语义颜色",
+          "body": "很多组件使用 --background、--foreground、--primary 和 --accent 等 shadcn 变量。在全局样式表里调整这些变量，再检查 :root 和 .dark 两套配色。"
+        },
+        {
+          "id": "glass",
+          "heading": "在实际背景上调玻璃效果",
+          "body": "把玻璃控件放到将要使用的页面背景上预览。可以优先使用<components>组件页面</components>列出的参数，需要更细的调整时直接编辑安装到项目的源码。"
+        }
+      ]
+    },
+    "changelog": {
+      "title": "更新日志",
+      "description": "记录 One UI 新增的组件、站点改进和问题修复。",
+      "sections": [
+        {
+          "id": "2026-12-07",
+          "heading": "2026 年 12 月 7 日",
+          "body": "新增玻璃滑块、玻璃标签页和形变弹出层。优化从首页进入组件目录的玻璃波纹转场，修复移动端 API 表格溢出，并更新搜索元数据和站点图标。"
+        },
+        {
+          "id": "2026-11-25",
+          "heading": "2026 年 11 月 25 日",
+          "body": "注册表新增更新提示和应用信息组件。优化滚动进度组件的长章节列表和标签。"
+        },
+        {
+          "id": "2026-11-24",
+          "heading": "2026 年 11 月 24 日",
+          "body": "导入组件注册表和预览，接入 Cloudflare Workers 部署。新增公开流量统计页，汇总 Cloudflare、Google Analytics、Search Console 和 Bing 的数据。"
+        }
+      ]
+    },
+    "sponsors": {
+      "title": "赞助",
+      "description": "支持 One UI 和开源 React 组件的持续维护。",
+      "sections": [
+        {
+          "id": "sponsors",
+          "heading": "赞助致谢",
+          "body": "目前暂无公开赞助名单。"
+        },
+        {
+          "id": "contact",
+          "heading": "联系作者",
+          "body": "如果你或你的团队有意赞助组件开发和维护，欢迎联系 <email>ui@huzhihui.com</email>。也可以前往<github>源码仓库</github>了解项目。"
+        }
+      ]
+    }
+  }
+}

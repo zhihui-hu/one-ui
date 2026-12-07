@@ -1,6 +1,6 @@
 import SidebarShell from "@/components/Sidebar/SidebarShell";
 
-export default function ComponentsLayout({
+export default function DocumentationLayout({
   children,
 }: {
   children: React.ReactNode;

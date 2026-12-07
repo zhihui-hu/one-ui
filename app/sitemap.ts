@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { components } from "@/lib/components";
+import { GUIDE_PATHS } from "@/lib/guide-pages";
 import { LOCALES, localizePath } from "@/lib/i18n/config";
 import { SITE_URL } from "@/lib/site";
 
@@ -24,6 +25,10 @@ const ENTRIES: Entry[] = [
     changeFrequency: "daily",
     priority: 0.4,
   },
+  ...Object.values(GUIDE_PATHS).map((path) => ({
+    path,
+    changeFrequency: "monthly" as const,
+  })),
   ...(["/privacy", "/terms", "/dmca"] as const).map((path) => ({
     path,
     lastModified: new Date("2026-11-24"),

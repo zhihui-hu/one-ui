@@ -1,6 +1,6 @@
 "use client";
 
-import { useActiveComponent } from "@/components/i18n/useComponents";
+import { useActiveComponent, useLocalPath } from "@/components/i18n/useComponents";
 import { cn } from "@/lib/utils";
 import MobileSidebar from "./MobileSidebar";
 import DescriptionContent from "../Description/DescriptionContent";
@@ -14,20 +14,36 @@ export default function MobileShell({
   children: React.ReactNode;
 }) {
   const item = useActiveComponent();
+  const pathname = useLocalPath();
+  const isPreview = pathname.startsWith("/components/");
 
   return (
-    <div className="no-scrollbar h-full overflow-x-hidden overflow-y-auto">
+    <div
+      key={pathname}
+      className="no-scrollbar h-full overflow-x-hidden overflow-y-auto"
+    >
       <div className="flex flex-col gap-2 pb-2">
-        <div className={cn(CARD, "relative h-[88svh] shrink-0 p-4")}>
+        <div
+          className={cn(
+            CARD,
+            "relative shrink-0 p-4",
+            isPreview
+              ? "h-[88svh]"
+              : "min-h-[calc(100svh-1rem)] border border-border bg-background",
+          )}
+        >
           <MobileSidebar />
           {children}
         </div>
 
-        <div className={cn(CARD, "p-4")}></div>
-
-        <div className={cn(CARD, "p-6")}>
-          <DescriptionContent item={item} showSourceHint={false} />
-        </div>
+        {isPreview && (
+          <>
+            <div className={cn(CARD, "p-4")}></div>
+            <div className={cn(CARD, "p-6")}>
+              <DescriptionContent item={item} showSourceHint={false} />
+            </div>
+          </>
+        )}
 
         {item?.registry && (
           <div className={cn(CARD, "p-6")}>

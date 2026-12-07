@@ -216,7 +216,7 @@ export default function HeroCta() {
 
   return (
     <div className="mt-7 flex min-w-[min(21rem,calc(100vw-3rem))] flex-col items-center justify-center gap-x-3 gap-y-4 sm:flex-row sm:flex-wrap md:mt-10 md:min-w-104 md:gap-y-5">
-      <div className="mb-6 flex h-(--hero-slide-height) w-full basis-full items-center justify-center [--hero-slide-height:4rem] min-[375px]:[--hero-slide-height:5rem] md:mb-9">
+      <div className="mb-8 flex h-(--hero-slide-height) w-full basis-full items-center justify-center [--hero-slide-height:4rem] min-[375px]:[--hero-slide-height:5rem] md:mb-[120px]">
         <HeroGlassEntry
           key={sliderKey}
           onOpenDocs={(slider) => openDocs(slider, true)}

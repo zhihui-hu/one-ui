@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import SidebarNav from "./SidebarNav";
 import SidebarHeader from "./SidebarHeader";
+import SidebarPreferences from "./SidebarPreferences";
 import SidebarScroll from "./SidebarScroll";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import { cn } from "@/lib/utils";
@@ -58,12 +59,13 @@ export default function MobileSidebar() {
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
               transition={{ type: "spring", stiffness: 320, damping: 34 }}
-              className="fixed inset-y-0 left-0 z-50 flex w-72 max-w-full flex-col rounded-r-3xl border-r border-sidebar-border bg-sidebar p-3.5 text-sidebar-foreground"
+              className="fixed inset-y-0 left-0 z-50 flex w-68 max-w-full flex-col rounded-r-3xl border-r border-sidebar-border bg-sidebar p-3 text-sidebar-foreground"
             >
               <SidebarHeader onNavigate={() => setOpen(false)} />
-              <SidebarScroll className="mt-4 min-h-0 flex-1">
+              <SidebarScroll className="mt-3 min-h-0 flex-1">
                 <SidebarNav onNavigate={() => setOpen(false)} />
               </SidebarScroll>
+              <SidebarPreferences />
             </motion.div>
           </>
         )}

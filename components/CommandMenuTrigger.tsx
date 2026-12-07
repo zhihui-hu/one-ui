@@ -40,7 +40,7 @@ export function CommandMenuTrigger({
         onClick?.();
         openCommandMenu();
       }}
-      className="flex h-9 w-full cursor-pointer items-center gap-2 rounded-full border border-sidebar-border bg-sidebar-accent/50 px-3 text-left text-sm text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground focus-visible:outline-2 focus-visible:outline-sidebar-ring"
+      className="flex h-8 w-full cursor-pointer items-center gap-2 rounded-full border border-sidebar-border bg-sidebar-accent/50 px-2.5 text-left text-[13px] text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground focus-visible:outline-2 focus-visible:outline-sidebar-ring"
     >
       <SearchIcon className="size-4 shrink-0" />
       <span className="flex-1">{m.common.search.label}</span>

@@ -29,6 +29,8 @@ const REGISTRY_CACHE = [
 
 const nextConfig: NextConfig = {
   deploymentId,
+  // keep the loopback origin used by the dev server for internal rewrites.
+  skipProxyUrlNormalize: process.env.NODE_ENV === "development",
   async headers() {
     return [
       // opennext cache interception bypasses next's navigation response headers.

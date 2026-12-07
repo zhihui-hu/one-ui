@@ -1,21 +1,23 @@
 "use client";
 
-import { Fragment, useEffect, useState } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
+import { ChevronDown } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import ComponentNavigation from "@/components/ComponentNavigation";
+import DocumentationNavigation from "@/components/DocumentationNavigation";
 import GitHubLink, { GithubIcon } from "@/components/GitHubLink";
 import NavLogo from "@/components/NavLogo";
 import ThemeToggle from "@/components/ThemeToggle";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import LanguageSelect from "@/components/i18n/LanguageSelect";
 import { useLocalPath } from "@/components/i18n/useComponents";
+import { GUIDE_PATHS } from "@/lib/guide-pages";
 import { SITE_REPO } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
-const LINKS = [
-  { key: "home", href: "/" },
-  { key: "components", href: "/components" },
-] as const;
+type Group = "docs" | "components";
+type NavigationLink = { path: string; label: string };
 
 const pill =
   "rounded-full border border-black/[0.06] bg-white shadow-sm dark:border-transparent dark:border-apple dark:bg-neutral-900";
@@ -24,35 +26,122 @@ export default function GooeyNavbar() {
   const pathname = useLocalPath();
   const { m, href } = useI18n();
   const [scrolled, setScrolled] = useState(false);
+  const [hidden, setHidden] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [openGroup, setOpenGroup] = useState<Group | null>(null);
+  const [highlightPath, setHighlightPath] = useState<string | null>(null);
+  const desktopMenu = useRef<HTMLDivElement>(null);
+  const hoverTimer = useRef<number | undefined>(undefined);
+  const menuId = useId();
   const reduceMotion = useReducedMotion();
+  const nav = m.common.nav;
+  const links: (NavigationLink & { group?: Group })[] = [
+    { path: GUIDE_PATHS.introduction, label: nav.docs, group: "docs" },
+    { path: "/components", label: nav.components, group: "components" },
+    { path: GUIDE_PATHS.changelog, label: nav.changelog },
+    { path: "/mcp", label: nav.ai },
+    { path: GUIDE_PATHS.sponsors, label: nav.sponsors },
+  ];
+  const openPath = links.find((item) => item.group === openGroup)?.path ?? null;
+  const highlighted = highlightPath ?? openPath;
 
   const morphSpring = { type: "spring", stiffness: 250, damping: 24 } as const;
   const popSpring = { type: "spring", stiffness: 320, damping: 15 } as const;
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    let lastY = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 24);
+      if (y <= 160 || y !== lastY) {
+        const goingDown = y > 160 && y > lastY;
+        setHidden(goingDown);
+        if (goingDown) {
+          window.clearTimeout(hoverTimer.current);
+          setOpenGroup(null);
+          setHighlightPath(null);
+        }
+      }
+      lastY = y;
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.clearTimeout(hoverTimer.current);
+    };
   }, []);
 
   useEffect(() => {
+    if (!openGroup) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (event.target instanceof Node && !desktopMenu.current?.contains(event.target)) {
+        window.clearTimeout(hoverTimer.current);
+        setOpenGroup(null);
+      }
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      window.clearTimeout(hoverTimer.current);
+      desktopMenu.current?.querySelector<HTMLButtonElement>('button[aria-expanded="true"]')?.focus();
+      setOpenGroup(null);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [openGroup]);
+
+  useEffect(() => {
     if (!menuOpen) return;
+    const desktop = window.matchMedia("(min-width: 64rem)");
+    const onResize = () => {
+      if (desktop.matches) setMenuOpen(false);
+    };
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") setMenuOpen(false);
     };
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    desktop.addEventListener("change", onResize);
     window.addEventListener("keydown", onKeyDown);
     return () => {
       document.body.style.overflow = previousOverflow;
+      desktop.removeEventListener("change", onResize);
       window.removeEventListener("keydown", onKeyDown);
     };
   }, [menuOpen]);
 
   const spring = { type: "spring", stiffness: 300, damping: 30 } as const;
   const animateLayout = !reduceMotion;
+  const navHidden = hidden && !menuOpen;
+  const scheduleGroup = (group: Group | null) => {
+    window.clearTimeout(hoverTimer.current);
+    hoverTimer.current = window.setTimeout(() => setOpenGroup(group), group ? 80 : 150);
+  };
+  const closeGroup = () => {
+    window.clearTimeout(hoverTimer.current);
+    setOpenGroup(null);
+  };
+  const itemLink = (
+    item: NavigationLink,
+    className: string,
+    onClick: () => void,
+    indicator?: ReactNode,
+  ) => (
+    <Link
+      key={item.path}
+      href={href(item.path)}
+      onClick={onClick}
+      aria-current={pathname === item.path ? "page" : undefined}
+      className={className}
+    >
+      {indicator}
+      <span className={indicator ? "relative" : undefined}>{item.label}</span>
+    </Link>
+  );
 
   return (
     <div
@@ -65,82 +154,186 @@ export default function GooeyNavbar() {
     >
       <motion.nav
         layout={animateLayout}
-        transition={spring}
+        animate={{ y: navHidden ? -88 : 0, opacity: navHidden ? 0 : 1 }}
+        transition={reduceMotion ? { duration: 0 } : spring}
+        inert={navHidden}
         className={cn(
           "relative z-10 flex items-center",
           scrolled
-            ? "w-full max-w-3xl justify-between md:w-auto md:gap-2"
-            : "w-full max-w-3xl justify-between",
+            ? "w-full max-w-5xl justify-between lg:w-auto lg:gap-1.5"
+            : "w-full max-w-5xl justify-between",
         )}
       >
         <motion.div
           layout={animateLayout}
           transition={spring}
-          className="pointer-events-auto"
+          className={cn("flex [&>*]:pointer-events-auto", !scrolled && "lg:flex-1")}
         >
           <Link
             href={href("/")}
-            className={cn(pill, "flex h-12 items-center gap-1.5 px-4")}
+            className={cn(pill, "flex h-11 items-center gap-1.5 px-3 lg:h-10 [&_img]:size-5")}
           >
             <NavLogo />
-            <span className="font-runde text-base leading-tight font-semibold text-neutral-900 dark:text-white">
+            <span className="font-runde text-sm leading-tight font-semibold text-neutral-900 dark:text-white">
               One UI
             </span>
           </Link>
         </motion.div>
 
         <motion.div
+          ref={desktopMenu}
           layout={animateLayout}
           transition={spring}
+          onPointerLeave={(event) => {
+            if (event.pointerType !== "mouse") return;
+            setHighlightPath(null);
+            if (!event.currentTarget.querySelector(":focus-visible")) scheduleGroup(null);
+          }}
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget)) {
+              closeGroup();
+              setHighlightPath(null);
+            }
+          }}
           className={cn(
             pill,
-            "pointer-events-auto hidden h-12 items-center px-2 md:flex",
+            "pointer-events-auto relative hidden h-10 items-center gap-0.5 p-[3px] lg:flex",
           )}
         >
-          {LINKS.map((link, i) => (
-            <Fragment key={link.href}>
-              {i > 0 && (
-                <span className="h-4 w-px bg-black/10 dark:bg-white/15" />
-              )}
-              <Link
-                href={href(link.href)}
-                aria-current={pathname === link.href ? "page" : undefined}
-                className={cn(
-                  "px-3.5 text-sm",
-                  pathname === link.href
-                    ? "font-medium text-accent-foreground"
-                    : "text-neutral-500 transition-colors duration-150 ease-out hover:text-accent-foreground dark:text-white/60",
-                )}
+          {links.map((item) => {
+            const active = pathname === item.path || pathname.startsWith(`${item.path}/`);
+            const className = cn(
+              "relative flex h-8 items-center gap-1 whitespace-nowrap rounded-full px-2.5 text-[13px] font-semibold transition-colors hover:text-foreground",
+              active ? "text-accent-foreground" : "text-foreground",
+            );
+            const group = item.group;
+            const splitTrigger = group === "components";
+            const expanded = Boolean(group && openGroup === group);
+            const indicator = highlighted === item.path ? (
+              <motion.span
+                aria-hidden
+                layoutId={reduceMotion ? undefined : `${menuId}-highlight`}
+                className="pointer-events-none absolute inset-0 rounded-full bg-muted ring-1 ring-inset ring-border/70"
+                transition={reduceMotion ? { duration: 0 } : { duration: 0.2, ease: "easeOut" }}
+              />
+            ) : null;
+
+            return (
+              <div
+                key={item.path}
+                className={splitTrigger ? "relative flex items-center" : undefined}
+                onPointerEnter={(event) => {
+                  if (event.pointerType !== "mouse") return;
+                  setHighlightPath(item.path);
+                  scheduleGroup(group ?? null);
+                }}
+                onFocus={() => setHighlightPath(item.path)}
               >
-                {m.common.nav[link.key]}
-              </Link>
-            </Fragment>
-          ))}
+                {splitTrigger && indicator}
+                {splitTrigger && itemLink(item, cn(className, "pr-1"), closeGroup)}
+                {group ? (
+                  <button
+                    type="button"
+                    aria-label={splitTrigger ? `${nav.openMenu}: ${item.label}` : undefined}
+                    aria-expanded={expanded}
+                    aria-controls={expanded ? menuId : undefined}
+                    onClick={() => {
+                      window.clearTimeout(hoverTimer.current);
+                      setOpenGroup(expanded ? null : group);
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key !== "ArrowDown") return;
+                      event.preventDefault();
+                      window.clearTimeout(hoverTimer.current);
+                      setOpenGroup(group);
+                      requestAnimationFrame(() => {
+                        document.getElementById(menuId)?.querySelector("a")?.focus();
+                      });
+                    }}
+                    className={cn(
+                      className,
+                      "cursor-pointer",
+                      expanded && "text-foreground",
+                      splitTrigger && "w-7 justify-center px-0",
+                    )}
+                  >
+                    {!splitTrigger && indicator}
+                    {!splitTrigger && <span className="relative">{item.label}</span>}
+                    <ChevronDown
+                      aria-hidden
+                      className={cn(
+                        "relative size-3 opacity-70 transition-transform motion-reduce:transition-none",
+                        expanded && "rotate-180",
+                      )}
+                    />
+                  </button>
+                ) : itemLink(item, className, closeGroup, indicator)}
+              </div>
+            );
+          })}
+          <AnimatePresence>
+            {openGroup && (
+              <motion.div
+                key="desktop-panel"
+                id={menuId}
+                onPointerEnter={(event) => {
+                  if (event.pointerType !== "mouse") return;
+                  window.clearTimeout(hoverTimer.current);
+                  setHighlightPath(openPath);
+                }}
+                initial={reduceMotion ? false : { opacity: 0, y: -4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4, pointerEvents: "none" }}
+                transition={{ duration: reduceMotion ? 0 : 0.16 }}
+                className="absolute left-1/2 top-full z-20 -translate-x-1/2 pt-1.5"
+              >
+                <motion.div
+                  layout={animateLayout}
+                  transition={{ duration: reduceMotion ? 0 : 0.2, ease: "easeOut" }}
+                  className={cn(
+                    "overflow-hidden rounded-2xl border border-border/70 bg-popover shadow-lg",
+                    openGroup === "docs"
+                      ? "w-[min(30rem,calc(100vw-3rem))]"
+                      : "w-[min(36rem,calc(100vw-3rem))]",
+                  )}
+                >
+                  {openGroup === "components" ? (
+                    <ComponentNavigation className="max-h-[min(32rem,60svh)]" onNavigate={closeGroup} />
+                  ) : (
+                    <DocumentationNavigation className="max-h-[min(32rem,60svh)]" onNavigate={closeGroup} />
+                  )}
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </motion.div>
 
         <motion.div
           layout={animateLayout}
           transition={spring}
-          className="pointer-events-auto hidden items-center gap-2 md:flex"
+          className={cn(
+            "hidden items-center gap-1.5 lg:flex [&>*]:pointer-events-auto",
+            !scrolled && "lg:flex-1 lg:justify-end",
+          )}
         >
           <GitHubLink
             className={cn(
               pill,
-              "flex size-12 items-center justify-center text-neutral-900 transition-colors duration-200 ease-out hover:bg-neutral-100 dark:text-white dark:hover:bg-neutral-800",
+              "flex size-10 items-center justify-center text-neutral-900 transition-colors duration-200 ease-out hover:bg-neutral-100 dark:text-white dark:hover:bg-neutral-800",
             )}
           />
 
           <LanguageSelect
             className={cn(
               pill,
-              "h-12 px-3.5 text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 dark:text-white/80 dark:hover:bg-neutral-800 dark:hover:text-white",
+              "h-10 px-2.5 text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 dark:text-white/80 dark:hover:bg-neutral-800 dark:hover:text-white [&>svg:first-child]:size-4 [&>svg:last-child]:size-3",
             )}
           />
 
           <ThemeToggle
             className={cn(
               pill,
-              "flex h-12 w-12 items-center justify-center p-0 text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 dark:text-white/80 dark:hover:bg-neutral-800 dark:hover:text-white [&_svg]:h-6 [&_svg]:w-6",
+              "flex size-10 items-center justify-center p-0 text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 dark:text-white/80 dark:hover:bg-neutral-800 dark:hover:text-white [&_svg]:size-5",
             )}
           />
         </motion.div>
@@ -154,7 +347,7 @@ export default function GooeyNavbar() {
           aria-expanded={menuOpen}
           className={cn(
             pill,
-            "pointer-events-auto flex h-12 w-12 items-center justify-center md:hidden",
+            "pointer-events-auto flex size-11 items-center justify-center lg:hidden",
           )}
         >
           <span className="flex h-4 w-5 flex-col justify-between">
@@ -182,12 +375,12 @@ export default function GooeyNavbar() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: reduceMotion ? 0 : 0.25, ease: "easeOut" }}
-            className="pointer-events-auto fixed inset-0 z-0 bg-[#F5F5F7]/85 backdrop-blur-2xl md:hidden dark:bg-neutral-950/85"
+            className="pointer-events-auto fixed inset-0 z-0 overflow-y-auto overscroll-contain bg-[#F5F5F7]/95 backdrop-blur-2xl lg:hidden dark:bg-neutral-950/95"
           >
-            <div className="flex h-full flex-col items-center justify-center gap-7 px-6">
-              {LINKS.map((link, i) => (
+            <div className="mx-auto flex min-h-full max-w-lg flex-col justify-center gap-2 px-6 pb-8 pt-28">
+              {links.map((item, i) => (
                 <motion.div
-                  key={link.href}
+                  key={item.path}
                   initial={{ opacity: 0, y: 16, filter: "blur(8px)" }}
                   animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                   exit={{ opacity: 0, y: 8, filter: "blur(6px)" }}
@@ -197,19 +390,19 @@ export default function GooeyNavbar() {
                       : { ...popSpring, delay: 0.06 + i * 0.06 }
                   }
                 >
-                  <Link
-                    href={href(link.href)}
-                    onClick={() => setMenuOpen(false)}
-                    aria-current={pathname === link.href ? "page" : undefined}
-                    className={cn(
-                      "font-runde text-3xl font-semibold transition-colors duration-150 ease-out",
-                      pathname === link.href
-                        ? "text-accent-foreground"
-                        : "text-neutral-400 dark:text-white/50",
-                    )}
-                  >
-                    {m.common.nav[link.key]}
-                  </Link>
+                  {item.group ? (
+                    <details className="group rounded-2xl bg-background/65">
+                      <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 font-runde text-lg font-semibold [&::-webkit-details-marker]:hidden">
+                        {item.label}
+                        <ChevronDown aria-hidden className="size-4 text-muted-foreground group-open:rotate-180" />
+                      </summary>
+                      {item.group === "components" ? (
+                        <ComponentNavigation className="border-t border-border/70" onNavigate={() => setMenuOpen(false)} />
+                      ) : (
+                        <DocumentationNavigation onNavigate={() => setMenuOpen(false)} />
+                      )}
+                    </details>
+                  ) : itemLink(item, "block rounded-2xl bg-background/65 px-4 py-3 font-runde text-lg font-semibold aria-[current=page]:text-accent-foreground", () => setMenuOpen(false))}
                 </motion.div>
               ))}
 
@@ -220,9 +413,9 @@ export default function GooeyNavbar() {
                 transition={
                   reduceMotion
                     ? { duration: 0 }
-                    : { ...popSpring, delay: 0.06 + LINKS.length * 0.06 }
+                    : { ...popSpring, delay: 0.06 + links.length * 0.06 }
                 }
-                className="mt-3 flex items-center gap-2"
+                className="mt-4 flex items-center justify-center gap-2"
               >
                 <a
                   href={SITE_REPO}

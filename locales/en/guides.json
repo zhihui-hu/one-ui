@@ -1,0 +1,125 @@
+{
+  "contents": "Documentation",
+  "getStarted": "Get started",
+  "resources": "Resources",
+  "commitHistory": "View commit history",
+  "llmsDescription": "Plain-text component catalog and setup for AI tools.",
+  "pages": {
+    "introduction": {
+      "title": "Introduction",
+      "description": "One UI is an open-source shadcn registry for animated React components and Liquid Glass controls.",
+      "sections": [
+        {
+          "id": "browse",
+          "heading": "Explore the components",
+          "body": "The <components>component catalog</components> has interactive demos, props, examples, and source code. Browse by category to find a control that fits your screen."
+        },
+        {
+          "id": "own",
+          "heading": "Work with your own copy",
+          "body": "The CLI copies the component files into your project so you can adapt their appearance and behavior. Start with the <installation>installation guide</installation>, or set up <ai>shadcn MCP</ai> to work from your editor."
+        }
+      ]
+    },
+    "installation": {
+      "title": "Installation",
+      "description": "Add One UI to a React project with the shadcn CLI.",
+      "sections": [
+        {
+          "id": "setup",
+          "heading": "Set up shadcn",
+          "body": "Start with a React project that has Tailwind CSS and shadcn configured. Follow the <shadcn>shadcn installation instructions</shadcn> for your framework if you still need a components.json file."
+        },
+        {
+          "id": "install",
+          "heading": "Install your first component",
+          "body": "Run this command from your project root to install Fluid Orb. Each <components>component page</components> has its own install command and an example you can use."
+        },
+        {
+          "id": "registry",
+          "heading": "Use the @one-ui namespace",
+          "body": "Merge this registry entry into your components.json. Keep {name} in the URL so the CLI can substitute the selected component."
+        },
+        {
+          "id": "short-command",
+          "heading": "Install by name",
+          "body": "With the registry configured, use the shorter command below. The same namespace works in the <ai>MCP setup</ai>."
+        }
+      ]
+    },
+    "building": {
+      "title": "Building a screen",
+      "description": "Combine One UI components into a screen with clear controls and predictable interaction.",
+      "sections": [
+        {
+          "id": "layout",
+          "heading": "Start with the layout",
+          "body": "Keep reading areas quiet. Use glass for controls that sit above the content, such as a tab bar or a floating action. Open a <components>live preview</components> before combining components."
+        },
+        {
+          "id": "controls",
+          "heading": "Align your controls",
+          "body": "Use consistent heights, icon sizes, and gaps within a toolbar or navigation row. Give icon-only controls accessible names and use text where the action needs explanation."
+        },
+        {
+          "id": "review",
+          "heading": "Check the whole screen",
+          "body": "Try narrow screens, keyboard navigation, and reduced motion. Check the contrast of glass controls over both light and dark content, then adjust the <theming>theme</theming> where needed."
+        }
+      ]
+    },
+    "theming": {
+      "title": "Theming",
+      "description": "Adapt One UI components to your project's colors, surfaces, and appearance settings.",
+      "sections": [
+        {
+          "id": "colors",
+          "heading": "Set the semantic colors",
+          "body": "Many components use shadcn variables such as --background, --foreground, --primary, and --accent. Update the variables in your global stylesheet and check both :root and .dark."
+        },
+        {
+          "id": "glass",
+          "heading": "Tune glass over real content",
+          "body": "Preview glass controls on the surfaces you plan to ship. Use the props shown on the <components>component page</components> where available, and edit the installed source for behavior or styling specific to your project."
+        }
+      ]
+    },
+    "changelog": {
+      "title": "Changelog",
+      "description": "New components, site improvements, and fixes in One UI.",
+      "sections": [
+        {
+          "id": "2026-12-07",
+          "heading": "December 7, 2026",
+          "body": "Added Glass Slider, Glass Tabs, and Morph Popover. Improved the home-to-catalog glass transition, fixed mobile API table overflow, and refreshed the site's search metadata and favicon."
+        },
+        {
+          "id": "2026-11-25",
+          "heading": "November 25, 2026",
+          "body": "Added Update Notice and App Info to the registry. Improved Scroll Progress for long section lists and labels."
+        },
+        {
+          "id": "2026-11-24",
+          "heading": "November 24, 2026",
+          "body": "Imported the registry and component previews and set up Cloudflare Workers deployment. Added a public traffic page with data from Cloudflare, Google Analytics, Search Console, and Bing."
+        }
+      ]
+    },
+    "sponsors": {
+      "title": "Sponsors",
+      "description": "Support the maintenance of One UI and its open-source React components.",
+      "sections": [
+        {
+          "id": "sponsors",
+          "heading": "Sponsor acknowledgments",
+          "body": "There are no public sponsor listings yet."
+        },
+        {
+          "id": "contact",
+          "heading": "Get in touch",
+          "body": "If your team would like to sponsor ongoing component development, get in touch at <email>ui@huzhihui.com</email>. You can also explore the <github>source repository</github>."
+        }
+      ]
+    }
+  }
+}

@@ -13,6 +13,7 @@ import {
 import FluidWave from "./FluidWave";
 import { GithubLogo, OneIpLogo, type LogoProps } from "./logos";
 import { useI18n } from "@/components/i18n/I18nProvider";
+import { GUIDE_PATHS } from "@/lib/guide-pages";
 
 const GITHUB_URL = "https://github.com/zhihui-hu/one-ui";
 const ONE_IP_URL = "https://ip.huzhihui.com";
@@ -69,8 +70,11 @@ export default function Footer() {
   const { m, href } = useI18n();
   const LINKS: FooterLink[] = [
     { label: m.common.nav.home, href: href("/") },
+    { label: m.common.nav.docs, href: href(GUIDE_PATHS.introduction) },
     { label: m.common.nav.components, href: href("/components") },
-    { label: "MCP", href: href("/mcp") },
+    { label: m.common.nav.changelog, href: href(GUIDE_PATHS.changelog) },
+    { label: m.common.nav.ai, href: href("/mcp") },
+    { label: m.common.nav.sponsors, href: href(GUIDE_PATHS.sponsors) },
     { label: "GitHub", href: GITHUB_URL, external: true, icon: GithubLogo },
   ];
   const AUTHOR_LINKS = [
