@@ -1,6 +1,6 @@
 {
   "tagline": "One UI：shadcn 动画 React 组件",
-  "description": "One UI（oneui）是一个免费开源的动画 React 组件注册表。基于 Tailwind CSS、Motion 和 shadcn CLI 构建，复制粘贴即可拥有代码。",
+  "description": "One UI 是 Huzhihui 维护的开源 React 组件库，包含动画组件和 Liquid Glass 控件，支持通过 shadcn CLI 或 MCP 安装。",
   "ogAlt": "One UI：shadcn 动画 React 组件",
   "componentTitle": "{name}：动画 React 组件",
   "componentsTitle": "组件",

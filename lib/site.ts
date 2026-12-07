@@ -2,7 +2,9 @@ export const SITE_URL = "https://ui.huzhihui.com";
 
 export const SITE_NAME = "One UI";
 
-export const SITE_ALT_NAMES = ["oneui", "One UI Components", "ui.huzhihui.com"];
+export const SITE_ALT_NAMES = ["One UI Components", "OneUI", "ui.huzhihui.com"];
+
+export const SITE_FAVICON = "/favicon.png";
 
 export const SITE_REPO = "https://github.com/zhihui-hu/one-ui";
 

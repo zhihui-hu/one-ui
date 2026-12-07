@@ -77,6 +77,22 @@ export default async function Home({ params }: LocaleParams) {
             <HeroIntro
               headline={home.headline}
               sub={rich(home.sub, {
+                slider: (text) => (
+                  <Link
+                    href={localizePath("/components/glass-slider", lang)}
+                    className="underline decoration-current/30 underline-offset-4"
+                  >
+                    {text}
+                  </Link>
+                ),
+                tabs: (text) => (
+                  <Link
+                    href={localizePath("/components/glass-tab-bar", lang)}
+                    className="underline decoration-current/30 underline-offset-4"
+                  >
+                    {text}
+                  </Link>
+                ),
                 mcp: (text) => (
                   <Link
                     href={localizePath("/mcp", lang)}

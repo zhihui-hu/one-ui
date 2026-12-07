@@ -1,6 +1,6 @@
 {
   "tagline": "One UI: Animated React Components for shadcn",
-  "description": "One UI (oneui) is a free, open-source registry of animated React components. Built with Tailwind CSS, Motion and the shadcn CLI; copy, paste, and own the code.",
+  "description": "One UI is Huzhihui’s open-source shadcn registry for animated React components, including Liquid Glass controls. Install with the shadcn CLI or MCP.",
   "ogAlt": "One UI: animated React components for shadcn",
   "componentTitle": "{name} — Animated React Component",
   "componentsTitle": "Components",

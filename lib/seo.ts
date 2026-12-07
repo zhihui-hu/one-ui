@@ -4,7 +4,13 @@ import { HTML_LANG, localizePath, type Locale } from "@/lib/i18n/config";
 import { format } from "@/lib/i18n/format";
 import { getMessages } from "@/lib/i18n/messages";
 import { localeAlternates } from "@/lib/i18n/metadata";
-import { SITE_ALT_NAMES, SITE_NAME, SITE_REPO, SITE_URL } from "@/lib/site";
+import {
+  SITE_ALT_NAMES,
+  SITE_FAVICON,
+  SITE_NAME,
+  SITE_REPO,
+  SITE_URL,
+} from "@/lib/site";
 
 function localizedComponents(lang: Locale) {
   const translations = getMessages(lang).components;
@@ -102,7 +108,7 @@ export function siteJsonLd(lang: Locale) {
         name: SITE_NAME,
         alternateName: SITE_ALT_NAMES,
         url: SITE_URL,
-        logo: `${SITE_URL}/logos/oneui-stack.svg`,
+        logo: `${SITE_URL}${SITE_FAVICON}`,
         sameAs: [SITE_REPO],
       },
       {
@@ -110,7 +116,7 @@ export function siteJsonLd(lang: Locale) {
         "@id": `${SITE_URL}/#website`,
         name: SITE_NAME,
         alternateName: SITE_ALT_NAMES,
-        url: SITE_URL,
+        url: `${SITE_URL}/`,
         description: meta.description,
         publisher: { "@id": `${SITE_URL}/#organization` },
         inLanguage: HTML_LANG[lang],

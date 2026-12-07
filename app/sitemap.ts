@@ -3,29 +3,24 @@ import { components } from "@/lib/components";
 import { LOCALES, localizePath } from "@/lib/i18n/config";
 import { SITE_URL } from "@/lib/site";
 
-const lastModified = new Date("2026-07-30");
-
 type Entry = Omit<MetadataRoute.Sitemap[number], "url" | "alternates"> & {
   path: string;
 };
 
 const ENTRIES: Entry[] = [
-  { path: "/", lastModified, changeFrequency: "weekly", priority: 1 },
+  { path: "/", changeFrequency: "weekly", priority: 1 },
   {
     path: "/components",
-    lastModified,
     changeFrequency: "weekly",
     priority: 0.9,
   },
   {
     path: "/mcp",
-    lastModified: new Date("2026-10-05"),
     changeFrequency: "monthly",
     priority: 0.6,
   },
   {
     path: "/stats",
-    lastModified: new Date("2026-11-24"),
     changeFrequency: "daily",
     priority: 0.4,
   },
@@ -37,7 +32,6 @@ const ENTRIES: Entry[] = [
   })),
   ...components.map((component) => ({
     path: component.href,
-    lastModified,
     changeFrequency: "monthly" as const,
     priority: 0.8,
   })),

@@ -1,6 +1,6 @@
 {
   "headline": "有品位的组件，生来出众。",
-  "sub": "One UI 是一套免费开源的动画 React 组件集合。在下方查看它们的实际效果，并通过 shadcn CLI 或 <mcp>MCP</mcp> 安装任意组件。",
+  "sub": "One UI 是 Huzhihui 维护的开源动画 React 组件库。试试<slider>玻璃滑块</slider>和<tabs>玻璃标签页</tabs>，通过 shadcn CLI 或 <mcp>MCP</mcp> 安装。",
   "quickStart": "快速开始",
   "slideToDocs": "滑动探索组件",
   "openingDocs": "正在打开文档",

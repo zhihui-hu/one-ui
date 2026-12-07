@@ -12,7 +12,6 @@ import {
   type Locale,
 } from "@/lib/i18n/config";
 import { getMessages } from "@/lib/i18n/messages";
-import { localeAlternates } from "@/lib/i18n/metadata";
 import { notFound } from "next/navigation";
 import Analytics from "@/components/Analytics";
 import BuildInfo from "@/components/BuildInfo";
@@ -20,6 +19,7 @@ import UpdateNotice from "@/components/UpdateNotice";
 import {
   BING_SITE_VERIFICATION,
   GOOGLE_SITE_VERIFICATION,
+  SITE_FAVICON,
   SITE_NAME,
   SITE_URL,
 } from "@/lib/site";
@@ -93,7 +93,6 @@ export async function generateMetadata({
     authors: [{ name: "huzhihui", url: "https://github.com/zhihui-hu" }],
     creator: "huzhihui",
     publisher: SITE_NAME,
-    alternates: localeAlternates("/", lang),
     robots: {
       index: true,
       follow: true,
@@ -112,7 +111,7 @@ export async function generateMetadata({
         : undefined,
     },
     icons: {
-      icon: [{ url: "/logos/oneui-stack-favicon.svg", type: "image/svg+xml" }],
+      icon: [{ url: SITE_FAVICON, type: "image/png", sizes: "192x192" }],
     },
     openGraph: {
       title: meta.tagline,
