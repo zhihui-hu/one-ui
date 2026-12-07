@@ -7,8 +7,7 @@
   },
   "sidebar": {
     "open": "Open sidebar",
-    "close": "Close sidebar",
-    "breadcrumb": "Breadcrumb"
+    "close": "Close sidebar"
   },
   "categories": {
     "new": "New releases",

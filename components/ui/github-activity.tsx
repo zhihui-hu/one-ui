@@ -25,7 +25,7 @@ export type RepoContribution = {
   href?: string;
 };
 
-const DEFAULT_ACCENT = "#39d353";
+const DEFAULT_ACCENT = "var(--brand, #0088ff)";
 const DEFAULT_CELL_SIZE = 11;
 const DEFAULT_LABEL = "Top contributions in:";
 const DEFAULT_MONTHS = 12;
@@ -59,15 +59,19 @@ const LABEL_REVEAL = { duration: 0.45, ease: EASE_OUT } as const;
 const LEVELS = [0, 1, 2, 3, 4] as const;
 
 function toMonthLabels(weeks: Contribution[][], monthNames: string[]) {
-  const labels: (string | null)[] = weeks.map(() => null);
+  const labels: ({ name: string; weekCount: number } | null)[] = weeks.map(
+    () => null,
+  );
   const monthAt = (index: number) => weeks[index]?.[0]?.date.slice(5, 7);
 
   let start = 0;
   for (let i = 1; i <= weeks.length; i++) {
     if (i < weeks.length && monthAt(i) === monthAt(start)) continue;
     // a shorter run is narrower than the label itself, so it would sit under the next month
-    if (i - start >= MIN_LABEL_WEEKS) {
-      labels[start] = monthNames[Number(monthAt(start)) - 1] ?? null;
+    const weekCount = i - start;
+    const name = monthNames[Number(monthAt(start)) - 1];
+    if (name && weekCount >= MIN_LABEL_WEEKS) {
+      labels[start] = { name, weekCount };
     }
     start = i;
   }
@@ -372,8 +376,11 @@ const ContributionGrid = ({
               style={{ width: cellSize }}
             >
               {month && (
-                <span className="absolute left-0 top-0 text-[10px] leading-none text-foreground/40">
-                  {month}
+                <span
+                  className="absolute start-0 top-0 truncate text-[10px] leading-none text-foreground/40"
+                  style={{ width: month.weekCount * (cellSize + gap) - gap }}
+                >
+                  {month.name}
                 </span>
               )}
             </div>

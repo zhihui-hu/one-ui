@@ -46,7 +46,10 @@ export default async function ComponentsIndexPage({ params }: LocaleParams) {
       />
       <GooeyNavbar />
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-5 pb-16 pt-32 sm:px-6 md:pt-40">
+      <main
+        id="component-docs"
+        className="mx-auto w-full max-w-6xl flex-1 px-5 pb-16 pt-32 sm:px-6 md:pt-40"
+      >
         <header className="flex flex-col items-center gap-3 text-center">
           <h1 className="max-w-2xl text-balance font-runde text-2xl font-bold tracking-tight sm:text-3xl md:text-4xl">
             {format(m.common.componentsCount, { count: components.length })}
@@ -63,9 +66,9 @@ export default async function ComponentsIndexPage({ params }: LocaleParams) {
               ),
             })}{" "}
             <span className="hidden [@media(hover:hover)]:inline">
-              <span className="text-[#FC4C01]">[</span>
+              <span className="text-accent-foreground">[</span>
               {m.home.hoverToPlay}
-              <span className="text-[#FC4C01]">]</span>
+              <span className="text-accent-foreground">]</span>
             </span>
           </p>
         </header>
@@ -79,9 +82,9 @@ export default async function ComponentsIndexPage({ params }: LocaleParams) {
             <h2 className="font-runde text-lg font-semibold tracking-tight sm:text-xl">
               {m.common.categories[section.id]}{" "}
               <span className="text-muted-foreground">
-                <span className="text-[#FC4C01]">[</span>
+                <span className="text-accent-foreground">[</span>
                 {section.items.length}
-                <span className="text-[#FC4C01]">]</span>
+                <span className="text-accent-foreground">]</span>
               </span>
             </h2>
 

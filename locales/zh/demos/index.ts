@@ -15,6 +15,8 @@ import gooeynav from "./gooeynav.json";
 import gravityletters from "./gravityletters.json";
 import gridreveal from "./gridreveal.json";
 import hooksidebar from "./hooksidebar.json";
+import interactionkit from "./interactionkit.json";
+import liquidglass from "./liquidglass.json";
 import matrixorb from "./matrixorb.json";
 import modelpicker from "./modelpicker.json";
 import notificationbell from "./notificationbell.json";
@@ -51,6 +53,8 @@ const demos = {
   gravityletters,
   gridreveal,
   hooksidebar,
+  interactionkit,
+  liquidglass,
   matrixorb,
   modelpicker,
   notificationbell,

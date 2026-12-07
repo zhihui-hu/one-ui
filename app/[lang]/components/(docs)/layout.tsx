@@ -6,7 +6,10 @@ export default function ComponentsLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="h-screen overflow-hidden p-2 bg-background">
+    <div
+      data-slot="component-docs"
+      className="h-screen overflow-hidden bg-background p-2"
+    >
       <SidebarShell>{children}</SidebarShell>
     </div>
   );

@@ -94,7 +94,7 @@ const MatrixOrb = ({
   state = 'idle',
   level,
   size = 240,
-  color = '#F75001',
+  color = '#0088ff',
   dots = 11,
   labels,
   className,

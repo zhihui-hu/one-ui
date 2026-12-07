@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { components } from "@/lib/components";
-import { HTML_LANG, LOCALES, localizePath } from "@/lib/i18n/config";
+import { LOCALES, localizePath } from "@/lib/i18n/config";
 import { SITE_URL } from "@/lib/site";
 
 const lastModified = new Date("2026-07-30");
@@ -47,17 +47,10 @@ const absolute = (path: string) =>
   path === "/" ? SITE_URL : `${SITE_URL}${path}`;
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return ENTRIES.flatMap(({ path, ...entry }) => {
-    const languages = Object.fromEntries(
-      LOCALES.map((lang) => [
-        HTML_LANG[lang],
-        absolute(localizePath(path, lang)),
-      ]),
-    );
-    return LOCALES.map((lang) => ({
+  return ENTRIES.flatMap(({ path, ...entry }) =>
+    LOCALES.map((lang) => ({
       ...entry,
       url: absolute(localizePath(path, lang)),
-      alternates: { languages },
-    }));
-  });
+    })),
+  );
 }

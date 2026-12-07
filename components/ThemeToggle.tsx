@@ -2,10 +2,17 @@
 
 import type { MouseEvent } from "react";
 import { useTheme } from "next-themes";
+import { MoonIcon, SunIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/components/i18n/I18nProvider";
 
 type ThemeName = "light" | "dark";
+
+function getDomTheme(): ThemeName {
+  return document.documentElement.classList.contains("light")
+    ? "light"
+    : "dark";
+}
 
 function applyThemeToRoot(theme: ThemeName) {
   const root = document.documentElement;
@@ -13,28 +20,6 @@ function applyThemeToRoot(theme: ThemeName) {
   root.classList.add(theme);
   root.style.colorScheme = theme;
 }
-
-const ContrastIcon = ({ className }: { className?: string }) => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    width="24"
-    height="24"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    className={className}
-  >
-    <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-    <path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" />
-    <path d="M12 3l0 18" />
-    <path d="M12 9l4.65 -4.65" />
-    <path d="M12 14.3l7.37 -7.37" />
-    <path d="M12 19.6l8.85 -8.85" />
-  </svg>
-);
 
 export default function ThemeToggle({
   className = "",
@@ -45,7 +30,11 @@ export default function ThemeToggle({
   const { resolvedTheme, setTheme } = useTheme();
 
   function handleToggle(event: MouseEvent<HTMLButtonElement>) {
-    const nextTheme: ThemeName = resolvedTheme === "dark" ? "light" : "dark";
+    const currentTheme =
+      resolvedTheme === "light" || resolvedTheme === "dark"
+        ? resolvedTheme
+        : getDomTheme();
+    const nextTheme: ThemeName = currentTheme === "dark" ? "light" : "dark";
     const update = () => {
       applyThemeToRoot(nextTheme);
       setTheme(nextTheme);
@@ -66,9 +55,15 @@ export default function ThemeToggle({
       Math.max(x, window.innerWidth - x),
       Math.max(y, window.innerHeight - y),
     );
+    // percentages keep the circle centered if the viewport resizes mid-transition
+    const ratioX = (100 * x) / window.innerWidth;
+    const ratioY = (100 * y) / window.innerHeight;
+    const referenceRadius =
+      Math.hypot(window.innerWidth, window.innerHeight) / Math.SQRT2;
+    const ratioRadius = (100 * endRadius) / referenceRadius;
     const clipPath = [
-      `circle(0px at ${x}px ${y}px)`,
-      `circle(${endRadius}px at ${x}px ${y}px)`,
+      `circle(0% at ${ratioX}% ${ratioY}%)`,
+      `circle(${ratioRadius}% at ${ratioX}% ${ratioY}%)`,
     ];
 
     const transition = document.startViewTransition(update);
@@ -98,12 +93,14 @@ export default function ThemeToggle({
       type="button"
       onClick={handleToggle}
       aria-label={m.common.toggleTheme}
+      title={m.common.toggleTheme}
       className={cn(
         "cursor-pointer rounded-lg bg-secondary p-2 text-foreground/80 transition-colors hover:text-foreground",
         className,
       )}
     >
-      <ContrastIcon className="h-5 w-5" />
+      <MoonIcon aria-hidden="true" className="h-5 w-5 dark:hidden" />
+      <SunIcon aria-hidden="true" className="hidden h-5 w-5 dark:block" />
     </button>
   );
 }

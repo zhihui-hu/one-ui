@@ -150,9 +150,8 @@ function buildTheme(accent: string, mode: "dark" | "light" = "dark") {
   const colors = dark
     ? {
         accent: accentTone,
-        // Neutral chrome — matches the One UI preview surface (dark --card).
-        bg: "oklch(0.1822 0 0)",
-        border: "rgb(255 255 255 / 0.08)",
+        bg: "oklch(0.25 0 0)",
+        border: "rgb(255 255 255 / 0.16)",
         headerBg: "rgb(255 255 255 / 0.03)",
         plain: "#ffffff",
         muted: "rgb(255 255 255 / 0.6)",
@@ -165,7 +164,7 @@ function buildTheme(accent: string, mode: "dark" | "light" = "dark") {
     : {
         accent: accentTone,
         bg: "oklch(0.985 0 0)",
-        border: "rgb(0 0 0 / 0.08)",
+        border: "rgb(0 0 0 / 0.12)",
         headerBg: "rgb(0 0 0 / 0.03)",
         plain: "#171717",
         muted: "rgb(0 0 0 / 0.6)",
@@ -337,7 +336,7 @@ function CopyButton({
 export function CodeBlock({
   code,
   language = "tsx",
-  accent = "#F75001",
+  accent = "#0088ff",
   mode = "auto",
   filename,
   showFrame = true,

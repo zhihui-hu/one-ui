@@ -2,12 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
+import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import SidebarNav from "./SidebarNav";
 import SidebarHeader from "./SidebarHeader";
 import SidebarScroll from "./SidebarScroll";
-import { ClosedIcon, OpenIcon } from "./icons";
-import { CommandMenuTrigger } from "../CommandMenuTrigger";
 import { useI18n } from "@/components/i18n/I18nProvider";
+import { cn } from "@/lib/utils";
 
 export default function MobileSidebar() {
   const [open, setOpen] = useState(false);
@@ -28,9 +28,17 @@ export default function MobileSidebar() {
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-label={open ? m.common.sidebar.close : m.common.sidebar.open}
-        className="absolute left-4 top-4 z-60 cursor-pointer rounded-lg bg-[#F4F4F9] p-2 dark:bg-popover"
+        aria-expanded={open}
+        className={cn(
+          "left-4 top-4 z-60 grid size-9 cursor-pointer place-items-center rounded-xl border border-sidebar-border bg-sidebar text-sidebar-foreground hover:bg-sidebar-accent focus-visible:outline-2 focus-visible:outline-sidebar-ring",
+          open ? "fixed" : "absolute",
+        )}
       >
-        {open ? <OpenIcon /> : <ClosedIcon />}
+        {open ? (
+          <PanelLeftClose aria-hidden className="size-4" />
+        ) : (
+          <PanelLeftOpen aria-hidden className="size-4" />
+        )}
       </button>
 
       <AnimatePresence>
@@ -50,12 +58,9 @@ export default function MobileSidebar() {
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
               transition={{ type: "spring", stiffness: 320, damping: 34 }}
-              className="fixed inset-y-0 left-0 z-50 flex w-72 flex-col rounded-r-3xl bg-card p-4 pl-6"
+              className="fixed inset-y-0 left-0 z-50 flex w-72 max-w-full flex-col rounded-r-3xl border-r border-sidebar-border bg-sidebar p-3.5 text-sidebar-foreground"
             >
-              <div className="mt-18 flex items-center justify-between gap-3">
-                <SidebarHeader onNavigate={() => setOpen(false)} />
-                <CommandMenuTrigger onClick={() => setOpen(false)} />
-              </div>
+              <SidebarHeader onNavigate={() => setOpen(false)} />
               <SidebarScroll className="mt-4 min-h-0 flex-1">
                 <SidebarNav onNavigate={() => setOpen(false)} />
               </SidebarScroll>

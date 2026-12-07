@@ -1,0 +1,45 @@
+{
+  "command": {
+    "label": "命令搜索",
+    "placeholder": "搜索组件或执行操作",
+    "pages": "页面",
+    "actions": "操作",
+    "components": "组件",
+    "copy": "复制安装命令",
+    "copied": "已复制安装命令",
+    "copyFailed": "无法复制安装命令",
+    "labels": {
+      "empty": "没有找到结果",
+      "loading": "正在搜索组件…",
+      "error": "无法搜索组件目录"
+    }
+  },
+  "toolbar": {
+    "label": "文字对齐",
+    "preview": "调整这段文字的对齐方式。",
+    "options": {
+      "left": "左对齐",
+      "center": "居中",
+      "right": "右对齐"
+    }
+  },
+  "popover": {
+    "label": "文字大小",
+    "preview": "选择这段预览文字的大小。",
+    "options": {
+      "small": "小",
+      "medium": "中",
+      "large": "大"
+    }
+  },
+  "tabs": {
+    "label": "日期范围",
+    "day": "日",
+    "week": "周",
+    "month": "月",
+    "year": "年"
+  },
+  "slider": {
+    "label": "亮度"
+  }
+}

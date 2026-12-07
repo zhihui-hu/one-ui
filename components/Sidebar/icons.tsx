@@ -1,48 +1,92 @@
-export const OpenIcon = () => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    width="24px"
-    height="24px"
-    viewBox="0 0 24 24"
-  >
-    <path
-      d="m20,3H4c-1.654,0-3,1.346-3,3v12c0,1.654,1.346,3,3,3h16c1.654,0,3-1.346,3-3V6c0-1.654-1.346-3-3-3ZM3,18V6c0-.551.449-1,1-1h11v14H4c-.551,0-1-.449-1-1Z"
-      strokeWidth="0"
-      fill="#7A7A7A"
-    />
-  </svg>
-);
+import {
+  Activity,
+  ArrowDownUp,
+  ArrowRightToLine,
+  Bell,
+  Binary,
+  CalendarDays,
+  CaseSensitive,
+  CircleQuestionMark,
+  CodeXml,
+  Columns3,
+  Download,
+  Droplet,
+  FaceSlightlySmilingPlus,
+  Focus,
+  Folder,
+  Globe,
+  Grid2x2,
+  Hash,
+  Info,
+  KeyRound,
+  Layers,
+  ListChecks,
+  ListOrdered,
+  ListTree,
+  MessageSquare,
+  MessageSquarePlus,
+  MessageSquareText,
+  Mic,
+  MousePointerClick,
+  Navigation,
+  Orbit,
+  PanelLeft,
+  PanelLeftDashed,
+  PanelRight,
+  PanelTopOpen,
+  PanelsTopLeft,
+  Search,
+  SlidersHorizontal,
+  Square,
+  SunMoon,
+  Timer,
+  Trash,
+  WavesHorizontal,
+  type LucideIcon,
+} from "lucide-react";
 
-export const ClosedIcon = () => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    width="24px"
-    height="24px"
-    viewBox="0 0 24 24"
-  >
-    <line
-      x1="15"
-      y1="4"
-      x2="15"
-      y2="20"
-      fill="none"
-      stroke="#7A7A7A"
-      strokeMiterlimit="10"
-      strokeWidth="2"
-    />
-    <rect
-      x="4"
-      y="2"
-      width="16"
-      height="20"
-      rx="2"
-      ry="2"
-      transform="translate(24) rotate(90)"
-      fill="none"
-      stroke="#7A7A7A"
-      strokeLinecap="square"
-      strokeMiterlimit="10"
-      strokeWidth="2"
-    />
-  </svg>
-);
+export const componentIcons: Partial<Record<string, LucideIcon>> = {
+  foldercomponent: Folder,
+  bouncesidebar: PanelLeft,
+  hooksidebar: PanelLeftDashed,
+  proximitysidebar: PanelRight,
+  durationpicker: Timer,
+  fluidorb: Droplet,
+  scrollprogressindicator: ArrowDownUp,
+  railtoc: ListTree,
+  codeblock: CodeXml,
+  gravityletters: CaseSensitive,
+  otpinput: Hash,
+  passwordinput: KeyRound,
+  themeselector: SunMoon,
+  toast: MessageSquare,
+  githubactivity: CalendarDays,
+  emojireaction: FaceSlightlySmilingPlus,
+  notificationbell: Bell,
+  stepplayer: ListOrdered,
+  gridreveal: Grid2x2,
+  gooeynav: Navigation,
+  deletebutton: Trash,
+  animatedcounter: Binary,
+  matrixorb: Orbit,
+  tasklist: ListChecks,
+  voicenote: Mic,
+  faq: CircleQuestionMark,
+  websearch: Globe,
+  aistatus: Activity,
+  promptbox: MessageSquarePlus,
+  streamingresponse: MessageSquareText,
+  modelpicker: Layers,
+  updatenotice: Download,
+  appinfo: Info,
+  "glass-slide-to-confirm": ArrowRightToLine,
+  "glass-lens": Focus,
+  "glass-action-button": MousePointerClick,
+  "glass-card": Square,
+  "glass-sweep": WavesHorizontal,
+  "command-search": Search,
+  "glass-button-group": Columns3,
+  "morph-popover": PanelTopOpen,
+  "glass-tab-bar": PanelsTopLeft,
+  "glass-slider": SlidersHorizontal,
+};

@@ -29,7 +29,7 @@ export function BounceSidebar({
   value,
   defaultValue = 0,
   onChange,
-  dotColor = "#FC4C01",
+  dotColor = "var(--brand, #0088ff)",
   className,
   ...props
 }: BounceSidebarProps) {

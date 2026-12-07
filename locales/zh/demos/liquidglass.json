@@ -1,0 +1,31 @@
+{
+  "slide": {
+    "alarmLead": "该",
+    "wakeUp": "起床了",
+    "snooze": "稍后提醒",
+    "label": "滑动停止",
+    "done": "已停止"
+  },
+  "lens": {
+    "label": "日期范围",
+    "options": ["日", "周", "月", "年"],
+    "descriptions": ["今日里程", "本周里程", "本月里程", "今年里程"]
+  },
+  "action": {
+    "label": "复制安装命令",
+    "pending": "正在复制",
+    "done": "已复制",
+    "error": "复制失败"
+  },
+  "card": {
+    "label": "专注时段"
+  },
+  "sweep": {
+    "title": "玻璃波纹转场",
+    "label": "滑动进入",
+    "opening": "正在打开",
+    "revealed": "下一视图",
+    "skip": "直接打开",
+    "reset": "再试一次"
+  }
+}

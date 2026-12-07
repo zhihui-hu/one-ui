@@ -17,7 +17,7 @@ export default function ViewAllCard({
     <Link
       href={href("/components")}
       className={cn(
-        "group relative flex min-h-45 flex-col justify-between overflow-hidden rounded-[32px] bg-[#FC4C01] p-6 text-white shadow-[inset_0_1px_0_0_rgba(255,255,255,0.25)] transition-colors duration-200 ease-out hover:bg-[#e04300]",
+        "group relative flex min-h-45 flex-col justify-between overflow-hidden rounded-[32px] bg-primary p-6 text-primary-foreground shadow-[inset_0_1px_0_0_rgba(255,255,255,0.25)] transition-colors duration-200 ease-out hover:bg-primary-hover",
         className,
       )}
     >

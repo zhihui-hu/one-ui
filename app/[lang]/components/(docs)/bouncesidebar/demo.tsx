@@ -96,7 +96,6 @@ export default function BounceSidebarPage() {
           items={sections.map((s) => s.title)}
           value={active}
           onChange={goTo}
-          dotColor="#FC4C01"
         />
       </aside>
 

@@ -7,7 +7,6 @@ import { useI18n } from "@/components/i18n/I18nProvider";
 const MAX = 150_000;
 const ROLL = 0.5;
 const TICKS = 41;
-const ACCENT = "#FC4C01";
 
 export default function AnimatedCounterPage() {
   const { m } = useI18n();
@@ -22,8 +21,7 @@ export default function AnimatedCounterPage() {
         index === marker ? (
           <span
             key={index}
-            style={{ backgroundColor: ACCENT }}
-            className="-mx-[0.5px] h-7 w-[3px] rounded-full"
+            className="-mx-[0.5px] h-7 w-[3px] rounded-full bg-brand"
           />
         ) : (
           <span

@@ -1,0 +1,45 @@
+{
+  "command": {
+    "label": "Command search",
+    "placeholder": "Search components or run a command",
+    "pages": "Pages",
+    "actions": "Actions",
+    "components": "Components",
+    "copy": "Copy install command",
+    "copied": "Copied the install command",
+    "copyFailed": "Could not copy the command",
+    "labels": {
+      "empty": "No results",
+      "loading": "Searching components…",
+      "error": "Could not search the component catalog"
+    }
+  },
+  "toolbar": {
+    "label": "Text alignment",
+    "preview": "Edit the alignment of this note.",
+    "options": {
+      "left": "Left",
+      "center": "Center",
+      "right": "Right"
+    }
+  },
+  "popover": {
+    "label": "Text size",
+    "preview": "Choose a text size for this preview.",
+    "options": {
+      "small": "Small",
+      "medium": "Medium",
+      "large": "Large"
+    }
+  },
+  "tabs": {
+    "label": "Date range",
+    "day": "Day",
+    "week": "Week",
+    "month": "Month",
+    "year": "Year"
+  },
+  "slider": {
+    "label": "Brightness"
+  }
+}

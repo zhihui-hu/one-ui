@@ -8,6 +8,7 @@ import PreviewFallback from "@/components/gallery/PreviewFallback";
 import PreviewVideo from "@/components/gallery/PreviewVideo";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import { useComponents } from "@/components/i18n/useComponents";
+import { rankCommandMatches } from "@/lib/command-search";
 import {
   CATEGORY_ORDER,
   components as sourceComponents,
@@ -56,26 +57,6 @@ const buildIndex = (
   ),
 });
 
-const search = (
-  { browseOrder, haystacks }: SearchIndex,
-  query: string,
-): ComponentItem[] => {
-  const q = query.trim().toLowerCase();
-  if (!q) return browseOrder;
-
-  const terms = q.split(/\s+/);
-  const rank = (item: ComponentItem) => {
-    const name = item.name.toLowerCase();
-    if (name.startsWith(q)) return 0;
-    if (name.includes(q)) return 1;
-    return 2;
-  };
-
-  return browseOrder
-    .filter((item) => terms.every((t) => haystacks.get(item)!.includes(t)))
-    .sort((a, b) => rank(a) - rank(b));
-};
-
 const Highlight = ({ text, query }: { text: string; query: string }) => {
   const q = query.trim().toLowerCase();
   const start = q ? text.toLowerCase().indexOf(q) : -1;
@@ -84,7 +65,7 @@ const Highlight = ({ text, query }: { text: string; query: string }) => {
   return (
     <>
       {text.slice(0, start)}
-      <span className="text-[#FC4C01]">
+      <span className="text-accent-foreground">
         {text.slice(start, start + q.length)}
       </span>
       {text.slice(start + q.length)}
@@ -148,7 +129,7 @@ const Preview = ({ item }: { item: ComponentItem }) => {
         <h3 className="flex items-center gap-2 text-[15px] font-semibold leading-5 tracking-[-0.01em] text-black dark:text-white">
           {item.name}
           {item.isNew && (
-            <span className="rounded-full bg-[#FC4C01]/10 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-[#FC4C01]">
+            <span className="rounded-full bg-brand/10 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-accent-foreground">
               {m.common.new}
             </span>
           )}
@@ -188,7 +169,16 @@ export default function CommandMenu({
     () => buildIndex(components, m.common.categories),
     [components, m.common.categories],
   );
-  const results = useMemo(() => search(index, query), [index, query]);
+  const results = useMemo(
+    () =>
+      rankCommandMatches(
+        index.browseOrder,
+        query,
+        (item) => item.name,
+        (item) => index.haystacks.get(item) ?? "",
+      ),
+    [index, query],
+  );
   const browsing = !query.trim();
   const activeItem = results[active];
 
@@ -340,13 +330,13 @@ export default function CommandMenu({
                               ? `command-item-${activeItem.href}`
                               : undefined
                           }
-                          className="h-full w-full bg-transparent text-[15px] font-medium text-black caret-[#FC4C01] outline-none placeholder:text-[#A1A0AB] dark:text-white dark:placeholder:text-[#6E6D78]"
+                          className="h-full w-full bg-transparent text-[15px] font-medium text-black caret-brand outline-none placeholder:text-[#A1A0AB] dark:text-white dark:placeholder:text-[#6E6D78]"
                         />
                         <button
                           type="button"
                           aria-label={m.common.close}
                           onClick={close}
-                          className="group grid h-7 w-7 shrink-0 cursor-pointer place-items-center rounded-[calc(8px*var(--corner-scale))] bg-white text-[12px] font-semibold text-[#868593] outline-none transition-colors duration-150 hover:text-black focus-visible:ring-2 focus-visible:ring-[#FC4C01]/60 motion-reduce:transition-none sm:w-10 dark:bg-[#2C2C2E] dark:hover:text-white"
+                          className="group grid h-7 w-7 shrink-0 cursor-pointer place-items-center rounded-[calc(8px*var(--corner-scale))] bg-white text-[12px] font-semibold text-[#868593] outline-none transition-colors duration-150 hover:text-black focus-visible:ring-2 focus-visible:ring-ring/60 motion-reduce:transition-none sm:w-10 dark:bg-[#2C2C2E] dark:hover:text-white"
                         >
                           <span className="col-start-1 row-start-1 hidden transition-[opacity,filter,scale] duration-200 ease-out group-hover:scale-75 group-hover:opacity-0 group-hover:blur-[2px] group-focus-visible:scale-75 group-focus-visible:opacity-0 group-focus-visible:blur-[2px] motion-reduce:transition-none sm:inline">
                             esc
@@ -417,7 +407,7 @@ export default function CommandMenu({
                                   className={cn(
                                     "flex h-10 cursor-pointer items-center gap-2 rounded-[14px] px-3 text-[14px] font-semibold",
                                     selected
-                                      ? "bg-[#F4F4F9] text-black dark:bg-[#2C2C2E] dark:text-white"
+                                      ? "bg-accent text-foreground"
                                       : "text-[#868593]",
                                   )}
                                 >
@@ -430,7 +420,7 @@ export default function CommandMenu({
                                     </span>
                                   )}
                                   {selected && (
-                                    <span className="shrink-0 text-[#FC4C01]">
+                                    <span className="shrink-0 text-accent-foreground">
                                       <ArrowIcon />
                                     </span>
                                   )}

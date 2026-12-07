@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { Squircle } from "@squircle-js/react";
 import { motion, useReducedMotion } from "motion/react";
@@ -12,6 +13,9 @@ import { useI18n } from "@/components/i18n/I18nProvider";
 
 const INSTALL_COMMAND = `npx shadcn@latest add ${registryItemUrl("fluid-orb")}`;
 const REGISTRY_BASE = REGISTRY_URL.replace("{name}.json", "");
+const HeroGlassEntry = dynamic(() => import("./HeroGlassEntry"), {
+  ssr: false,
+});
 
 const spring = { type: "spring", stiffness: 300, damping: 22 } as const;
 
@@ -56,7 +60,10 @@ export default function HeroCta() {
   const { m, href } = useI18n();
 
   return (
-    <div className="mt-4 flex flex-col items-center justify-center gap-3 sm:flex-row sm:flex-wrap">
+    <div className="mt-7 flex min-w-[min(21rem,calc(100vw-3rem))] flex-col items-center justify-center gap-x-3 gap-y-4 sm:flex-row sm:flex-wrap md:mt-10 md:min-w-104 md:gap-y-5">
+      <div className="mb-6 flex h-(--hero-slide-height) w-full basis-full items-center justify-center [--hero-slide-height:4rem] min-[375px]:[--hero-slide-height:5rem] md:mb-9">
+        <HeroGlassEntry />
+      </div>
       <motion.div
         initial={false}
         animate={{ x: hovered === "cta" ? shift(-SIDE_SHIFT) : 0 }}
@@ -94,11 +101,11 @@ export default function HeroCta() {
       >
         <StretchSquircleBg
           hovered={hovered === "cta"}
-          bgClassName="bg-[#FC4C01] transition-colors duration-150 ease-out group-hover:bg-[#e64500]"
+          bgClassName="bg-primary transition-colors duration-150 ease-out group-hover:bg-primary-hover"
         />
         <Link
           href={href("/components")}
-          className="relative flex h-12 items-center px-6 text-sm font-semibold font-rund text-white"
+          className="relative flex h-12 items-center px-6 text-sm font-semibold font-rund text-primary-foreground"
         >
           {m.home.quickStart}
         </Link>

@@ -197,20 +197,21 @@
   "toast": {
     "name": "消息提示",
     "description": "一个带有动画状态图标的 toast 通知，基于 Sonner 构建。",
-    "interaction": "Toast 堆叠在角落，悬停时展开。每种状态都会弹出各自的图标，promise toast 会在原位从加载圈变为对勾或叉号。可以滑动关闭、点击其操作按钮，或悬停以显示关闭按钮。遵循 prefers-reduced-motion。",
+    "interaction": "新通知出现时，波纹从通知附近向外扩散。悬停会展开通知堆叠，异步通知会在原位从加载圈切换为勾或叉。可以滑动关闭、点击操作按钮，或悬停显示关闭按钮。",
     "props": {
       "toast(title, options)": "显示一条普通 toast 并返回其 id。toast.success、toast.error、toast.warning、toast.info 和 toast.loading 接受相同参数，并附加状态图标。",
       "toast.promise": "在任务完成前显示 messages.loading，之后在同一条 toast 中切换为 messages.success 或 messages.error。二者都可以是接收结果的函数。",
       "description": "标题下方弱化显示的第二行文字。",
-      "action": "右侧的胶囊按钮。点击会执行 onClick 并关闭 toast。",
+      "action": "右侧的连续曲率圆角按钮。点击会执行 onClick 并关闭通知。",
       "duration": "toast 关闭前的毫秒数。加载中的 toast 会一直保留，直到被更新或关闭。",
       "id": "复用 id 可更新已显示的 toast，而不是新增一条。",
       "dismissible": "显示关闭按钮并允许滑动关闭。",
-      "position": "用于 Toaster，设置堆叠的位置。Toaster 也接受 Sonner Toaster 的其余属性，如 expand、visibleToasts、offset、duration 和 hotkey。深色模式跟随你的 .dark class。",
+      "position": "通知堆叠的位置。Toaster 也接受 Sonner 的 expand、visibleToasts、offset、duration 和 hotkey 等属性。",
+      "ripple": "在支持 WebGL2 时为新通知播放玻璃波纹。设为 false 或开启系统的减少动态效果即可关闭波纹。",
       "gap": "用于 Toaster，展开后各 toast 之间的间距（像素）。",
       "labels": "在 Toaster 上设置，覆盖所有 toast 关闭按钮的无障碍标签。"
     },
-    "credits": ["基于 Emil Kowalski 的 Sonner 构建"]
+    "credits": ["基于 Emil Kowalski 的 Sonner 构建", "页面波纹来自 Liquid Glass UI 和 glimm（MIT）"]
   },
   "githubactivity": {
     "name": "GitHub 活动",
@@ -221,7 +222,7 @@
       "contributions": "你自己的贡献数据，用于代替用户名。",
       "repos": "底部列出的仓库，按从高到低排列。",
       "year": "标题中显示的年份。默认为最后一次贡献所在的年份。",
-      "accent": "贡献方格的颜色。",
+      "accent": "贡献方格的颜色，默认使用主题强调色。",
       "cellSize": "每个日期方格的尺寸，单位为像素。",
       "months": "显示多少个月的历史。",
       "showMonths": "在网格上方添加一行月份名称。",
@@ -392,7 +393,7 @@
       "defaultPlaying": "不由你控制时，消息条是否一开始就播放。",
       "onPlayingChange": "每次开始或停止播放时调用。",
       "onEnded": "音频播放到结尾时调用，时机在消息条倒回开头之后。",
-      "accent": "消息条背后光效的颜色，可用任意 hex 颜色。波形本身保持中性色。",
+      "accent": "消息条背后光效的颜色，默认使用主题强调色。",
       "size": "消息条尺寸。高度、控件、竖条宽度和文字一起缩放。",
       "speeds": "点击时间标签时依次切换的播放速度。只传一个速度可将其固定，标签也会变回纯文本。",
       "onSpeedChange": "每次点击标签时调用，参数为新的速度。",
@@ -531,5 +532,157 @@
       "enabled": "设为 false 时不打印任何内容，例如在非开发环境。",
       "color": "值徽章的背景色。"
     }
+  },
+  "glass-slide-to-confirm": {
+    "name": "玻璃滑动确认",
+    "description": "用于需要明确确认的操作的滑动控件。",
+    "interaction": "将滑块拖到末端，或按 End 键停止演示闹钟。滑轨收拢后，滑块亮起并显示勾号。短暂停留后，滑轨展开，滑块回到起点。",
+    "props": {
+      "children": "滑轨里的提示语，也是滑块的无障碍名称。",
+      "onConfirm": "手势确认后调用。返回 Promise 可让滑块等待操作结束。",
+      "onConfirmError": "操作抛出异常或失败时调用，滑块回到起点。",
+      "pendingLabel": "执行操作时显示的文字。",
+      "successLabel": "操作成功后显示的文字。",
+      "errorLabel": "操作失败后显示的提示。",
+      "threshold": "松开滑块时需要达到的行程比例。拖到尽头也会确认。",
+      "resetAfter": "成功后等待多少毫秒再重置。零表示保持成功状态。",
+      "hint": "在首次操作前，让滑块轻轻移动以提示操作方式。",
+      "shimmer": "控制提示语是否播放流动高光。",
+      "size": "滑轨和滑块的高度。",
+      "icon": "滑块静止时的图标，默认显示箭头。",
+      "fill": "设为 false 后，拖动时滑轨保持无填充。",
+      "fillClassName": "滑轨填充和确认后滑块的背景与文字颜色样式。",
+      "mirror": "拖动时在滑块边缘映出周围的颜色。",
+      "disabled": "禁用滑动确认。"
+    },
+    "credits": ["Liquid Glass UI，作者 Bilal Abdullah Gürşen，MIT 许可证。"]
+  },
+  "glass-lens": {
+    "name": "玻璃选中透镜",
+    "description": "用于分段控件的滑动玻璃选中效果。",
+    "interaction": "切换选项，观察高亮沿分段控件滑动。也可以拖动透镜，或用方向键切换。",
+    "props": {
+      "value": "宿主控件的已选值。没有选项被选中时传 null。",
+      "disabled": "关闭玻璃透镜，宿主控件可以继续显示普通高亮。"
+    },
+    "credits": ["Liquid Glass UI，作者 Bilal Abdullah Gürşen，MIT 许可证。"]
+  },
+  "glass-action-button": {
+    "name": "玻璃动作按钮",
+    "description": "在按钮内反馈异步操作结果的玻璃按钮。",
+    "interaction": "点击按钮复制安装命令。圆形尾部会并入按钮，复制完成后显示勾选状态。",
+    "props": {
+      "children": "空闲时的按钮文字，也是按钮的无障碍名称。",
+      "onAction": "点击时调用。返回 Promise 可让按钮等到操作结束。",
+      "onActionError": "操作抛出异常或失败时调用。",
+      "pendingLabel": "等待操作结束时显示的文字。",
+      "successLabel": "操作成功后显示的文字。",
+      "errorLabel": "操作失败后显示的文字。",
+      "resetAfter": "成功后等待多少毫秒再回到空闲状态。零表示保持成功状态。",
+      "material": "透明玻璃取样背景，着色玻璃使用按钮的背景色。",
+      "sweep": "可选，在操作成功时播放页面转场。",
+      "size": "按钮高度。"
+    },
+    "credits": ["Liquid Glass UI，作者 Bilal Abdullah Gürşen，MIT 许可证。", "Distortion Waves，作者 Jakub Antalik，MIT 许可证。"]
+  },
+  "glass-card": {
+    "name": "玻璃卡片",
+    "description": "承载简短内容的磨砂玻璃卡片。",
+    "interaction": "观察卡片边缘与背后色块重叠的地方。卡片会柔化背景色，并让边缘出现折射。",
+    "props": {
+      "children": "卡片里显示的内容。",
+      "material": "透明玻璃取样背景，着色玻璃使用卡片自身的背景色。",
+      "tint": "覆盖背景的染色不透明度。",
+      "blur": "透明玻璃的磨砂模糊值，单位为像素。",
+      "live": "可见时逐帧取样动态背景。",
+      "className": "用于调整尺寸、内边距或圆角的类名。"
+    },
+    "credits": ["Liquid Glass UI，作者 Bilal Abdullah Gürşen，MIT 许可证。"]
+  },
+  "glass-sweep": {
+    "name": "玻璃波纹转场",
+    "description": "用玻璃波纹揭开下一页或下一场景的转场。",
+    "interaction": "拖动滑块，画面会向滑块方向收拢。确认后彩色波纹向外扩散，露出下一视图。也可以点击按钮直接打开。",
+    "props": {
+      "at": "效果起点的视口坐标。",
+      "from": "波纹从屏幕哪边开始。传 center 时从起点向外形成环形波纹。",
+      "work": "等这个 Promise 成功完成后，波纹才会开始。",
+      "change": "切换场景或发起导航。如果需要等待新视图渲染，可返回 Promise。",
+      "colors": "四个十六进制颜色，依次用于波纹最深的尾部到最浅的前缘。",
+      "tune": "覆盖本次转场的默认节奏和外观。"
+    },
+    "credits": ["Liquid Glass UI，作者 Bilal Abdullah Gürşen，MIT 许可证。", "Distortion Waves，作者 Jakub Antalik，MIT 许可证。"]
+  },
+  "command-search": {
+    "name": "命令搜索",
+    "description": "支持页面、命令和实时结果分组的搜索框。",
+    "interaction": "输入文字即可筛选页面和操作，同时加载更多匹配项。用方向键切换结果，按 Enter 选中，按 Escape 收起。",
+    "props": {
+      "label": "搜索框的无障碍名称。",
+      "placeholder": "输入框为空时显示的提示。",
+      "groups": "本地搜索分组。每组包含固定的 id、名称和条目。",
+      "search": "输入非空时加载额外结果。修改查询或收起列表时会取消请求。",
+      "onSelect": "点击、点按或按 Enter 选中时，接收对应的条目。",
+      "labels": "自定义空结果、加载和错误提示。"
+    }
+  },
+  "glass-button-group": {
+    "name": "玻璃按钮组",
+    "description": "让多个按钮共用一块玻璃表面的工具栏。",
+    "interaction": "点击按钮执行对应操作。Tab 进入工具栏，方向键在可用按钮之间切换。",
+    "props": {
+      "label": "工具栏的无障碍名称。",
+      "items": "带固定 id 和文字的按钮。开关状态用 pressed，纯图标按钮用 ariaLabel。",
+      "orientation": "控制工具栏的方向和方向键行为。",
+      "material": "着色玻璃使用工具栏的底色。透明玻璃取样背景。",
+      "glass": "设为 false 时仅使用 CSS 表面。"
+    },
+    "credits": ["玻璃渲染来自 Bilal Abdullah Gürşen 的 Liquid Glass UI，采用 MIT 许可证。"]
+  },
+  "morph-popover": {
+    "name": "展开式浮层",
+    "description": "从触发按钮的位置展开的浮层。",
+    "interaction": "点击按钮会从它所在的位置展开面板。按 Escape 或点击外部即可收起。",
+    "props": {
+      "label": "按钮和浮层的无障碍名称。",
+      "trigger": "触发按钮里的文字或图标。",
+      "children": "浮层内容。也可传入渲染函数，使用收到的 close 在选中后关闭浮层。",
+      "className": "应用于外层容器的额外样式类。"
+    }
+  },
+  "glass-tab-bar": {
+    "name": "玻璃标签页",
+    "description": "带滑动玻璃选中效果的分段控件。",
+    "interaction": "点击选项、拖动透镜或按方向键即可切换选项。",
+    "props": {
+      "aria-label": "控件的无障碍名称。",
+      "options": "包含值、标签和可选图标的选项。",
+      "value": "当前选中的值。可以传入 null 清除选中状态。",
+      "onValueChange": "接收新选中的值。",
+      "name": "表单提交选中值时使用的字段名。",
+      "size": "分段选项的高度和间距。"
+    },
+    "credits": [
+      "玻璃选中透镜来自 Bilal Abdullah Gürşen 的 Liquid Glass UI，采用 MIT 许可证。"
+    ]
+  },
+  "glass-slider": {
+    "name": "玻璃滑块",
+    "description": "带玻璃手柄的数值滑块。",
+    "interaction": "按住手柄时，它会展开成透明透镜。拖动手柄、点击轨道或按方向键即可调整数值。",
+    "props": {
+      "value": "当前数值。",
+      "onValueChange": "接收更新后的数值。",
+      "min": "允许的最小值。",
+      "max": "允许的最大值。",
+      "step": "相邻数值的间隔。使用 any 可自由调节。",
+      "label": "在轨道上方显示标签和当前数值。",
+      "startIcon": "轨道起点的可选图标。",
+      "endIcon": "轨道末端的可选图标。",
+      "disabled": "禁止调整数值。"
+    },
+    "credits": [
+      "玻璃渲染来自 Bilal Abdullah Gürşen 的 Liquid Glass UI，采用 MIT 许可证。"
+    ]
   }
 }

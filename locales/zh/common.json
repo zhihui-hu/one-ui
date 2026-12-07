@@ -7,8 +7,7 @@
   },
   "sidebar": {
     "open": "打开侧边栏",
-    "close": "关闭侧边栏",
-    "breadcrumb": "面包屑导航"
+    "close": "关闭侧边栏"
   },
   "categories": {
     "new": "最新发布",

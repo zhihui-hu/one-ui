@@ -1,7 +1,5 @@
 "use client";
 
-import { Squircle } from "@squircle-js/react";
-import { cn } from "@/lib/utils";
 import { useI18n } from "@/components/i18n/I18nProvider";
 
 export const OPEN_EVENT = "oneui:command-menu";
@@ -27,36 +25,31 @@ export const SearchIcon = ({ className }: { className?: string }) => (
 );
 
 export function CommandMenuTrigger({
-  className,
   onClick,
 }: {
-  className?: string;
   onClick?: () => void;
 }) {
   const { m } = useI18n();
   return (
-    <Squircle asChild cornerRadius={9} cornerSmoothing={1}>
-      <button
-        type="button"
-        aria-label={m.common.search.label}
-        aria-keyshortcuts="Meta+K Control+K"
-        onPointerEnter={preloadCommandMenu}
-        onFocus={preloadCommandMenu}
-        onClick={() => {
-          onClick?.();
-          openCommandMenu();
-        }}
-        className={cn(
-          "flex h-7 min-w-7 shrink-0 cursor-pointer items-center justify-center bg-[#F4F4F9] px-2 font-runde text-[12px] font-semibold text-[#868593] outline-none transition-[color,transform] duration-200 hover:text-black focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FC4C01]/60 active:scale-95 motion-reduce:transition-none dark:bg-popover dark:hover:text-white",
-          className,
-        )}
+    <button
+      type="button"
+      aria-keyshortcuts="Meta+K Control+K"
+      onPointerEnter={preloadCommandMenu}
+      onFocus={preloadCommandMenu}
+      onClick={() => {
+        onClick?.();
+        openCommandMenu();
+      }}
+      className="flex h-9 w-full cursor-pointer items-center gap-2 rounded-full border border-sidebar-border bg-sidebar-accent/50 px-3 text-left text-sm text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground focus-visible:outline-2 focus-visible:outline-sidebar-ring"
+    >
+      <SearchIcon className="size-4 shrink-0" />
+      <span className="flex-1">{m.common.search.label}</span>
+      <kbd
+        aria-hidden="true"
+        className="hidden rounded-md border border-sidebar-border px-1.5 font-sans text-xs [@media(hover:hover)]:inline"
       >
-        {/* touch screens have no keyboard shortcut to show, so they get the icon */}
-        <SearchIcon className="size-3.5 [@media(hover:hover)]:hidden" />
-        <kbd className="hidden font-runde tracking-wide [@media(hover:hover)]:inline">
-          ⌘K
-        </kbd>
-      </button>
-    </Squircle>
+        ⌘K
+      </kbd>
+    </button>
   );
 }

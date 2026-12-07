@@ -11,7 +11,7 @@ export default function StepPlayerPage() {
   const [step, setStep] = useState(0);
 
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-8 px-6">
+    <div className="flex h-full flex-col items-center justify-center gap-8 bg-[radial-gradient(ellipse_at_40%_44%,var(--color-sky-200),transparent_34%),radial-gradient(ellipse_at_60%_52%,var(--color-violet-200),transparent_34%)] px-6 dark:bg-[radial-gradient(ellipse_at_40%_44%,var(--color-sky-950),transparent_34%),radial-gradient(ellipse_at_60%_52%,var(--color-indigo-950),transparent_34%)]">
       <StepPlayer
         steps={5}
         value={step}
@@ -29,7 +29,7 @@ export default function StepPlayerPage() {
         }}
       />
 
-      <p className="text-sm text-[#868593] dark:text-[#9B9AA7]">
+      <p className="text-muted-foreground text-sm">
         {format(t.status, { step: step + 1, count: 5 })}
       </p>
     </div>

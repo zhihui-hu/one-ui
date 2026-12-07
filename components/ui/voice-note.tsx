@@ -217,7 +217,7 @@ function VoiceNote({
   defaultPlaying = false,
   onPlayingChange,
   onEnded,
-  accent = "#FC4C01",
+  accent = "var(--brand, #0088ff)",
   size = "md",
   seekable = true,
   speeds = SPEEDS,

@@ -48,11 +48,14 @@ Full steps: [ui.huzhihui.com/mcp](https://ui.huzhihui.com/mcp).
 ```bash
 git clone https://github.com/zhihui-hu/one-ui.git
 cd one-ui
-npm install
-npm run dev
+pnpm install
+make
+make dev
 ```
 
-Components live in `components/ui`. After changing a component or `registry.json`, rebuild the registry output with `npm run registry:build`.
+Open http://127.0.0.1:27552. Before starting Next.js, `make dev` stops processes you own that are listening on this port or holding this checkout's Next.js development lock. This also handles a One UI server started on another port.
+
+Components live in `components/ui`. After changing a component or `registry.json`, rebuild the registry output with `make registry`.
 
 <div align="center">
   <br />

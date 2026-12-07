@@ -2,15 +2,23 @@
 
 import { Fragment } from "react";
 import Link from "next/link";
+import {
+  Bot,
+  ChartNoAxesColumn,
+  FileText,
+  Map,
+  PenLine,
+  ShieldCheck,
+} from "lucide-react";
 import FluidWave from "./FluidWave";
-import { GithubLogo, type LogoProps } from "./logos";
+import { GithubLogo, OneIpLogo, type LogoProps } from "./logos";
 import { useI18n } from "@/components/i18n/I18nProvider";
 
 const GITHUB_URL = "https://github.com/zhihui-hu/one-ui";
 const ONE_IP_URL = "https://ip.huzhihui.com";
 const BLOG_URL = "https://huzhihui.com";
 const DMCA_STATUS_URL =
-  "https://www.dmca.com/Protection/Status.aspx?ID=7ce9d68a-4aef-4050-8f88-df33bdeac077&refurl=https://ui.huzhihui.com";
+  "https://www.dmca.com/Protection/Status.aspx?ID=5ba93cbb-aef3-4ff6-b07d-a31a0b833a6b&refurl=https://ui.huzhihui.com";
 
 type FooterLink = {
   label: string;
@@ -23,6 +31,10 @@ const HOVER =
   "transition-colors duration-150 ease-out hover:text-black dark:hover:text-white";
 
 const MUTED = "text-black/50 dark:text-white/50";
+
+const ICON_LINK = "flex items-center gap-1.5";
+const ICON = "h-3.5 w-3.5 shrink-0";
+const META_LINK = `${ICON_LINK} transition-colors duration-150 ease-out hover:text-white`;
 
 function NavLink({ label, href, external, icon: Icon }: FooterLink) {
   const className = `w-fit ${Icon ? "flex items-center" : "text-lg"} ${MUTED} ${HOVER}`;
@@ -62,16 +74,30 @@ export default function Footer() {
     { label: "GitHub", href: GITHUB_URL, external: true, icon: GithubLogo },
   ];
   const AUTHOR_LINKS = [
-    { label: "One IP", href: ONE_IP_URL },
-    { label: m.common.footer.blog, href: BLOG_URL },
+    { label: "One IP", href: ONE_IP_URL, icon: OneIpLogo },
+    { label: m.common.footer.blog, href: BLOG_URL, icon: PenLine },
   ];
   const UTILITY_LINKS = [
-    { label: m.common.footer.traffic, href: href("/stats"), page: true },
-    { label: m.common.footer.privacy, href: href("/privacy"), page: true },
-    { label: m.common.footer.terms, href: href("/terms"), page: true },
-    { label: m.common.footer.dmca, href: href("/dmca"), page: true },
-    { label: m.common.footer.sitemap, href: "/sitemap.xml" },
-    { label: "robots.txt", href: "/robots.txt" },
+    {
+      label: m.common.footer.traffic,
+      href: href("/stats"),
+      page: true,
+      icon: ChartNoAxesColumn,
+    },
+    {
+      label: m.common.footer.privacy,
+      href: href("/privacy"),
+      page: true,
+      icon: ShieldCheck,
+    },
+    {
+      label: m.common.footer.terms,
+      href: href("/terms"),
+      page: true,
+      icon: FileText,
+    },
+    { label: m.common.footer.sitemap, href: "/sitemap.xml", icon: Map },
+    { label: "robots.txt", href: "/robots.txt", icon: Bot },
   ];
 
   return (
@@ -87,7 +113,7 @@ export default function Footer() {
             href={href("/")}
             className="flex h-fit w-fit items-center gap-2.5"
           >
-            <img src="/logos/oneui-stack.svg" alt="" className="h-8 w-8" />
+            <img src="/logos/oneui-stack.svg" alt="" className="size-7 shrink-0" />
             <span className="font-runde text-2xl font-bold tracking-tight">
               One UI
             </span>
@@ -116,70 +142,72 @@ export default function Footer() {
           </h2>
         </div>
 
-        <div
-          className={`selection-contrast flex flex-wrap items-center justify-between gap-3 pb-8 text-xs ${MUTED}`}
-        >
-          <span className="flex flex-wrap items-center gap-2.5">
-            <span>One UI &copy; {new Date().getFullYear()}</span>
+        <div className="selection-contrast flex flex-col gap-4 pb-8 text-xs text-white/90 [text-shadow:0_1px_2px_rgb(0_35_74_/_0.7)] sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3">
+          <span className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
+            <span className={ICON_LINK}>
+              <img src="/logos/oneui-stack.svg" alt="" className={ICON} />
+              One UI &copy; {new Date().getFullYear()}
+            </span>
             <span
               aria-hidden="true"
-              className="text-black/25 dark:text-white/25"
+              className="hidden text-white/50 sm:inline"
             >
               &middot;
             </span>
-            <span>{m.common.footer.more}</span>
-            {AUTHOR_LINKS.map((link) => (
-              // noopener without noreferrer, so the author's own sites see where the visit came from
-              <a
-                key={link.href}
-                href={link.href}
-                target="_blank"
-                rel="noopener"
-                className={`font-medium text-black/70 dark:text-white/70 ${HOVER}`}
-              >
-                {link.label}
-              </a>
-            ))}
+            <span className="flex flex-wrap items-center gap-2.5">
+              <span>{m.common.footer.more}</span>
+              {AUTHOR_LINKS.map((link) => (
+                // noopener without noreferrer, so the author's own sites see where the visit came from
+                <a
+                  key={link.href}
+                  href={link.href}
+                  target="_blank"
+                  rel="noopener"
+                  className={`${META_LINK} font-medium`}
+                >
+                  <link.icon aria-hidden="true" className={ICON} />
+                  {link.label}
+                </a>
+              ))}
+            </span>
           </span>
-          <span className="flex flex-wrap items-center gap-2.5">
-            {UTILITY_LINKS.map((link, index) => (
-              <Fragment key={link.href}>
-                {index > 0 && (
-                  <span
-                    aria-hidden="true"
-                    className="text-black/25 dark:text-white/25"
-                  >
-                    &middot;
-                  </span>
-                )}
-                {link.page ? (
-                  <Link href={link.href} className={HOVER}>
-                    {link.label}
-                  </Link>
-                ) : (
-                  <a href={link.href} className={HOVER}>
-                    {link.label}
-                  </a>
-                )}
-              </Fragment>
-            ))}
-            <span
-              aria-hidden="true"
-              className="text-black/25 dark:text-white/25"
-            >
-              &middot;
-            </span>
+          <span className="grid grid-cols-2 items-center gap-x-4 gap-y-2.5 sm:flex sm:flex-wrap sm:gap-y-2">
+            {UTILITY_LINKS.map((link) => {
+              const content = (
+                <>
+                  <link.icon aria-hidden="true" className={ICON} />
+                  {link.label}
+                </>
+              );
+              return link.page ? (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className={META_LINK}
+                >
+                  {content}
+                </Link>
+              ) : (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  className={META_LINK}
+                >
+                  {content}
+                </a>
+              );
+            })}
             <a
               href={DMCA_STATUS_URL}
               target="_blank"
               rel="noreferrer"
               title="DMCA.com Protection Status"
-              className="flex h-4.25 w-fit overflow-hidden rounded-[3px] font-runde text-[9px] font-bold uppercase leading-none tracking-[0.06em] shadow-[0_0_3px_rgba(0,0,0,0.16)] dark:shadow-[0_0_3px_rgba(0,0,0,0.55)]"
+              className="flex h-4.25 w-fit overflow-hidden rounded-[3px] font-runde text-[9px] font-bold uppercase leading-none tracking-[0.06em] opacity-90 shadow-[0_0_3px_rgba(0,0,0,0.16)] [text-shadow:none] hover:opacity-100 focus-visible:opacity-100 motion-safe:transition-opacity dark:shadow-[0_0_3px_rgba(0,0,0,0.55)]"
             >
-              <span className="flex items-center bg-[#ff3300] px-1.5 text-[#282828]">
+              <span className="flex items-center bg-primary px-1.5 text-primary-foreground">
                 DMCA
               </span>
-              <span className="flex items-center bg-[#282828] px-1.5 text-[#ff3300]">
+              <span className="flex items-center bg-accent px-1.5 text-accent-foreground">
                 Protected
               </span>
             </a>

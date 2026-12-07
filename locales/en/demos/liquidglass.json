@@ -1,0 +1,31 @@
+{
+  "slide": {
+    "alarmLead": "Time to ",
+    "wakeUp": "wake up",
+    "snooze": "Snooze",
+    "label": "Slide to stop",
+    "done": "Stopped"
+  },
+  "lens": {
+    "label": "Date range",
+    "options": ["Day", "Week", "Month", "Year"],
+    "descriptions": ["Distance today", "Distance this week", "Distance this month", "Distance this year"]
+  },
+  "action": {
+    "label": "Copy install command",
+    "pending": "Copying",
+    "done": "Copied",
+    "error": "Copy failed"
+  },
+  "card": {
+    "label": "Focus session"
+  },
+  "sweep": {
+    "title": "Glass Sweep",
+    "label": "Slide to reveal",
+    "opening": "Opening",
+    "revealed": "Next view",
+    "skip": "Open without animation",
+    "reset": "Try again"
+  }
+}

@@ -197,20 +197,21 @@
   "toast": {
     "name": "Toast",
     "description": "A toast notification with animated status icons, built on Sonner.",
-    "interaction": "Toasts stack in a corner and fan out when you hover them. Each status pops in with its own icon, and a promise toast morphs from a spinner into a check or a cross in place. Swipe one away, press its action, or hover it to show the close button. Honors prefers-reduced-motion.",
+    "interaction": "A new toast arrives with a ripple around it. Toasts fan out when hovered, and a promise toast changes from a spinner into a check or a cross in place. Swipe a toast away, press its action, or hover it to show the close button.",
     "props": {
       "toast(title, options)": "Shows a plain toast and returns its id. toast.success, toast.error, toast.warning, toast.info and toast.loading take the same arguments and add a status icon.",
       "toast.promise": "Shows messages.loading until the task settles, then swaps to messages.success or messages.error in the same toast. Either can be a function of the result.",
       "description": "Muted second line under the title.",
-      "action": "A pill button on the right. Clicking it runs onClick and closes the toast.",
+      "action": "A button with smooth corners on the right. Clicking it runs onClick and closes the toast.",
       "duration": "Milliseconds before the toast closes. Loading toasts stay until updated or dismissed.",
       "id": "Reuse an id to update a toast that is already showing instead of adding a new one.",
       "dismissible": "Shows the close button and allows swiping it away.",
-      "position": "On Toaster, where the stack sits. Toaster takes the rest of Sonner's Toaster props too, like expand, visibleToasts, offset, duration and hotkey. Dark mode follows your .dark class.",
+      "position": "Where the stack sits. Toaster also accepts Sonner props like expand, visibleToasts, offset, duration and hotkey.",
+      "ripple": "Plays a Liquid Glass ripple for newly arriving toasts when WebGL2 is available. Set to false to turn it off. Reduced motion disables the ripple.",
       "gap": "On Toaster, the space in pixels between expanded toasts.",
       "labels": "Set on Toaster. Overrides the accessible label of every toast's close button."
     },
-    "credits": ["Built on Sonner by Emil Kowalski"]
+    "credits": ["Built on Sonner by Emil Kowalski", "Page ripple from Liquid Glass UI and glimm (MIT)"]
   },
   "githubactivity": {
     "name": "GitHub activity",
@@ -221,7 +222,7 @@
       "contributions": "Your own contribution data, instead of a username.",
       "repos": "The repositories listed in the footer, highest first.",
       "year": "Year shown in the heading. Defaults to the year of the last contribution.",
-      "accent": "The color of the contribution squares.",
+      "accent": "The color of the contribution squares. Defaults to the theme color.",
       "cellSize": "Size of each day square in pixels.",
       "months": "How many months of history to show.",
       "showMonths": "Adds a row of month names above the grid.",
@@ -392,7 +393,7 @@
       "defaultPlaying": "Whether the bar starts playing when you are not driving it.",
       "onPlayingChange": "Called whenever playback starts or stops.",
       "onEnded": "Called when the clip reaches the end, just after the bar rewinds to the start.",
-      "accent": "Any hex color for the light behind the bar. The waveform itself stays neutral.",
+      "accent": "The color of the light behind the bar. Defaults to the theme color.",
       "size": "Bar size. Height, control, bar width and text all scale together.",
       "speeds": "Speeds the time label cycles through when pressed. Pass a single speed to pin it and turn the label back into plain text.",
       "onSpeedChange": "Called with the new speed each time the label is pressed.",
@@ -531,5 +532,157 @@
       "enabled": "Set to false to print nothing, for example outside development.",
       "color": "Background color of the value badge."
     }
+  },
+  "glass-slide-to-confirm": {
+    "name": "Glass Slide to Confirm",
+    "description": "A slide control for actions that need deliberate confirmation.",
+    "interaction": "Drag the thumb to the end or press End to stop the demo alarm. The track closes around the thumb, which lights up and shows a checkmark. After a short pause, the track opens and the thumb returns to the start.",
+    "props": {
+      "children": "The instruction in the track and the accessible name of the slider.",
+      "onConfirm": "Runs when the gesture confirms. Return a promise to keep the slider pending until the action finishes.",
+      "onConfirmError": "Called if the action throws or rejects. The thumb returns to the start.",
+      "pendingLabel": "The text shown while the action is running.",
+      "successLabel": "The text shown after the action succeeds.",
+      "errorLabel": "The instruction shown after a failed action.",
+      "threshold": "The fraction of the track required when releasing the thumb. Reaching the end also confirms.",
+      "resetAfter": "Milliseconds before the slider resets after success. Zero leaves it confirmed.",
+      "hint": "Lets the thumb nudge itself before the first interaction.",
+      "shimmer": "Lets a highlight move across the instruction.",
+      "size": "The height of the track and thumb.",
+      "icon": "The icon on the thumb at rest. Defaults to a chevron.",
+      "fill": "Set to false to leave the track unfilled while dragging.",
+      "fillClassName": "The background and text color classes for the fill and success thumb.",
+      "mirror": "Reflects nearby colors around the rim of the thumb while dragging.",
+      "disabled": "Prevents interaction with the slider."
+    },
+    "credits": ["Liquid Glass UI by Bilal Abdullah Gürşen (MIT)."]
+  },
+  "glass-lens": {
+    "name": "Glass Lens",
+    "description": "A travelling glass highlight for a segmented control.",
+    "interaction": "Pick another segment to watch the highlight cross the track. You can drag the lens or use the arrow keys to change the selection.",
+    "props": {
+      "value": "The selected value of the host control. Pass null when no option is selected.",
+      "disabled": "Turns off the lens. The host control can still use its ordinary highlight."
+    },
+    "credits": ["Liquid Glass UI by Bilal Abdullah Gürşen (MIT)."]
+  },
+  "glass-action-button": {
+    "name": "Glass Action Button",
+    "description": "A glass button that reports the result of an asynchronous action.",
+    "interaction": "Press the button to copy its install command. The round end merges into the button and a check appears when copying finishes.",
+    "props": {
+      "children": "The idle label and the accessible name of the button.",
+      "onAction": "Runs on press. Return a promise to keep the pending state until the action completes.",
+      "onActionError": "Called if the action throws or rejects.",
+      "pendingLabel": "The label while the promise is pending.",
+      "successLabel": "The label when the action succeeds.",
+      "errorLabel": "The label shown after a failed action.",
+      "resetAfter": "Milliseconds before returning to idle after success. Zero keeps the success state.",
+      "material": "Clear glass samples its backdrop. Tinted glass uses the button's background color.",
+      "sweep": "Optionally plays a page transition when the action succeeds.",
+      "size": "The height of the button."
+    },
+    "credits": ["Liquid Glass UI by Bilal Abdullah Gürşen (MIT).", "Distortion Waves by Jakub Antalik (MIT)."]
+  },
+  "glass-card": {
+    "name": "Glass Card",
+    "description": "A frosted glass surface for short pieces of content.",
+    "interaction": "Look at the edges where the colored shapes sit behind the card. The card softens the colors and bends their edges.",
+    "props": {
+      "children": "The content displayed on the card.",
+      "material": "Clear glass samples the backdrop. Tinted glass uses the card's own background color.",
+      "tint": "The opacity of the tint over the backdrop.",
+      "blur": "The amount of frost on clear glass, in pixels.",
+      "live": "Samples an animated backdrop every frame while visible.",
+      "className": "Classes for the card's size, spacing, or corner radius."
+    },
+    "credits": ["Liquid Glass UI by Bilal Abdullah Gürşen (MIT)."]
+  },
+  "glass-sweep": {
+    "name": "Glass Sweep",
+    "description": "A page or scene transition that reveals the next view behind a glass wave.",
+    "interaction": "Drag to draw the scene in towards the slider. Confirm to send a ring of color outward and reveal the next view. Use the direct button to open it immediately.",
+    "props": {
+      "at": "The origin of the effect in viewport coordinates.",
+      "from": "The edge the wave starts from. Use center for a ring that opens from the origin.",
+      "work": "The promise that must settle successfully before the wave starts.",
+      "change": "Applies the next scene or begins navigation. Return a promise if the next view needs to finish rendering.",
+      "colors": "Four hexadecimal colors, from the darkest part of the wake to the palest part of the front.",
+      "tune": "Overrides the default timing and appearance for this transition."
+    },
+    "credits": ["Liquid Glass UI by Bilal Abdullah Gürşen (MIT).", "Distortion Waves by Jakub Antalik (MIT)."]
+  },
+  "command-search": {
+    "name": "Command Search",
+    "description": "A search field for grouped pages, commands, and live results.",
+    "interaction": "Type to filter pages and actions while more matches load. Move through the results with the arrow keys, press Enter to select, or press Escape to close.",
+    "props": {
+      "label": "The accessible name of the search field.",
+      "placeholder": "The hint shown in the empty input.",
+      "groups": "Local groups of searchable items. Each group has a stable id, a label, and items.",
+      "search": "Loads additional result groups for a non-empty query. The signal is aborted when the query changes or the list closes.",
+      "onSelect": "Receives the selected item on click, tap, or Enter.",
+      "labels": "Overrides the empty, loading, and error messages."
+    }
+  },
+  "glass-button-group": {
+    "name": "Glass Button Group",
+    "description": "A toolbar whose buttons share a single glass surface.",
+    "interaction": "Click a button to run its action. Tab enters the toolbar once, and the arrow keys move between its enabled buttons.",
+    "props": {
+      "label": "The accessible name of the toolbar.",
+      "items": "Buttons with a stable id and label. Use pressed for a toggle and ariaLabel for an icon-only button.",
+      "orientation": "Controls the direction of the toolbar and its arrow keys.",
+      "material": "Tinted glass uses the toolbar color. Clear glass samples the backdrop.",
+      "glass": "Set to false to use the CSS surface without WebGL."
+    },
+    "credits": ["Glass rendering from Liquid Glass UI by Bilal Abdullah Gürşen (MIT)."]
+  },
+  "morph-popover": {
+    "name": "Morph Popover",
+    "description": "A popover that expands from the control that opens it.",
+    "interaction": "Press the trigger to reveal the panel from its position. Press Escape or click outside to close it.",
+    "props": {
+      "label": "The accessible name of both the trigger and panel.",
+      "trigger": "The text or icon inside the trigger button.",
+      "children": "Panel content. A render function receives close, which can dismiss the panel after a selection.",
+      "className": "Extra classes for the root wrapper."
+    }
+  },
+  "glass-tab-bar": {
+    "name": "Glass Tabs",
+    "description": "A segmented control with a travelling glass selection.",
+    "interaction": "Click an option, drag the lens, or use the arrow keys to change the selection.",
+    "props": {
+      "aria-label": "The accessible name of the control.",
+      "options": "Choices with values, labels, and optional icons.",
+      "value": "The selected value. Pass null to clear it.",
+      "onValueChange": "Receives the next selected value.",
+      "name": "Submits the selected value under this name.",
+      "size": "The height and spacing of each segment."
+    },
+    "credits": [
+      "Glass Lens from Liquid Glass UI by Bilal Abdullah Gürşen (MIT)."
+    ]
+  },
+  "glass-slider": {
+    "name": "Glass Slider",
+    "description": "A numeric slider with a glass thumb.",
+    "interaction": "Hold the thumb to open it into clear glass. Drag it, click the track, or use the arrow keys to change the value.",
+    "props": {
+      "value": "The current numeric value.",
+      "onValueChange": "Receives the updated number.",
+      "min": "The lowest allowed value.",
+      "max": "The highest allowed value.",
+      "step": "The increment between values. Use any for free adjustment.",
+      "label": "Displays a label and the current value above the track.",
+      "startIcon": "An optional icon at the start of the track.",
+      "endIcon": "An optional icon at the end of the track.",
+      "disabled": "Prevents changes to the value."
+    },
+    "credits": [
+      "Glass rendering from Liquid Glass UI by Bilal Abdullah Gürşen (MIT)."
+    ]
   }
 }

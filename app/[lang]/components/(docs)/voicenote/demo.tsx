@@ -10,7 +10,7 @@ import { format } from "@/lib/i18n/format";
 export default function VoiceNotePage() {
   const { m } = useI18n();
   const t = m.demos.voicenote.labels;
-  const [accent] = usePreviewControl("accent", "#FC4C01");
+  const [accent] = usePreviewControl("accent", "var(--brand, #0088ff)");
   const previewRef = useRef<HTMLDivElement>(null);
 
   return (

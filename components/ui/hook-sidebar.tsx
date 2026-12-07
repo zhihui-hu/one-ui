@@ -94,7 +94,7 @@ export function HookSidebar({
   value,
   defaultValue = 0,
   onChange,
-  color = "#FC4C01",
+  color = "var(--brand, #0088ff)",
   dashed = true,
   className,
   ...props

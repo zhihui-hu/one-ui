@@ -239,7 +239,7 @@ export function ThemeSelector({
                   active ? "opacity-100" : "opacity-0",
                 )}
               />
-              <span className="pointer-events-none absolute -inset-[7px] rounded-[19px] border-[1.5px] sm:rounded-[23px] border-[#FC4C01]/0 transition-colors group-focus-visible:border-[#FC4C01]/60" />
+              <span className="pointer-events-none absolute -inset-[7px] rounded-[19px] border-[1.5px] sm:rounded-[23px] border-transparent transition-colors group-focus-visible:border-ring/60" />
             </button>
             {labels && (
               <span

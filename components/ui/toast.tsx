@@ -3,6 +3,7 @@
 import {
   createContext,
   useContext,
+  useEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -19,6 +20,7 @@ import {
   type ExternalToast,
   type ToasterProps,
 } from "sonner";
+import { playToastRipple } from "@/components/liquid-glass/toast-ripple";
 import { cn } from "@/lib/utils";
 
 export type ToastType =
@@ -65,14 +67,14 @@ export type ToastLabels = { dismiss: string };
 
 const DEFAULT_LABELS: ToastLabels = { dismiss: "Dismiss" };
 
-// toasts render inside the Toaster tree, so its labels reach every card
-const ToastLabelsContext = createContext<ToastLabels>(DEFAULT_LABELS);
+const ToastContext = createContext({ labels: DEFAULT_LABELS, ripple: true });
 
 // card radius = tile radius + padding, so the corners stay concentric
 const PADDING = 10;
 const TILE = 36;
 const TILE_RADIUS = 11;
 const CARD_RADIUS = TILE_RADIUS + PADDING;
+const ACTION_RADIUS = 15;
 
 const squircle = (width: number, height: number, radius: number) =>
   getSvgPath({ width, height, cornerRadius: radius, cornerSmoothing: 1 });
@@ -231,6 +233,34 @@ function useBoxSize<T extends HTMLElement>() {
   return [ref, size] as const;
 }
 
+function ToastActionButton({ label, onClick }: ToastAction) {
+  const [ref, { width, height }] = useBoxSize<HTMLButtonElement>();
+  const outline =
+    width > 0 && height > 0 ? squircle(width, height, ACTION_RADIUS) : null;
+
+  return (
+    <button
+      ref={ref}
+      type="button"
+      data-slot="toast-action"
+      onClick={onClick}
+      style={{ borderRadius: ACTION_RADIUS }}
+      className="group/action relative isolate h-9 shrink-0 cursor-pointer px-3.5 text-[13px] font-semibold text-black outline-none transition-transform focus-visible:ring-2 focus-visible:ring-ring/60 active:scale-95 motion-reduce:transition-none dark:text-white"
+    >
+      <span
+        aria-hidden
+        style={
+          outline
+            ? { clipPath: `path('${outline}')` }
+            : { borderRadius: ACTION_RADIUS }
+        }
+        className="pointer-events-none absolute inset-0 -z-10 bg-[#F4F4F9] transition-colors group-hover/action:bg-[#EDEDF3] motion-reduce:transition-none dark:bg-[#2C2C2E] dark:group-hover/action:bg-[#3A3A3C]"
+      />
+      {label}
+    </button>
+  );
+}
+
 type ToastCardProps = Omit<ComponentProps<"div">, "title"> & {
   toastId: string | number;
   type: ToastType;
@@ -252,7 +282,12 @@ export function ToastCard({
 }: ToastCardProps) {
   const [cardRef, { width, height }] = useBoxSize<HTMLDivElement>();
   const outline = width > 0 ? squircle(width, height, CARD_RADIUS) : null;
-  const labels = useContext(ToastLabelsContext);
+  const { labels, ripple } = useContext(ToastContext);
+
+  useEffect(() => {
+    const card = cardRef.current;
+    if (ripple && card) return playToastRipple(card);
+  }, [cardRef, ripple, toastId]);
 
   return (
     <div
@@ -315,18 +350,13 @@ export function ToastCard({
             )}
           </div>
           {action && (
-            <button
-              type="button"
-              data-slot="toast-action"
+            <ToastActionButton
+              label={action.label}
               onClick={() => {
                 action.onClick();
                 sonner.dismiss(toastId);
               }}
-              style={{ borderRadius: TILE_RADIUS }}
-              className="h-9 shrink-0 cursor-pointer bg-[#F4F4F9] px-3.5 text-[13px] font-semibold text-black outline-none transition-[background-color,transform] hover:bg-[#EDEDF3] focus-visible:ring-2 focus-visible:ring-[#FC4C01]/60 active:scale-95 motion-reduce:transition-none dark:bg-[#2C2C2E] dark:text-white dark:hover:bg-[#3A3A3C]"
-            >
-              {action.label}
-            </button>
+            />
           )}
         </div>
       </div>
@@ -337,7 +367,7 @@ export function ToastCard({
           data-slot="toast-close"
           onClick={() => sonner.dismiss(toastId)}
           // sits on the corner, outside the clipped card, so it never pushes the content around
-          className="absolute -left-1.5 -top-1.5 grid size-5 cursor-pointer place-items-center rounded-full bg-white text-[#868593] opacity-0 shadow-[0_0_0_1px_rgba(0,0,0,0.08)] outline-none transition-[opacity,color] hover:text-black focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-[#FC4C01]/60 group-hover/toast:opacity-100 motion-reduce:transition-none dark:bg-[#2C2C2E] dark:text-[#9B9AA7] dark:shadow-[0_0_0_1px_rgba(255,255,255,0.1)] dark:hover:text-white [@media(hover:none)]:hidden"
+          className="absolute -left-1.5 -top-1.5 grid size-5 cursor-pointer place-items-center rounded-full bg-white text-[#868593] opacity-0 shadow-[0_0_0_1px_rgba(0,0,0,0.08)] outline-none transition-[opacity,color] hover:text-black focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring/60 group-hover/toast:opacity-100 motion-reduce:transition-none dark:bg-[#2C2C2E] dark:text-[#9B9AA7] dark:shadow-[0_0_0_1px_rgba(255,255,255,0.1)] dark:hover:text-white [@media(hover:none)]:hidden"
         >
           <svg
             viewBox="0 0 24 24"
@@ -424,6 +454,7 @@ export type RareToasterProps = Omit<
   "theme" | "richColors" | "invert" | "closeButton" | "icons"
 > & {
   labels?: Partial<ToastLabels>;
+  ripple?: boolean;
 };
 
 export function Toaster({
@@ -431,6 +462,8 @@ export function Toaster({
   gap = 10,
   toastOptions,
   labels,
+  ripple = true,
+  style,
   ...props
 }: RareToasterProps) {
   const mounted = useSyncExternalStore(
@@ -442,11 +475,12 @@ export function Toaster({
 
   // portaled so a z-index or transform on an ancestor can't trap or clip the stack
   return createPortal(
-    <ToastLabelsContext.Provider value={{ ...DEFAULT_LABELS, ...labels }}>
+    <ToastContext.Provider value={{ labels: { ...DEFAULT_LABELS, ...labels }, ripple }}>
       <Sonner
         position={position}
         gap={gap}
         {...props}
+        style={ripple ? { zIndex: 2147483000, ...style } : style}
         toastOptions={{
           unstyled: true,
           ...toastOptions,
@@ -456,7 +490,7 @@ export function Toaster({
           },
         }}
       />
-    </ToastLabelsContext.Provider>,
+    </ToastContext.Provider>,
     document.body,
   );
 }

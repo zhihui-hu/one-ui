@@ -34,7 +34,7 @@ export default function CodeBlockPage() {
     ...t,
     region: (language: string) => t.region.replace("{language}", language),
   };
-  const [accent] = usePreviewControl("accent", "#F75001");
+  const [accent] = usePreviewControl("accent", "#0088ff");
   const previewRef = useRef<HTMLDivElement>(null);
 
   return (
@@ -47,7 +47,7 @@ export default function CodeBlockPage() {
         language="tsx"
         accent={accent}
         filename="orbit.tsx"
-        showFrame={false}
+        showHeader={false}
         labels={labels}
         className="max-h-[70vh] w-full max-w-xl"
       />

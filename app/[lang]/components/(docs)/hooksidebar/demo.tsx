@@ -94,7 +94,6 @@ export default function HookSidebarPage() {
           items={sections.map((s) => s.title)}
           value={active}
           onChange={goTo}
-          color="#FC4C01"
         />
       </aside>
 

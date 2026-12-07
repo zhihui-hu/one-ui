@@ -2,66 +2,23 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { Box, LayoutGrid } from "lucide-react";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import { useComponents, useLocalPath } from "@/components/i18n/useComponents";
 import {
   CATEGORY_ORDER,
+  componentSlug,
   type ComponentCategory,
   type ComponentItem,
 } from "@/lib/components";
 import { cn } from "@/lib/utils";
+import { componentIcons } from "./icons";
 import { SCROLL_FADE, SCROLL_SELECTOR } from "./SidebarScroll";
 
-const ACTIVE_COLOR = "#FC4C01";
-const CORNER = 6;
-const DASH =
-  "repeating-linear-gradient(to top, transparent 0 2px, currentColor 2px 4px)";
+const ROW_CLASS =
+  "flex min-h-9 items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-sm text-sidebar-foreground motion-safe:transition-colors hover:bg-sidebar-accent/65 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sidebar-ring focus-visible:outline-none";
 
-const Rail = ({
-  from = 0,
-  y,
-  visible,
-  color,
-  className,
-}: {
-  from?: number;
-  y: number | null;
-  visible: boolean;
-  color?: string;
-  className?: string;
-}) => (
-  <span
-    aria-hidden
-    style={{ opacity: visible && y !== null ? 1 : 0, color }}
-    className={cn(
-      "pointer-events-none absolute inset-0 transition-opacity duration-200 motion-reduce:transition-none",
-      className,
-    )}
-  >
-    <span
-      style={{
-        top: from,
-        height: Math.max(0, (y ?? 0) - CORNER - from),
-        backgroundImage: DASH,
-      }}
-      className="absolute left-0.5 w-px transition-[top,height] duration-200 motion-reduce:transition-none"
-    />
-    <svg
-      width="12"
-      height="7"
-      viewBox="0 0 12 7"
-      fill="none"
-      style={{ top: (y ?? 0) - CORNER }}
-      className="absolute left-0.5 transition-[top] duration-200 motion-reduce:transition-none"
-    >
-      <path
-        d="M0.5 0a6 6 0 0 0 6 6H12"
-        stroke="currentColor"
-        strokeDasharray="2 2"
-      />
-    </svg>
-  </span>
-);
+const ICON_CLASS = "size-4 shrink-0 text-sidebar-primary";
 
 const rank = (category: ComponentCategory) => {
   const index = CATEGORY_ORDER.indexOf(category);
@@ -93,34 +50,12 @@ const SidebarGroup = ({
   onNavigate?: () => void;
 }) => {
   const { href } = useI18n();
-  const listRef = useRef<HTMLDivElement>(null);
-  const itemRefs = useRef<(HTMLAnchorElement | null)[]>([]);
-  const [centers, setCenters] = useState<number[]>([]);
-  const [hoverIndex, setHoverIndex] = useState<number | null>(null);
-  const [pointerInside, setPointerInside] = useState(false);
-  const [focusInside, setFocusInside] = useState(false);
-  const hovering = pointerInside || focusInside;
-
-  useEffect(() => {
-    const list = listRef.current;
-    if (!list) return;
-
-    const observer = new ResizeObserver(() => {
-      setCenters(
-        itemRefs.current.map((el) =>
-          el ? el.offsetTop + el.offsetHeight / 2 : 0,
-        ),
-      );
-    });
-    observer.observe(list);
-    return () => observer.disconnect();
-  }, []);
-
-  const activeIndex = items.findIndex((item) => item.href === activeHref);
+  const listRef = useRef<HTMLUListElement>(null);
+  const [intentHref, setIntentHref] = useState<string>();
 
   // reveals the active row when landing straight on a page whose entry sits off-screen
   useEffect(() => {
-    const item = itemRefs.current[activeIndex];
+    const item = listRef.current?.querySelector('[aria-current="page"]');
     const scroller = item?.closest<HTMLElement>(SCROLL_SELECTOR);
     if (!item || !scroller) return;
 
@@ -131,73 +66,40 @@ const SidebarGroup = ({
 
     if (above < 0) scroller.scrollTop += above;
     else if (below > 0) scroller.scrollTop += below;
-  }, [activeIndex]);
-
-  const activeY = activeIndex === -1 ? null : (centers[activeIndex] ?? null);
-  const hoverY = hoverIndex === null ? null : (centers[hoverIndex] ?? null);
-
-  // starts the neutral line where the orange one ends, so the two never overlap
-  const hoverFrom =
-    activeY === null
-      ? 0
-      : hoverY !== null && hoverY > activeY
-        ? activeY
-        : Math.max(0, (hoverY ?? 0) - CORNER);
+  }, [activeHref]);
 
   return (
     <div className="flex flex-col">
-      <span className="pb-2 pl-0.5 pr-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground/40">
+      <p className="px-2.5 pb-1.5 text-xs font-semibold text-sidebar-foreground/60">
         {label}
-      </span>
-
-      <div
-        ref={listRef}
-        onMouseLeave={() => setPointerInside(false)}
-        className="relative flex flex-col gap-0.5"
-      >
-        <Rail
-          from={hoverFrom}
-          y={hoverY}
-          visible={hovering && hoverIndex !== activeIndex}
-          className="text-foreground/30"
-        />
-        <Rail y={activeY} visible={activeY !== null} color={ACTIVE_COLOR} />
-
-        {items.map((item, index) => {
+      </p>
+      <ul ref={listRef} className="flex flex-col gap-0.5">
+        {items.map((item) => {
           const isActive = item.href === activeHref;
+          const Icon = componentIcons[componentSlug(item.href)] ?? Box;
 
           return (
-            <Link
-              key={item.href}
-              href={href(item.href)}
-              prefetch={hoverIndex === index ? null : false}
-              ref={(el) => {
-                itemRefs.current[index] = el;
-              }}
-              onClick={onNavigate}
-              onMouseEnter={() => {
-                setHoverIndex(index);
-                setPointerInside(true);
-              }}
-              onFocus={() => {
-                setHoverIndex(index);
-                setFocusInside(true);
-              }}
-              onBlur={() => setFocusInside(false)}
-              data-active={isActive}
-              aria-current={isActive ? "page" : undefined}
-              className={cn(
-                "rounded-lg py-1.5 pl-5 pr-2 text-sm transition-colors duration-200",
-                isActive
-                  ? "text-foreground"
-                  : "text-foreground/50 hover:text-foreground/80",
-              )}
-            >
-              {item.name}
-            </Link>
+            <li key={item.href}>
+              <Link
+                href={href(item.href)}
+                prefetch={intentHref === item.href ? null : false}
+                onClick={onNavigate}
+                onMouseEnter={() => setIntentHref(item.href)}
+                onFocus={() => setIntentHref(item.href)}
+                aria-current={isActive ? "page" : undefined}
+                className={cn(
+                  ROW_CLASS,
+                  isActive &&
+                    "bg-sidebar-accent font-semibold hover:bg-sidebar-accent",
+                )}
+              >
+                <Icon aria-hidden className={ICON_CLASS} strokeWidth={1.8} />
+                {item.name}
+              </Link>
+            </li>
           );
         })}
-      </div>
+      </ul>
     </div>
   );
 };
@@ -210,7 +112,7 @@ const SidebarNav = ({
   className?: string;
 }) => {
   const pathname = useLocalPath();
-  const { m } = useI18n();
+  const { m, href } = useI18n();
   const components = useComponents();
   const groups = useMemo(() => groupByCategory(components), [components]);
 
@@ -218,8 +120,12 @@ const SidebarNav = ({
     <nav
       aria-label={m.common.nav.components}
       data-slot="sidebar-nav"
-      className={cn("flex flex-col gap-5", className)}
+      className={cn("flex flex-col gap-4", className)}
     >
+      <Link href={href("/components")} onClick={onNavigate} className={ROW_CLASS}>
+        <LayoutGrid aria-hidden className={ICON_CLASS} strokeWidth={1.8} />
+        {m.common.nav.components}
+      </Link>
       {groups.map((group) => (
         <SidebarGroup
           key={group.category}

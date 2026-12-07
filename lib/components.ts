@@ -180,7 +180,7 @@ export function Demo() {
       {
         name: "dotColor",
         type: "string",
-        default: '"#FC4C01"',
+        default: '"var(--brand, #0088ff)"',
       },
       {
         name: "className",
@@ -196,7 +196,7 @@ export function Demo() {
   ]
   
   export function Demo() {
-    return <BounceSidebar items={items} dotColor="#FC4C01" />
+    return <BounceSidebar items={items} />
   }`,
   },
   {
@@ -237,7 +237,7 @@ export function Demo() {
       {
         name: "color",
         type: "string",
-        default: '"#FC4C01"',
+        default: '"var(--brand, #0088ff)"',
       },
       {
         name: "dashed",
@@ -628,11 +628,11 @@ export function Docs() {
       {
         name: "accent",
         type: "string",
-        default: '"#F75001"',
-        options: ["#F75001", "#1A73F2", "#FF3B30", "#34C759"],
+        default: '"#0088ff"',
+        options: ["#0088ff", "#1A73F2", "#FF3B30", "#34C759"],
         control: "swatch",
         optionColors: {
-          "#F75001": "#F75001",
+          "#0088ff": "#0088ff",
           "#1A73F2": "#1A73F2",
           "#FF3B30": "#FF3B30",
           "#34C759": "#34C759",
@@ -687,7 +687,7 @@ export function Demo() {
     <CodeBlock
       code={\`const greet = (name: string) => \\\`Hello, \\\${name}!\\\`\`}
       language="ts"
-      accent="#F75001"
+      accent="#0088ff"
       filename="greet.ts"
     />
   )
@@ -1028,7 +1028,7 @@ export function Demo() {
     isNew: true,
     registry: "toast",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/toast.tsx`,
-    preview: "/componentdemos/toast.mp4",
+    preview: "/componentdemos/toast-ripple.mp4",
     dependencies: [
       { name: "sonner" },
       {
@@ -1072,6 +1072,11 @@ export function Demo() {
         name: "position",
         type: '"top-left" | "top-center" | "top-right" | "bottom-left" | "bottom-center" | "bottom-right"',
         default: '"bottom-right"',
+      },
+      {
+        name: "ripple",
+        type: "boolean",
+        default: "true",
       },
       {
         name: "gap",
@@ -1143,7 +1148,7 @@ export function Demo() {
       {
         name: "accent",
         type: "string | string[]",
-        default: '"#39d353"',
+        default: '"var(--brand, #0088ff)"',
       },
       {
         name: "cellSize",
@@ -1197,7 +1202,7 @@ export function Demo() {
 <GitHubActivity
   contributions={contributions}
   repos={[{ name: "Zero mail", count: 412, logo: <ZeroIcon /> }]}
-  accent={["#0e4429", "#006d32", "#26a641", "#39d353"]}
+  accent={["#cce7ff", "#85c7ff", "#399fff", "#0088ff"]}
 />`,
   },
   {
@@ -1584,7 +1589,7 @@ export function Demo() {
       {
         name: "activeColor",
         type: "string",
-        default: '"#FC4C01"',
+        default: '"var(--primary, #0068d0)"',
       },
       {
         name: "activeLabelColor",
@@ -1766,7 +1771,7 @@ export function Revenue({ total }: { total: number }) {
       {
         name: "color",
         type: "string",
-        default: '"#F75001"',
+        default: '"#0088ff"',
       },
       {
         name: "dots",
@@ -1837,7 +1842,7 @@ export function Demo() {
       {
         name: "accent",
         type: "string",
-        default: '"#FF5F2E"',
+        default: '"var(--primary, #0068d0)"',
       },
       {
         name: "onSettled",
@@ -1927,11 +1932,11 @@ export function Demo() {
       {
         name: "accent",
         type: "string",
-        default: '"#FC4C01"',
-        options: ["#FC4C01", "#1A73F2", "#4ADE80"],
+        default: '"var(--brand, #0088ff)"',
+        options: ["var(--brand, #0088ff)", "#1A73F2", "#4ADE80"],
         control: "swatch",
         optionColors: {
-          "#FC4C01": "#FC4C01",
+          "var(--brand, #0088ff)": "var(--brand, #0088ff)",
           "#1A73F2": "#1A73F2",
           "#4ADE80": "#4ADE80",
         },
@@ -2020,7 +2025,7 @@ export function Demo() {
       {
         name: "accent",
         type: "string",
-        default: '"#FC4C01"',
+        default: '"var(--primary, #0068d0)"',
       },
       {
         name: "avatar",
@@ -2511,6 +2516,7 @@ export function Toolbar() {
     category: "project",
     isNew: true,
     registry: "update-notice",
+    preview: "/componentdemos/update-notice.mp4",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/update-notice.tsx`,
     dependencies: [
       {
@@ -2567,6 +2573,7 @@ requestUpdateCheck()`,
     category: "project",
     isNew: true,
     registry: "app-info",
+    preview: "/componentdemos/app-info.mp4",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/app-info.tsx`,
     props: [
       {
@@ -2600,9 +2607,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {children}
         <AppInfo
           info={{
-            // 2026.11.25.1627: the version is the build date, nothing to bump by hand
+            // 26.1207.1525
             "my-app": buildVersion(BUILD_TIME, TIME_ZONE),
-            // 2026-11-25 16:27:02 +08:00
+            // 2026-12-07 15:25:02 +08:00
             "build time": formatBuildTime(BUILD_TIME, TIME_ZONE),
             api: process.env.NEXT_PUBLIC_API_URL,
           }}
@@ -2616,6 +2623,408 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 import { printInfo } from "@/components/ui/app-info"
 
 printInfo("user", user)`,
+  },
+  {
+    href: "/components/glass-slide-to-confirm",
+    category: "inputs",
+    isNew: true,
+    registry: "glass-slide-to-confirm",
+    preview: "/componentdemos/glass-slide-to-confirm.mp4",
+    source: `${REGISTRY_HOMEPAGE}/blob/main/components/liquid-glass/glass-slide-to-confirm.tsx`,
+    props: [
+      { name: "children", type: "string", required: true },
+      { name: "onConfirm", type: "() => unknown", required: true },
+      { name: "onConfirmError", type: "(error: unknown) => void" },
+      { name: "pendingLabel", type: "string" },
+      { name: "successLabel", type: "string" },
+      { name: "errorLabel", type: "string" },
+      { name: "threshold", type: "number", default: "0.9" },
+      { name: "resetAfter", type: "number", default: "0" },
+      { name: "hint", type: "boolean", default: "true" },
+      { name: "shimmer", type: "boolean", default: "true" },
+      { name: "size", type: '"sm" | "md" | "lg" | "xl"', default: '"md"' },
+      { name: "icon", type: "ReactNode" },
+      { name: "fill", type: "boolean", default: "true" },
+      { name: "fillClassName", type: "string" },
+      { name: "mirror", type: "boolean", default: "false" },
+      { name: "disabled", type: "boolean", default: "false" },
+    ],
+    usage: `"use client"
+
+import { GlassSlideToConfirm } from "@/components/liquid-glass/glass-slide-to-confirm"
+
+export function StopSlider() {
+  return (
+    <GlassSlideToConfirm
+      className="max-w-72"
+      size="xl"
+      fill={false}
+      mirror
+      icon={<span className="size-7 rounded-[6px] bg-current" />}
+      fillClassName="bg-neutral-900 text-white dark:bg-white dark:text-neutral-900"
+      successLabel="Stopped"
+      resetAfter={2600}
+      onConfirm={() => undefined}
+    >
+      Slide to stop
+    </GlassSlideToConfirm>
+  )
+}`,
+  },
+  {
+    href: "/components/glass-lens",
+    category: "navigation",
+    isNew: true,
+    registry: "glass-lens",
+    preview: "/componentdemos/glass-lens.mp4",
+    source: `${REGISTRY_HOMEPAGE}/blob/main/components/liquid-glass/glass-lens.tsx`,
+    props: [
+      { name: "value", type: "string | number | null", required: true },
+      { name: "disabled", type: "boolean", default: "false" },
+    ],
+    usage: `"use client"
+
+import { useState } from "react"
+import { GlassLens } from "@/components/liquid-glass/glass-lens"
+
+const options = ["Day", "Week", "Month"]
+
+export function RangePicker() {
+  const [value, setValue] = useState(0)
+
+  return (
+    <div role="radiogroup" aria-label="Date range" data-glass-host
+      className="relative isolate inline-flex gap-1 rounded-full bg-neutral-100 p-1 text-neutral-900"
+    >
+      <GlassLens value={value} />
+      {options.map((option, index) => (
+        <button key={option} type="button" role="radio" aria-checked={index === value}
+          tabIndex={index === value ? 0 : -1} className="relative rounded-full px-4 py-2"
+          onClick={() => setValue(index)}
+          onKeyDown={(event) => {
+            const step = ["ArrowLeft", "ArrowUp"].includes(event.key) ? -1 :
+              ["ArrowRight", "ArrowDown"].includes(event.key) ? 1 : 0
+            if (!step) return
+            event.preventDefault()
+            const next = (index + step + options.length) % options.length
+            setValue(next)
+            event.currentTarget.parentElement
+              ?.querySelectorAll<HTMLButtonElement>('[role="radio"]')[next]?.focus()
+          }}
+        >
+          {index === value && (
+            <span aria-hidden data-glass-highlight
+              className="absolute inset-0 rounded-full bg-white [[data-glass-moving]_&]:opacity-0"
+            />
+          )}
+          <span className="relative z-20">{option}</span>
+        </button>
+      ))}
+    </div>
+  )
+}`,
+  },
+  {
+    href: "/components/glass-action-button",
+    category: "feedback",
+    isNew: true,
+    registry: "glass-action-button",
+    preview: "/componentdemos/glass-action-button.mp4",
+    source: `${REGISTRY_HOMEPAGE}/blob/main/components/liquid-glass/glass-action-button.tsx`,
+    props: [
+      { name: "children", type: "ReactNode", required: true },
+      { name: "onAction", type: "() => unknown", required: true },
+      { name: "onActionError", type: "(error: unknown) => void" },
+      { name: "pendingLabel", type: "ReactNode" },
+      { name: "successLabel", type: "ReactNode" },
+      { name: "errorLabel", type: "ReactNode" },
+      { name: "resetAfter", type: "number", default: "0" },
+      { name: "material", type: '"clear" | "tinted"', default: '"clear"' },
+      { name: "sweep", type: "boolean | GlassActionSweep" },
+      { name: "size", type: '"sm" | "md" | "lg"', default: '"md"' },
+    ],
+    usage: `"use client"
+
+import { GlassActionButton } from "@/components/liquid-glass/glass-action-button"
+
+export function CopyAction() {
+  return (
+    <GlassActionButton
+      onAction={() => navigator.clipboard.writeText("Hello")}
+      pendingLabel="Copying"
+      successLabel="Copied"
+      errorLabel="Copy failed"
+      resetAfter={1500}
+    >
+      Copy text
+    </GlassActionButton>
+  )
+}`,
+  },
+  {
+    href: "/components/glass-card",
+    category: "display",
+    isNew: true,
+    registry: "glass-card",
+    preview: "/componentdemos/glass-card.mp4",
+    source: `${REGISTRY_HOMEPAGE}/blob/main/components/liquid-glass/glass-card.tsx`,
+    props: [
+      { name: "children", type: "ReactNode" },
+      { name: "material", type: '"clear" | "tinted"', default: '"clear"' },
+      { name: "tint", type: "number" },
+      { name: "blur", type: "number", default: "3" },
+      { name: "live", type: "boolean", default: "false" },
+      { name: "className", type: "string" },
+    ],
+    usage: `import { GlassCard } from "@/components/liquid-glass/glass-card"
+
+export function FocusCard() {
+  return (
+    <div className="relative grid h-48 w-72 place-items-center bg-orange-100">
+      <div aria-hidden className="absolute left-8 h-24 w-24 rounded-full bg-orange-400" />
+      <GlassCard tint={0.45} className="p-5 text-center">
+        <p>Focus session</p>
+        <p className="text-2xl font-semibold">25:00</p>
+      </GlassCard>
+    </div>
+  )
+}`,
+  },
+  {
+    href: "/components/glass-sweep",
+    category: "navigation",
+    isNew: true,
+    registry: "glass-sweep",
+    preview: "/componentdemos/glass-sweep.mp4",
+    source: `${REGISTRY_HOMEPAGE}/blob/main/components/liquid-glass/glass-sweep.ts`,
+    props: [
+      { name: "at", type: "{ x: number; y: number }", required: true },
+      { name: "from", type: '"top" | "bottom" | "left" | "right" | "center"' },
+      { name: "work", type: "Promise<unknown>", required: true },
+      { name: "change", type: "() => unknown", required: true },
+      { name: "colors", type: "readonly string[] | null" },
+      { name: "tune", type: "Partial<typeof SWEEP>" },
+    ],
+    usage: `"use client"
+
+import { useEffect, useRef, useState } from "react"
+import { flushSync } from "react-dom"
+import { GlassSlideToConfirm } from "@/components/liquid-glass/glass-slide-to-confirm"
+import { pullPage, sweepFrom, sweepPage } from "@/components/liquid-glass/glass-sweep"
+
+export function Reveal() {
+  const [open, setOpen] = useState(false)
+  const control = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (open) return
+    const slider = control.current?.querySelector('[role="slider"]')
+    if (slider) return pullPage(slider, "center")
+  }, [open])
+
+  function reveal() {
+    const slider = control.current?.querySelector('[role="slider"]')
+    if (slider && sweepPage({
+      ...sweepFrom(slider, "center"),
+      under: null,
+      work: Promise.resolve(),
+      change: () => flushSync(() => setOpen(true)),
+    })) return
+    setOpen(true)
+  }
+
+  if (open) return <h2>Next view</h2>
+
+  return (
+    <div ref={control} data-sweep-keep className="max-w-xs">
+      <GlassSlideToConfirm onConfirm={reveal}>Slide to reveal</GlassSlideToConfirm>
+      <button type="button" onClick={() => setOpen(true)}>Open</button>
+    </div>
+  )
+}`,
+  },
+  {
+    href: "/components/command-search",
+    category: "navigation",
+    isNew: true,
+    registry: "command-search",
+    preview: "/componentdemos/command-search.mp4",
+    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/command-search.tsx`,
+    props: [
+      { name: "label", type: "string", required: true },
+      { name: "placeholder", type: "string" },
+      { name: "groups", type: "readonly CommandSearchGroup[]", required: true },
+      { name: "search", type: "(query: string, signal: AbortSignal) => Promise<readonly CommandSearchGroup[]>" },
+      { name: "onSelect", type: "(item: CommandSearchItem) => void", required: true },
+      { name: "labels", type: "Partial<{ empty: string; loading: string; error: string }>" },
+    ],
+    usage: `"use client"
+
+import { useState } from "react"
+import { CommandSearch } from "@/components/ui/command-search"
+
+export function Example() {
+  const [selected, setSelected] = useState("")
+  return (
+    <div className="max-w-sm space-y-4">
+      <CommandSearch
+        label="Search"
+        placeholder="Search pages and actions"
+        groups={[
+          { id: "pages", label: "Pages", items: [{ id: "docs", label: "Documentation" }] },
+          { id: "actions", label: "Actions", items: [{ id: "export", label: "Export report" }] },
+        ]}
+        onSelect={(item) => setSelected(item.label)}
+      />
+      <p role="status">{selected}</p>
+    </div>
+  )
+}`,
+  },
+  {
+    href: "/components/glass-button-group",
+    category: "inputs",
+    isNew: true,
+    registry: "glass-button-group",
+    preview: "/componentdemos/glass-button-group.mp4",
+    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/glass-button-group.tsx`,
+    props: [
+      { name: "label", type: "string", required: true },
+      { name: "items", type: "readonly GlassButtonGroupItem[]", required: true },
+      { name: "orientation", type: '"horizontal" | "vertical"', default: '"horizontal"' },
+      { name: "material", type: '"clear" | "tinted"', default: '"tinted"' },
+      { name: "glass", type: "boolean", default: "true" },
+    ],
+    usage: `"use client"
+
+import { useState } from "react"
+import { GlassButtonGroup } from "@/components/ui/glass-button-group"
+
+export function Example() {
+  const [visible, setVisible] = useState(true)
+  return (
+    <div className="space-y-4">
+      <GlassButtonGroup
+        label="Preview controls"
+        items={[
+          { id: "show", label: "Show", pressed: visible, onClick: () => setVisible(true) },
+          { id: "hide", label: "Hide", pressed: !visible, onClick: () => setVisible(false) },
+        ]}
+      />
+      {visible && <p>Preview content</p>}
+    </div>
+  )
+}`,
+  },
+  {
+    href: "/components/morph-popover",
+    category: "display",
+    isNew: true,
+    registry: "morph-popover",
+    preview: "/componentdemos/morph-popover.mp4",
+    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/morph-popover.tsx`,
+    props: [
+      { name: "label", type: "string", required: true },
+      { name: "trigger", type: "ReactNode", required: true },
+      { name: "children", type: "ReactNode | ((close: () => void) => ReactNode)", required: true },
+      { name: "className", type: "string" },
+    ],
+    usage: `"use client"
+
+import { useState } from "react"
+import { MorphPopover } from "@/components/ui/morph-popover"
+
+export function Example() {
+  const [size, setSize] = useState(16)
+  return (
+    <div className="space-y-4">
+      <p style={{ fontSize: size }}>Preview text</p>
+      <MorphPopover label="Text size" trigger="Text size">
+        {(close) => [14, 16, 20].map((option) => (
+          <button
+            key={option}
+            type="button"
+            aria-pressed={size === option}
+            className="block w-full rounded-lg px-2 py-1 text-left aria-pressed:bg-accent"
+            onClick={() => { setSize(option); close() }}
+          >
+            {option} px
+          </button>
+        ))}
+      </MorphPopover>
+    </div>
+  )
+}`,
+  },
+  {
+    href: "/components/glass-tab-bar",
+    category: "navigation",
+    isNew: true,
+    registry: "glass-tab-bar",
+    preview: "/componentdemos/glass-tabs.mp4",
+    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/glass-tab-bar.tsx`,
+    props: [
+      { name: "aria-label", type: "string", required: true },
+      { name: "options", type: "readonly GlassTabOption<T>[]", required: true },
+      { name: "value", type: "T | null", required: true },
+      { name: "onValueChange", type: "(value: T) => void", required: true },
+      { name: "name", type: "string" },
+      { name: "size", type: '"sm" | "md" | "lg"', default: '"md"' },
+    ],
+    usage: `"use client"
+
+import { useState } from "react"
+import { GlassTabs } from "@/components/ui/glass-tab-bar"
+
+export function Example() {
+  const [range, setRange] = useState("week")
+  return (
+    <GlassTabs
+      aria-label="Date range"
+      value={range}
+      onValueChange={setRange}
+      options={[
+        { value: "day", label: "Day" },
+        { value: "week", label: "Week" },
+        { value: "month", label: "Month" },
+      ]}
+    />
+  )
+}`,
+  },
+  {
+    href: "/components/glass-slider",
+    category: "inputs",
+    isNew: true,
+    registry: "glass-slider",
+    preview: "/componentdemos/glass-slider.mp4",
+    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/glass-slider.tsx`,
+    props: [
+      { name: "value", type: "number", required: true },
+      { name: "onValueChange", type: "(value: number) => void", required: true },
+      { name: "min", type: "number", default: "0" },
+      { name: "max", type: "number", default: "100" },
+      { name: "step", type: 'number | "any"', default: "1" },
+      { name: "label", type: "string" },
+      { name: "startIcon", type: "ReactNode" },
+      { name: "endIcon", type: "ReactNode" },
+      { name: "disabled", type: "boolean" },
+    ],
+    usage: `"use client"
+
+import { useState } from "react"
+import { GlassSlider } from "@/components/ui/glass-slider"
+
+export function Example() {
+  const [brightness, setBrightness] = useState(40)
+  return (
+    <GlassSlider
+      label="Brightness"
+      value={brightness}
+      onValueChange={setBrightness}
+    />
+  )
+}`,
   },
 ];
 

@@ -159,7 +159,7 @@ export default function LanguageSelect({
                   )}
                 >
                   {LOCALE_LABELS[locale]}
-                  {selected && <Check className="size-4 text-[#FC4C01]" />}
+                  {selected && <Check className="size-4 text-accent-foreground" />}
                 </button>
               );
             })}

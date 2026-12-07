@@ -46,7 +46,8 @@ export function formatBuildTime(value: string | undefined, timeZone = "UTC") {
 export function buildVersion(value: string | undefined, timeZone = "UTC") {
   const p = buildParts(value, timeZone);
   if (!p) return "unknown";
-  return `${p.year}.${p.month}.${p.day}.${p.hour}${p.minute}`;
+  const year = p.year.slice(-2).padStart(2, "0");
+  return `${year}.${p.month}${p.day}.${p.hour}${p.minute}`;
 }
 
 export function printInfo(key: string, value: unknown, color = DEFAULT_COLOR) {

@@ -5,7 +5,7 @@ import { motion } from "motion/react";
 import Sidebar from "./Sidebar";
 import { DescriptionPanel } from "../Description/DescriptionPanel";
 
-const NAV_SPACE = 368;
+const NAV_SPACE = 296;
 const INFO_SPACE = 576;
 
 export default function DesktopShell({
@@ -39,7 +39,7 @@ export default function DesktopShell({
         transition={{ type: "spring", stiffness: 300, damping: 30 }}
         className="h-full"
       >
-        <div className="relative z-0 h-full rounded-[45px] bg-card p-4">
+        <div className="relative z-0 h-full overflow-clip rounded-[45px] bg-card p-4 [corner-shape:round]">
           {children}
         </div>
       </motion.div>

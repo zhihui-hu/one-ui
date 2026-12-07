@@ -202,7 +202,7 @@ export function TaskItem({
   checked,
   defaultChecked = false,
   size = "md",
-  accent = "#FF5F2E",
+  accent = "var(--primary, #0068d0)",
   onCheckedChange,
   onSettled,
   onReverted,

@@ -147,7 +147,7 @@ export function Faq({
   value,
   defaultValue = null,
   onValueChange,
-  accent = "#FC4C01",
+  accent = "var(--primary, #0068d0)",
   avatar = <OneUIMark />,
   className,
   style,

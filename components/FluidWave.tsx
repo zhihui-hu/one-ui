@@ -159,7 +159,7 @@ function start(canvas: HTMLCanvasElement, color: string): Teardown | null {
   };
 }
 
-export default function FluidWave({ color = "#FC4C01" }: { color?: string }) {
+export default function FluidWave({ color = "#0088ff" }: { color?: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [failed, setFailed] = useState(false);
 

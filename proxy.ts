@@ -36,6 +36,13 @@ function varyByLocale(response: NextResponse) {
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const { lang, path } = splitLocale(pathname);
+
+  if (path === "/sitemap") {
+    const url = request.nextUrl.clone();
+    url.pathname = "/sitemap.xml";
+    return NextResponse.redirect(url, 308);
+  }
+
   const prefixed = pathname !== path;
 
   if (prefixed && lang === DEFAULT_LOCALE) {

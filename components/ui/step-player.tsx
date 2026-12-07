@@ -24,6 +24,12 @@ const ICON_SPRING = { type: "spring", duration: 0.32, bounce: 0.22 } as const;
 const TAP_SPRING = { type: "spring", duration: 0.25, bounce: 0.3 } as const;
 const ICON_FADE = { duration: 0.26, ease: [0.32, 0.72, 0, 1] } as const;
 
+const GLASS_SURFACE = cn(
+  "rounded-full bg-linear-to-br from-white/85 via-white/55 to-sky-100/45 backdrop-blur-md backdrop-saturate-150",
+  "shadow-lg shadow-slate-900/15 inset-shadow-xs inset-shadow-white/85 ring-1 ring-slate-900/10 ring-inset",
+  "dark:from-slate-600/65 dark:via-slate-800/60 dark:to-slate-950/55 dark:shadow-black/45 dark:inset-shadow-white/25 dark:ring-white/15",
+);
+
 const PLAY_PATH = "M9.8 7 L17.7 12 L9.8 17 Z";
 const PAUSE_LEFT = "M8.4 5.9 L10.4 5.9 L10.4 18.1 L8.4 18.1 Z";
 const PAUSE_RIGHT = "M13.6 5.9 L15.6 5.9 L15.6 18.1 L13.6 18.1 Z";
@@ -354,7 +360,7 @@ function StepPlayer({
       data-playing={isPlaying || undefined}
       data-finished={finished || undefined}
       className={cn(
-        "inline-flex items-center text-[#868593]",
+        "inline-flex items-center text-slate-700 dark:text-slate-100",
         controlPosition === "right" && "flex-row-reverse",
         className,
       )}
@@ -369,10 +375,16 @@ function StepPlayer({
           aria-label={
             finished ? text.replay : isPlaying ? text.pause : text.play
           }
-          whileTap={shouldReduceMotion ? undefined : { scale: 0.88 }}
+          whileHover={shouldReduceMotion ? undefined : { scale: 1.06 }}
+          whileTap={
+            shouldReduceMotion ? undefined : { scaleX: 1.08, scaleY: 0.9 }
+          }
           transition={shouldReduceMotion ? { duration: 0 } : TAP_SPRING}
           style={{ width: metrics.track, height: metrics.track }}
-          className="flex shrink-0 cursor-pointer touch-manipulation select-none items-center justify-center rounded-full bg-[#F4F4F9] outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#868593] dark:bg-[#262626]"
+          className={cn(
+            GLASS_SURFACE,
+            "flex shrink-0 cursor-pointer touch-manipulation select-none items-center justify-center outline-none hover:text-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:hover:text-sky-200 dark:focus-visible:outline-sky-300",
+          )}
         >
           <TransportIcon
             state={iconState}
@@ -392,7 +404,7 @@ function StepPlayer({
           gap: metrics.gap,
           minWidth: minTrack,
         }}
-        className="flex flex-1 items-center justify-center rounded-full bg-[#F4F4F9] dark:bg-[#262626]"
+        className={cn(GLASS_SURFACE, "flex flex-1 items-center justify-center")}
       >
         {items.map((step, i) => {
           const state = i === index ? "active" : i < index ? "past" : "pending";
@@ -416,18 +428,21 @@ function StepPlayer({
               style={{ height: metrics.dot, borderRadius: 999 }}
               className={cn(
                 "relative shrink-0 transition-colors duration-300 motion-reduce:transition-none",
-                state === "past"
-                  ? "bg-[#3C3C43] dark:bg-[#EBEBF5]"
-                  : "bg-[#868593]",
+                state === "active" &&
+                  "bg-slate-500/40 inset-shadow-xs inset-shadow-slate-950/25 dark:bg-slate-950/65",
+                state === "past" &&
+                  "bg-linear-to-b from-sky-500 to-indigo-600 inset-shadow-xs inset-shadow-white/40 dark:from-sky-300 dark:to-indigo-400",
+                state === "pending" &&
+                  "bg-slate-500/55 dark:bg-slate-300/55",
                 seekable &&
-                  "has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-[#868593]",
+                  "has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-blue-600 dark:has-focus-visible:outline-sky-300",
               )}
             >
               {state === "active" && (
                 <motion.span
                   data-slot="step-player-fill"
                   style={{ width: fillWidth, borderRadius: 999 }}
-                  className="absolute inset-y-0 left-0 bg-[#3C3C43] dark:bg-[#EBEBF5]"
+                  className="absolute inset-y-0 left-0 bg-linear-to-r from-sky-600 via-blue-500 to-indigo-500 shadow-[0_1px_6px_rgba(59,130,246,0.45)] inset-shadow-xs inset-shadow-white/60 dark:from-sky-300 dark:via-blue-400 dark:to-indigo-300"
                 />
               )}
               {seekable && (

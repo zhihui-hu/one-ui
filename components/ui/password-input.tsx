@@ -293,7 +293,7 @@ export function PasswordInput({
             >
               {focused && selection.end > selection.start && (
                 <span
-                  className="absolute top-1/2 h-6 -translate-y-1/2 rounded bg-[#FC4C01]/25"
+                  className="absolute top-1/2 h-6 -translate-y-1/2 rounded bg-[var(--brand,#0088ff)]/25"
                   style={{
                     left: `${selection.start}ch`,
                     width: `${selection.end - selection.start}ch`,
@@ -333,7 +333,7 @@ export function PasswordInput({
           disabled={disabled}
           onPointerDown={(event) => event.preventDefault()}
           onClick={toggle}
-          className="mr-1.5 grid size-9 shrink-0 place-items-center rounded-lg text-black/50 outline-none transition-colors hover:text-black focus-visible:ring-2 focus-visible:ring-[#FC4C01]/50 dark:text-white/50 dark:hover:text-white"
+          className="mr-1.5 grid size-9 shrink-0 place-items-center rounded-lg text-black/50 outline-none transition-colors hover:text-black focus-visible:ring-2 focus-visible:ring-ring/50 dark:text-white/50 dark:hover:text-white"
         >
           <Eye open={visible} reduceMotion={reduceMotion} />
         </button>

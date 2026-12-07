@@ -256,6 +256,31 @@
         {
           "path": "components/ui/toast.tsx",
           "type": "registry:ui"
+        },
+        {
+          "path": "components/liquid-glass/toast-ripple.ts",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/toast-ripple.ts"
+        },
+        {
+          "path": "components/liquid-glass/glass-gather.ts",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/glass-gather.ts"
+        },
+        {
+          "path": "components/liquid-glass/dom-snapshot.ts",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/dom-snapshot.ts"
+        },
+        {
+          "path": "components/liquid-glass/engine.ts",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/engine.ts"
+        },
+        {
+          "path": "components/liquid-glass/LICENSE",
+          "type": "registry:file",
+          "target": "@components/liquid-glass/LICENSE"
         }
       ]
     },
@@ -642,6 +667,371 @@
         {
           "path": "components/ui/app-info.tsx",
           "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "glass-slide-to-confirm",
+      "type": "registry:block",
+      "title": "Glass Slide to Confirm",
+      "description": "A slide control for actions that need deliberate confirmation.",
+      "files": [
+        {
+          "path": "components/liquid-glass/glass-slide-to-confirm.tsx",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/glass-slide-to-confirm.tsx"
+        },
+        {
+          "path": "components/liquid-glass/engine.ts",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/engine.ts"
+        },
+        {
+          "path": "components/liquid-glass/dom-snapshot.ts",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/dom-snapshot.ts"
+        },
+        {
+          "path": "components/liquid-glass/glass-layer.tsx",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/glass-layer.tsx"
+        },
+        {
+          "path": "components/liquid-glass/LICENSE",
+          "type": "registry:file",
+          "target": "@components/liquid-glass/LICENSE"
+        }
+      ]
+    },
+    {
+      "name": "glass-lens",
+      "type": "registry:block",
+      "title": "Glass Lens",
+      "description": "A travelling glass highlight for a segmented control.",
+      "files": [
+        {
+          "path": "components/liquid-glass/glass-lens.tsx",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/glass-lens.tsx"
+        },
+        {
+          "path": "components/liquid-glass/engine.ts",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/engine.ts"
+        },
+        {
+          "path": "components/liquid-glass/dom-snapshot.ts",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/dom-snapshot.ts"
+        },
+        {
+          "path": "components/liquid-glass/glass-layer.tsx",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/glass-layer.tsx"
+        },
+        {
+          "path": "components/liquid-glass/LICENSE",
+          "type": "registry:file",
+          "target": "@components/liquid-glass/LICENSE"
+        }
+      ]
+    },
+    {
+      "name": "glass-action-button",
+      "type": "registry:block",
+      "title": "Glass Action Button",
+      "description": "A glass button that reports the result of an asynchronous action.",
+      "files": [
+        {
+          "path": "components/liquid-glass/glass-action-button.tsx",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/glass-action-button.tsx"
+        },
+        {
+          "path": "components/liquid-glass/glass-sweep.ts",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/glass-sweep.ts"
+        },
+        {
+          "path": "components/liquid-glass/glass-gather.ts",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/glass-gather.ts"
+        },
+        {
+          "path": "components/liquid-glass/glass-wave-model.ts",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/glass-wave-model.ts"
+        },
+        {
+          "path": "components/liquid-glass/glass-wave-renderer.ts",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/glass-wave-renderer.ts"
+        },
+        {
+          "path": "components/liquid-glass/engine.ts",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/engine.ts"
+        },
+        {
+          "path": "components/liquid-glass/dom-snapshot.ts",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/dom-snapshot.ts"
+        },
+        {
+          "path": "components/liquid-glass/glass-layer.tsx",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/glass-layer.tsx"
+        },
+        {
+          "path": "components/liquid-glass/LICENSE",
+          "type": "registry:file",
+          "target": "@components/liquid-glass/LICENSE"
+        }
+      ]
+    },
+    {
+      "name": "glass-card",
+      "type": "registry:block",
+      "title": "Glass Card",
+      "description": "A frosted glass surface for short pieces of content.",
+      "files": [
+        {
+          "path": "components/liquid-glass/glass-card.tsx",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/glass-card.tsx"
+        },
+        {
+          "path": "components/liquid-glass/engine.ts",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/engine.ts"
+        },
+        {
+          "path": "components/liquid-glass/dom-snapshot.ts",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/dom-snapshot.ts"
+        },
+        {
+          "path": "components/liquid-glass/glass-layer.tsx",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/glass-layer.tsx"
+        },
+        {
+          "path": "components/liquid-glass/LICENSE",
+          "type": "registry:file",
+          "target": "@components/liquid-glass/LICENSE"
+        }
+      ]
+    },
+    {
+      "name": "glass-sweep",
+      "type": "registry:block",
+      "title": "Glass Sweep",
+      "description": "A page or scene transition that reveals the next view behind a glass wave.",
+      "files": [
+        {
+          "path": "components/liquid-glass/glass-sweep.ts",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/glass-sweep.ts"
+        },
+        {
+          "path": "components/liquid-glass/glass-gather.ts",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/glass-gather.ts"
+        },
+        {
+          "path": "components/liquid-glass/glass-wave-model.ts",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/glass-wave-model.ts"
+        },
+        {
+          "path": "components/liquid-glass/glass-wave-renderer.ts",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/glass-wave-renderer.ts"
+        },
+        {
+          "path": "components/liquid-glass/glass-slide-to-confirm.tsx",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/glass-slide-to-confirm.tsx"
+        },
+        {
+          "path": "components/liquid-glass/engine.ts",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/engine.ts"
+        },
+        {
+          "path": "components/liquid-glass/dom-snapshot.ts",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/dom-snapshot.ts"
+        },
+        {
+          "path": "components/liquid-glass/glass-layer.tsx",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/glass-layer.tsx"
+        },
+        {
+          "path": "components/liquid-glass/LICENSE",
+          "type": "registry:file",
+          "target": "@components/liquid-glass/LICENSE"
+        }
+      ]
+    },
+    {
+      "name": "command-search",
+      "type": "registry:block",
+      "title": "Command Search",
+      "description": "A search field for grouped pages, commands, and live results.",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/command-search.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "lib/command-search.ts",
+          "type": "registry:lib",
+          "target": "@lib/command-search.ts"
+        }
+      ]
+    },
+    {
+      "name": "glass-button-group",
+      "type": "registry:block",
+      "title": "Glass Button Group",
+      "description": "A toolbar whose buttons share a single glass surface.",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/glass-button-group.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/liquid-glass/engine.ts",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/engine.ts"
+        },
+        {
+          "path": "components/liquid-glass/dom-snapshot.ts",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/dom-snapshot.ts"
+        },
+        {
+          "path": "components/liquid-glass/glass-layer.tsx",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/glass-layer.tsx"
+        },
+        {
+          "path": "components/liquid-glass/LICENSE",
+          "type": "registry:file",
+          "target": "@components/liquid-glass/LICENSE"
+        }
+      ]
+    },
+    {
+      "name": "morph-popover",
+      "type": "registry:ui",
+      "title": "Morph Popover",
+      "description": "A popover that expands from the control that opens it.",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/morph-popover.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "glass-tab-bar",
+      "type": "registry:block",
+      "title": "Glass Tabs",
+      "description": "A segmented control with a travelling glass selection.",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/glass-tab-bar.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/liquid-glass/glass-lens.tsx",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/glass-lens.tsx"
+        },
+        {
+          "path": "components/liquid-glass/engine.ts",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/engine.ts"
+        },
+        {
+          "path": "components/liquid-glass/dom-snapshot.ts",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/dom-snapshot.ts"
+        },
+        {
+          "path": "components/liquid-glass/glass-layer.tsx",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/glass-layer.tsx"
+        },
+        {
+          "path": "components/liquid-glass/LICENSE",
+          "type": "registry:file",
+          "target": "@components/liquid-glass/LICENSE"
+        }
+      ]
+    },
+    {
+      "name": "glass-slider",
+      "type": "registry:block",
+      "title": "Glass Slider",
+      "description": "A numeric slider with a glass thumb.",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/glass-slider.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/liquid-glass/engine.ts",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/engine.ts"
+        },
+        {
+          "path": "components/liquid-glass/controls/glass/draw.ts",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/controls/glass/draw.ts"
+        },
+        {
+          "path": "components/liquid-glass/controls/glass/physics.ts",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/controls/glass/physics.ts"
+        },
+        {
+          "path": "components/liquid-glass/controls/glass/runtime.ts",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/controls/glass/runtime.ts"
+        },
+        {
+          "path": "components/liquid-glass/controls/glass/tokens.ts",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/controls/glass/tokens.ts"
+        },
+        {
+          "path": "components/liquid-glass/controls/glass/useGlassCanvas.ts",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/controls/glass/useGlassCanvas.ts"
+        },
+        {
+          "path": "components/liquid-glass/LICENSE",
+          "type": "registry:file",
+          "target": "@components/liquid-glass/LICENSE"
         }
       ]
     }
