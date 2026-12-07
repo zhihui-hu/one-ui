@@ -1,0 +1,22 @@
+name: Dependency check
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  lockfile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - name: Check pnpm lockfile
+        run: pnpm install --lockfile-only --frozen-lockfile --ignore-scripts
