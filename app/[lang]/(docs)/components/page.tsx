@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Footer from "@/components/Footer";
 import ComponentCard from "@/components/gallery/ComponentCard";
 import {
   components,
@@ -93,8 +92,6 @@ export default async function ComponentsIndexPage({ params }: LocaleParams) {
           </section>
         ))}
       </main>
-
-      <Footer />
     </>
   );
 }
