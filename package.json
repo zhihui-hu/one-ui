@@ -15,14 +15,14 @@
     "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts"
   },
   "dependencies": {
-    "@opennextjs/cloudflare": "^1.20.20",
-    "@radix-ui/react-slot": "^1.2.5",
+    "@opennextjs/cloudflare": "^1.21.1",
+    "@radix-ui/react-slot": "^1.5.4",
     "@squircle-js/react": "^1.3.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "figma-squircle": "^1.1.0",
     "flubber": "^0.4.2",
-    "lucide-react": "^1.87.0",
+    "lucide-react": "^1.94.0",
     "motion": "^12.40.0",
     "next": "16.5.0",
     "next-themes": "^0.4.6",
@@ -43,10 +43,10 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.5.0",
-    "prettier": "3.10.2",
+    "prettier": "3.10.3",
     "shadcn": "^4.24.1",
     "tailwindcss": "^4",
     "typescript": "^5",
-    "wrangler": "^4.171.0"
+    "wrangler": "^4.176.0"
   }
 }
