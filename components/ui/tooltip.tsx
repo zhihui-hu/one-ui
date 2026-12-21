@@ -143,11 +143,15 @@ function TooltipContent({
       data-slot="tooltip-content"
       data-side={side}
       className={cn(
-        "pointer-events-none absolute z-50 w-max max-w-xs rounded-md bg-foreground px-3 py-1.5 text-xs text-background shadow-sm",
-        side === "top" && "bottom-full left-1/2 mb-2 -translate-x-1/2",
-        side === "bottom" && "top-full left-1/2 mt-2 -translate-x-1/2",
-        side === "left" && "top-1/2 right-full mr-2 -translate-y-1/2",
-        side === "right" && "top-1/2 left-full ml-2 -translate-y-1/2",
+        "t-tooltip-in pointer-events-none absolute z-50 w-max max-w-xs rounded-md bg-foreground px-3 py-1.5 text-xs font-medium text-background shadow-md",
+        side === "top" &&
+          "bottom-full left-1/2 mb-2 origin-bottom -translate-x-1/2",
+        side === "bottom" &&
+          "top-full left-1/2 mt-2 origin-top -translate-x-1/2",
+        side === "left" &&
+          "top-1/2 right-full mr-2 origin-right -translate-y-1/2",
+        side === "right" &&
+          "top-1/2 left-full ml-2 origin-left -translate-y-1/2",
         className,
       )}
       {...props}

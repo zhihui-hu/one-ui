@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 
 type SheetContextValue = {
   open: boolean;
+  present: boolean;
   setOpen: (open: boolean) => void;
   titleId: string;
   descriptionId: string;
@@ -37,8 +38,16 @@ function Sheet({
   const [uncontrolled, setUncontrolled] = React.useState(defaultOpen);
   const isControlled = controlledOpen !== undefined;
   const open = isControlled ? controlledOpen : uncontrolled;
+  const [present, setPresent] = React.useState(open);
+  if (open && !present) setPresent(true);
   const titleId = React.useId();
   const descriptionId = React.useId();
+
+  React.useEffect(() => {
+    if (open) return;
+    const id = setTimeout(() => setPresent(false), 190);
+    return () => clearTimeout(id);
+  }, [open]);
 
   const setOpen = React.useCallback(
     (next: boolean) => {
@@ -63,7 +72,9 @@ function Sheet({
   }, [open, setOpen]);
 
   return (
-    <SheetContext.Provider value={{ open, setOpen, titleId, descriptionId }}>
+    <SheetContext.Provider
+      value={{ open, present, setOpen, titleId, descriptionId }}
+    >
       {children}
     </SheetContext.Provider>
   );
@@ -121,17 +132,24 @@ function SheetContent({
   side?: "top" | "right" | "bottom" | "left";
   showCloseButton?: boolean;
 }) {
-  const { open, setOpen, titleId, descriptionId } = useSheet();
+  const { open, present, setOpen, titleId, descriptionId } = useSheet();
 
-  if (!open || typeof document === "undefined") return null;
+  if (!present || typeof document === "undefined") return null;
+
+  const slideClass = open
+    ? `t-sheet-${side}-in`
+    : `t-sheet-${side}-out pointer-events-none`;
 
   return createPortal(
     <>
       <div
         data-slot="sheet-overlay"
-        data-state="open"
+        data-state={open ? "open" : "closed"}
         onClick={() => setOpen(false)}
-        className="fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px]"
+        className={cn(
+          "fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px]",
+          open ? "t-overlay-in" : "t-overlay-out pointer-events-none",
+        )}
       />
       <div
         role="dialog"
@@ -140,16 +158,17 @@ function SheetContent({
         aria-describedby={descriptionId}
         data-slot="sheet-content"
         data-side={side}
-        data-state="open"
+        data-state={open ? "open" : "closed"}
         className={cn(
-          "fixed z-50 flex flex-col gap-4 bg-background shadow-lg",
+          "fixed z-50 flex flex-col gap-4 bg-background shadow-xl",
           side === "right" &&
-            "inset-y-0 right-0 h-full w-3/4 border-l border-border sm:max-w-sm",
+            "inset-y-0 right-0 h-full w-3/4 border-l border-border/80 sm:max-w-sm",
           side === "left" &&
-            "inset-y-0 left-0 h-full w-3/4 border-r border-border sm:max-w-sm",
-          side === "top" && "inset-x-0 top-0 h-auto border-b border-border",
+            "inset-y-0 left-0 h-full w-3/4 border-r border-border/80 sm:max-w-sm",
+          side === "top" && "inset-x-0 top-0 h-auto border-b border-border/80",
           side === "bottom" &&
-            "inset-x-0 bottom-0 h-auto border-t border-border",
+            "inset-x-0 bottom-0 h-auto border-t border-border/80",
+          slideClass,
           className,
         )}
         {...props}

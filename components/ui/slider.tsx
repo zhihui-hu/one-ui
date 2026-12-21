@@ -157,7 +157,7 @@ function Slider({
               ? { left: `calc(${percent(v)}% - 0.5rem)` }
               : { bottom: `calc(${percent(v)}% - 0.5rem)` }
           }
-          className="absolute block size-4 shrink-0 rounded-full border border-primary bg-background shadow-sm ring-ring/50 outline-none motion-safe:transition-[color,box-shadow] hover:ring-4 focus-visible:ring-4 disabled:pointer-events-none disabled:opacity-50"
+          className="absolute block size-4 shrink-0 rounded-full border border-primary bg-background shadow-sm ring-ring/50 outline-none motion-safe:transition-[color,box-shadow,transform] motion-safe:duration-150 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-110 hover:ring-4 focus-visible:scale-110 focus-visible:ring-4 active:scale-95 disabled:pointer-events-none disabled:opacity-50"
         />
       ))}
     </div>

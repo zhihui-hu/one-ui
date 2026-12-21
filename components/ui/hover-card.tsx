@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 
 type HoverCardContextValue = {
   open: boolean;
+  present: boolean;
   openWithDelay: () => void;
   closeWithDelay: () => void;
 };
@@ -34,7 +35,15 @@ function HoverCard({
   const [uncontrolled, setUncontrolled] = React.useState(defaultOpen);
   const isControlled = controlledOpen !== undefined;
   const open = isControlled ? controlledOpen : uncontrolled;
+  const [present, setPresent] = React.useState(open);
+  if (open && !present) setPresent(true);
   const timerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  React.useEffect(() => {
+    if (open) return;
+    const id = setTimeout(() => setPresent(false), 160);
+    return () => clearTimeout(id);
+  }, [open]);
 
   const setOpen = React.useCallback(
     (next: boolean) => {
@@ -65,7 +74,7 @@ function HoverCard({
 
   return (
     <HoverCardContext.Provider
-      value={{ open, openWithDelay, closeWithDelay }}
+      value={{ open, present, openWithDelay, closeWithDelay }}
     >
       <span
         data-slot="hover-card"
@@ -114,19 +123,26 @@ function HoverCardContent({
   side?: "top" | "bottom";
 }) {
   const ctx = React.useContext(HoverCardContext);
-  if (!ctx?.open) return null;
+  if (!ctx?.present) return null;
 
   return (
     <div
       data-slot="hover-card-content"
-      data-state="open"
+      data-state={ctx.open ? "open" : "closed"}
       data-side={side}
       className={cn(
-        "absolute z-50 w-64 rounded-md border border-border bg-popover p-4 text-popover-foreground shadow-md outline-none",
-        side === "bottom" ? "top-full mt-2" : "bottom-full mb-2",
+        "absolute z-50 w-64 rounded-xl border border-border/80 bg-popover p-4 text-popover-foreground shadow-lg ring-1 ring-black/5 outline-none dark:ring-white/10",
+        side === "bottom"
+          ? "top-full mt-2 origin-top"
+          : "bottom-full mb-2 origin-bottom",
         align === "start" && "left-0",
         align === "center" && "left-1/2 -translate-x-1/2",
         align === "end" && "right-0",
+        ctx.open
+          ? side === "bottom"
+            ? "t-popover-in"
+            : "t-popover-top-in"
+          : "t-popover-out pointer-events-none",
         className,
       )}
       {...props}

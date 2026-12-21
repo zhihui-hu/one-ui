@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 
 type SelectContextValue = {
   open: boolean;
+  present: boolean;
   setOpen: (open: boolean) => void;
   value?: string;
   onValueChange: (value: string, label?: string) => void;
@@ -58,6 +59,14 @@ function Select({
   const value = isValueControlled ? controlledValue : uncontrolledValue;
   const isOpenControlled = controlledOpen !== undefined;
   const open = isOpenControlled ? controlledOpen : uncontrolledOpen;
+  const [present, setPresent] = React.useState(open);
+  if (open && !present) setPresent(true);
+
+  React.useEffect(() => {
+    if (open) return;
+    const id = setTimeout(() => setPresent(false), 160);
+    return () => clearTimeout(id);
+  }, [open]);
 
   const setOpen = React.useCallback(
     (next: boolean) => {
@@ -115,6 +124,7 @@ function Select({
     <SelectContext.Provider
       value={{
         open,
+        present,
         setOpen,
         value,
         onValueChange: handleValueChange,
@@ -210,7 +220,7 @@ function SelectTrigger({
       {...props}
     >
       {children}
-      <ChevronDownIcon className="size-4 opacity-50" />
+      <ChevronDownIcon className="size-4 opacity-50 motion-safe:transition-transform motion-safe:duration-200 [[data-state=open]>&]:rotate-180" />
     </button>
   );
 }
@@ -223,9 +233,9 @@ function SelectContent({
 }: React.ComponentProps<"div"> & {
   align?: "start" | "center" | "end";
 }) {
-  const { open, listboxId, contentRef } = useSelect();
+  const { open, present, listboxId, contentRef } = useSelect();
 
-  if (!open) return null;
+  if (!present) return null;
 
   return (
     <div
@@ -233,12 +243,13 @@ function SelectContent({
       id={listboxId}
       role="listbox"
       data-slot="select-content"
-      data-state="open"
+      data-state={open ? "open" : "closed"}
       className={cn(
-        "absolute top-full z-50 mt-1.5 max-h-72 min-w-full overflow-x-hidden overflow-y-auto rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md",
+        "absolute top-full z-50 mt-1.5 max-h-72 min-w-full origin-top overflow-x-hidden overflow-y-auto rounded-lg border border-border/80 bg-popover p-1 text-popover-foreground shadow-lg ring-1 ring-black/5 dark:ring-white/10",
         align === "start" && "left-0",
         align === "center" && "left-1/2 -translate-x-1/2",
         align === "end" && "right-0",
+        open ? "t-popover-in" : "t-popover-out pointer-events-none",
         className,
       )}
       {...props}
@@ -301,7 +312,7 @@ function SelectItem({
     >
       <span className="flex-1 truncate">{children}</span>
       <span className="absolute right-2 flex size-3.5 items-center justify-center">
-        {isSelected ? <CheckIcon className="size-4" /> : null}
+        {isSelected ? <CheckIcon className="t-check-pop size-4" /> : null}
       </span>
     </button>
   );

@@ -29,7 +29,7 @@ function Progress({
     >
       <div
         data-slot="progress-indicator"
-        className="h-full w-full flex-1 bg-primary motion-safe:transition-transform"
+        className="h-full w-full flex-1 bg-primary motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]"
         style={{ transform: `translateX(-${100 - percent}%)` }}
       />
     </div>

@@ -408,11 +408,317 @@ html[data-record] [data-chrome] {
 
 :root {
   --corner-scale: 1;
+  --t-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --t-ease-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
+  --t-ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --t-dur-fast: 150ms;
+  --t-dur-base: 220ms;
+  --t-dur-modal: 260ms;
+  --t-blur: 4px;
+  --t-blur-sm: 2px;
 }
 
 /* unlayered so it beats :root above; squircles need a longer run-in to read the same size */
 @supports (corner-shape: squircle) {
   :root {
     --corner-scale: 1.5;
+  }
+}
+
+@keyframes t-overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes t-overlay-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes t-modal-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.96);
+    filter: blur(var(--t-blur));
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes t-modal-out {
+  from {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+    filter: blur(0);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.97);
+    filter: blur(var(--t-blur-sm));
+  }
+}
+
+@keyframes t-popover-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.96);
+    filter: blur(var(--t-blur-sm));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes t-popover-out {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-3px) scale(0.97);
+    filter: blur(var(--t-blur-sm));
+  }
+}
+
+@keyframes t-popover-top-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.96);
+    filter: blur(var(--t-blur-sm));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes t-tooltip-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+    filter: blur(var(--t-blur-sm));
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes t-sheet-right-in {
+  from {
+    opacity: 0.4;
+    transform: translateX(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes t-sheet-right-out {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0.4;
+    transform: translateX(100%);
+  }
+}
+
+@keyframes t-sheet-left-in {
+  from {
+    opacity: 0.4;
+    transform: translateX(-100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes t-sheet-left-out {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0.4;
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes t-sheet-top-in {
+  from {
+    opacity: 0.4;
+    transform: translateY(-100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes t-sheet-top-out {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0.4;
+    transform: translateY(-100%);
+  }
+}
+
+@keyframes t-sheet-bottom-in {
+  from {
+    opacity: 0.4;
+    transform: translateY(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes t-sheet-bottom-out {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0.4;
+    transform: translateY(100%);
+  }
+}
+
+@keyframes t-check-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.55);
+    filter: blur(1px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes t-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+    filter: blur(var(--t-blur-sm));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+.t-overlay-in {
+  animation: t-overlay-in var(--t-dur-base) var(--t-ease-out) both;
+}
+
+.t-overlay-out {
+  animation: t-overlay-out var(--t-dur-fast) var(--t-ease-in) both;
+}
+
+.t-modal-in {
+  animation: t-modal-in var(--t-dur-modal) var(--t-ease-out) both;
+}
+
+.t-modal-out {
+  animation: t-modal-out var(--t-dur-fast) var(--t-ease-in) both;
+}
+
+.t-popover-in {
+  animation: t-popover-in var(--t-dur-base) var(--t-ease-out) both;
+}
+
+.t-popover-out {
+  animation: t-popover-out var(--t-dur-fast) var(--t-ease-in) both;
+}
+
+.t-popover-top-in {
+  animation: t-popover-top-in var(--t-dur-base) var(--t-ease-out) both;
+}
+
+.t-tooltip-in {
+  animation: t-tooltip-in var(--t-dur-fast) var(--t-ease-out) both;
+}
+
+.t-sheet-right-in {
+  animation: t-sheet-right-in 280ms var(--t-ease-out) both;
+}
+.t-sheet-right-out {
+  animation: t-sheet-right-out 180ms var(--t-ease-in) both;
+}
+.t-sheet-left-in {
+  animation: t-sheet-left-in 280ms var(--t-ease-out) both;
+}
+.t-sheet-left-out {
+  animation: t-sheet-left-out 180ms var(--t-ease-in) both;
+}
+.t-sheet-top-in {
+  animation: t-sheet-top-in 280ms var(--t-ease-out) both;
+}
+.t-sheet-top-out {
+  animation: t-sheet-top-out 180ms var(--t-ease-in) both;
+}
+.t-sheet-bottom-in {
+  animation: t-sheet-bottom-in 280ms var(--t-ease-out) both;
+}
+.t-sheet-bottom-out {
+  animation: t-sheet-bottom-out 180ms var(--t-ease-in) both;
+}
+
+.t-check-pop {
+  animation: t-check-pop 200ms var(--t-ease-spring) both;
+}
+
+.t-panel-in {
+  animation: t-panel-in var(--t-dur-base) var(--t-ease-out) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .t-overlay-in,
+  .t-overlay-out,
+  .t-modal-in,
+  .t-modal-out,
+  .t-popover-in,
+  .t-popover-out,
+  .t-popover-top-in,
+  .t-tooltip-in,
+  .t-sheet-right-in,
+  .t-sheet-right-out,
+  .t-sheet-left-in,
+  .t-sheet-left-out,
+  .t-sheet-top-in,
+  .t-sheet-top-out,
+  .t-sheet-bottom-in,
+  .t-sheet-bottom-out,
+  .t-check-pop,
+  .t-panel-in {
+    animation: none !important;
   }
 }

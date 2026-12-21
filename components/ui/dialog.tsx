@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 
 type DialogContextValue = {
   open: boolean;
+  present: boolean;
   setOpen: (open: boolean) => void;
   titleId: string;
   descriptionId: string;
@@ -37,8 +38,16 @@ function Dialog({
   const [uncontrolled, setUncontrolled] = React.useState(defaultOpen);
   const isControlled = controlledOpen !== undefined;
   const open = isControlled ? controlledOpen : uncontrolled;
+  const [present, setPresent] = React.useState(open);
+  if (open && !present) setPresent(true);
   const titleId = React.useId();
   const descriptionId = React.useId();
+
+  React.useEffect(() => {
+    if (open) return;
+    const id = setTimeout(() => setPresent(false), 160);
+    return () => clearTimeout(id);
+  }, [open]);
 
   const setOpen = React.useCallback(
     (next: boolean) => {
@@ -63,7 +72,9 @@ function Dialog({
   }, [open, setOpen]);
 
   return (
-    <DialogContext.Provider value={{ open, setOpen, titleId, descriptionId }}>
+    <DialogContext.Provider
+      value={{ open, present, setOpen, titleId, descriptionId }}
+    >
       {children}
     </DialogContext.Provider>
   );
@@ -91,8 +102,8 @@ function DialogTrigger({
 }
 
 function DialogPortal({ children }: { children: React.ReactNode }) {
-  const { open } = useDialog();
-  if (!open || typeof document === "undefined") return null;
+  const { present } = useDialog();
+  if (!present || typeof document === "undefined") return null;
   return createPortal(children, document.body);
 }
 
@@ -122,18 +133,19 @@ function DialogOverlay({
   onClick,
   ...props
 }: React.ComponentProps<"div">) {
-  const { setOpen } = useDialog();
+  const { open, setOpen } = useDialog();
 
   return (
     <div
       data-slot="dialog-overlay"
-      data-state="open"
+      data-state={open ? "open" : "closed"}
       onClick={(e) => {
         onClick?.(e);
         if (!e.defaultPrevented && e.target === e.currentTarget) setOpen(false);
       }}
       className={cn(
-        "fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px]",
+        "fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px]",
+        open ? "t-overlay-in" : "t-overlay-out pointer-events-none",
         className,
       )}
       {...props}
@@ -149,7 +161,7 @@ function DialogContent({
 }: React.ComponentProps<"div"> & {
   showCloseButton?: boolean;
 }) {
-  const { setOpen, titleId, descriptionId } = useDialog();
+  const { open, setOpen, titleId, descriptionId } = useDialog();
 
   return (
     <DialogPortal>
@@ -160,9 +172,10 @@ function DialogContent({
         aria-labelledby={titleId}
         aria-describedby={descriptionId}
         data-slot="dialog-content"
-        data-state="open"
+        data-state={open ? "open" : "closed"}
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-lg border border-border bg-background p-6 shadow-lg sm:max-w-lg",
+          "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl border border-border/80 bg-background p-6 shadow-xl ring-1 ring-black/5 sm:max-w-lg dark:ring-white/10",
+          open ? "t-modal-in" : "t-modal-out pointer-events-none",
           className,
         )}
         {...props}

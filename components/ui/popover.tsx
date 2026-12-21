@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 
 type PopoverContextValue = {
   open: boolean;
+  present: boolean;
   setOpen: (open: boolean) => void;
   rootRef: React.RefObject<HTMLDivElement | null>;
 };
@@ -34,7 +35,15 @@ function Popover({
   const [uncontrolled, setUncontrolled] = React.useState(defaultOpen);
   const isControlled = controlledOpen !== undefined;
   const open = isControlled ? controlledOpen : uncontrolled;
+  const [present, setPresent] = React.useState(open);
+  if (open && !present) setPresent(true);
   const rootRef = React.useRef<HTMLDivElement>(null);
+
+  React.useEffect(() => {
+    if (open) return;
+    const id = setTimeout(() => setPresent(false), 160);
+    return () => clearTimeout(id);
+  }, [open]);
 
   const setOpen = React.useCallback(
     (next: boolean) => {
@@ -61,7 +70,7 @@ function Popover({
   }, [open, setOpen]);
 
   return (
-    <PopoverContext.Provider value={{ open, setOpen, rootRef }}>
+    <PopoverContext.Provider value={{ open, present, setOpen, rootRef }}>
       <div ref={rootRef} data-slot="popover" className="relative inline-block">
         {children}
       </div>
@@ -105,21 +114,26 @@ function PopoverContent({
   align?: "start" | "center" | "end";
   side?: "top" | "bottom";
 }) {
-  const { open } = usePopover();
-  if (!open) return null;
+  const { open, present } = usePopover();
+  if (!present) return null;
 
   return (
     <div
       role="dialog"
       data-slot="popover-content"
-      data-state="open"
+      data-state={open ? "open" : "closed"}
       data-side={side}
       className={cn(
-        "absolute z-50 w-72 rounded-md border border-border bg-popover p-4 text-popover-foreground shadow-md outline-none",
-        side === "bottom" ? "top-full mt-2" : "bottom-full mb-2",
+        "absolute z-50 w-72 rounded-xl border border-border/80 bg-popover p-4 text-popover-foreground shadow-lg ring-1 ring-black/5 outline-none dark:ring-white/10",
+        side === "bottom" ? "top-full mt-2 origin-top" : "bottom-full mb-2 origin-bottom",
         align === "start" && "left-0",
         align === "center" && "left-1/2 -translate-x-1/2",
         align === "end" && "right-0",
+        open
+          ? side === "bottom"
+            ? "t-popover-in"
+            : "t-popover-top-in"
+          : "t-popover-out pointer-events-none",
         className,
       )}
       {...props}

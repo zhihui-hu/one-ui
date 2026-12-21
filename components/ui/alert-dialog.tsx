@@ -8,6 +8,7 @@ import { buttonVariants } from "@/components/ui/button";
 
 type AlertDialogContextValue = {
   open: boolean;
+  present: boolean;
   setOpen: (open: boolean) => void;
   titleId: string;
   descriptionId: string;
@@ -43,8 +44,16 @@ function AlertDialog({
   const [uncontrolled, setUncontrolled] = React.useState(defaultOpen);
   const isControlled = controlledOpen !== undefined;
   const open = isControlled ? controlledOpen : uncontrolled;
+  const [present, setPresent] = React.useState(open);
+  if (open && !present) setPresent(true);
   const titleId = React.useId();
   const descriptionId = React.useId();
+
+  React.useEffect(() => {
+    if (open) return;
+    const id = setTimeout(() => setPresent(false), 160);
+    return () => clearTimeout(id);
+  }, [open]);
 
   const setOpen = React.useCallback(
     (next: boolean) => {
@@ -65,7 +74,7 @@ function AlertDialog({
 
   return (
     <AlertDialogContext.Provider
-      value={{ open, setOpen, titleId, descriptionId }}
+      value={{ open, present, setOpen, titleId, descriptionId }}
     >
       {children}
     </AlertDialogContext.Provider>
@@ -94,8 +103,8 @@ function AlertDialogTrigger({
 }
 
 function AlertDialogPortal({ children }: { children: React.ReactNode }) {
-  const { open } = useAlertDialog();
-  if (!open || typeof document === "undefined") return null;
+  const { present } = useAlertDialog();
+  if (!present || typeof document === "undefined") return null;
   return createPortal(children, document.body);
 }
 
@@ -103,12 +112,14 @@ function AlertDialogOverlay({
   className,
   ...props
 }: React.ComponentProps<"div">) {
+  const { open } = useAlertDialog();
   return (
     <div
       data-slot="alert-dialog-overlay"
-      data-state="open"
+      data-state={open ? "open" : "closed"}
       className={cn(
-        "fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px]",
+        "fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px]",
+        open ? "t-overlay-in" : "t-overlay-out pointer-events-none",
         className,
       )}
       {...props}
@@ -120,7 +131,7 @@ function AlertDialogContent({
   className,
   ...props
 }: React.ComponentProps<"div">) {
-  const { titleId, descriptionId } = useAlertDialog();
+  const { open, titleId, descriptionId } = useAlertDialog();
 
   return (
     <AlertDialogPortal>
@@ -131,9 +142,10 @@ function AlertDialogContent({
         aria-labelledby={titleId}
         aria-describedby={descriptionId}
         data-slot="alert-dialog-content"
-        data-state="open"
+        data-state={open ? "open" : "closed"}
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-lg border border-border bg-background p-6 shadow-lg sm:max-w-lg",
+          "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl border border-border/80 bg-background p-6 shadow-xl ring-1 ring-black/5 sm:max-w-lg dark:ring-white/10",
+          open ? "t-modal-in" : "t-modal-out pointer-events-none",
           className,
         )}
         {...props}

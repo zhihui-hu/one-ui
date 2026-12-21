@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 
 type ContextMenuContextValue = {
   open: boolean;
+  present: boolean;
   pos: { x: number; y: number };
   openAt: (x: number, y: number) => void;
   close: () => void;
@@ -33,8 +34,16 @@ function useContextMenu() {
 
 function ContextMenu({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = React.useState(false);
+  const [present, setPresent] = React.useState(false);
+  if (open && !present) setPresent(true);
   const [pos, setPos] = React.useState({ x: 0, y: 0 });
   const menuRef = React.useRef<HTMLDivElement>(null);
+
+  React.useEffect(() => {
+    if (open) return;
+    const id = setTimeout(() => setPresent(false), 160);
+    return () => clearTimeout(id);
+  }, [open]);
 
   const openAt = React.useCallback((x: number, y: number) => {
     setPos({ x, y });
@@ -60,7 +69,9 @@ function ContextMenu({ children }: { children: React.ReactNode }) {
   }, [open, close]);
 
   return (
-    <ContextMenuContext.Provider value={{ open, pos, openAt, close, menuRef }}>
+    <ContextMenuContext.Provider
+      value={{ open, present, pos, openAt, close, menuRef }}
+    >
       {children}
     </ContextMenuContext.Provider>
   );
@@ -94,18 +105,19 @@ function ContextMenuContent({
   style,
   ...props
 }: React.ComponentProps<"div">) {
-  const { open, pos, menuRef } = useContextMenu();
-  if (!open || typeof document === "undefined") return null;
+  const { open, present, pos, menuRef } = useContextMenu();
+  if (!present || typeof document === "undefined") return null;
 
   return createPortal(
     <div
       ref={menuRef}
       role="menu"
       data-slot="context-menu-content"
-      data-state="open"
+      data-state={open ? "open" : "closed"}
       style={{ top: pos.y, left: pos.x, ...style }}
       className={cn(
-        "fixed z-50 min-w-[10rem] overflow-hidden rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md",
+        "fixed z-50 min-w-[10rem] origin-top-left overflow-hidden rounded-lg border border-border/80 bg-popover p-1 text-popover-foreground shadow-lg ring-1 ring-black/5 dark:ring-white/10",
+        open ? "t-popover-in" : "t-popover-out pointer-events-none",
         className,
       )}
       {...props}
@@ -178,7 +190,7 @@ function ContextMenuCheckboxItem({
       {...props}
     >
       <span className="pointer-events-none absolute left-2 flex size-3.5 items-center justify-center">
-        {checked ? <CheckIcon className="size-4" /> : null}
+        {checked ? <CheckIcon className="t-check-pop size-4" /> : null}
       </span>
       {children}
     </button>

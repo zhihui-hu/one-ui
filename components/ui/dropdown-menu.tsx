@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 
 type DropdownContextValue = {
   open: boolean;
+  present: boolean;
   setOpen: (open: boolean) => void;
   rootRef: React.RefObject<HTMLDivElement | null>;
 };
@@ -41,7 +42,15 @@ function DropdownMenu({
   const [uncontrolled, setUncontrolled] = React.useState(defaultOpen);
   const isControlled = controlledOpen !== undefined;
   const open = isControlled ? controlledOpen : uncontrolled;
+  const [present, setPresent] = React.useState(open);
+  if (open && !present) setPresent(true);
   const rootRef = React.useRef<HTMLDivElement>(null);
+
+  React.useEffect(() => {
+    if (open) return;
+    const id = setTimeout(() => setPresent(false), 160);
+    return () => clearTimeout(id);
+  }, [open]);
 
   const setOpen = React.useCallback(
     (next: boolean) => {
@@ -68,7 +77,7 @@ function DropdownMenu({
   }, [open, setOpen]);
 
   return (
-    <DropdownContext.Provider value={{ open, setOpen, rootRef }}>
+    <DropdownContext.Provider value={{ open, present, setOpen, rootRef }}>
       <div
         ref={rootRef}
         data-slot="dropdown-menu"
@@ -113,20 +122,27 @@ function DropdownMenuContent({
   align?: "start" | "center" | "end";
   side?: "top" | "bottom";
 }) {
-  const { open } = useDropdown();
-  if (!open) return null;
+  const { open, present } = useDropdown();
+  if (!present) return null;
 
   return (
     <div
       role="menu"
       data-slot="dropdown-menu-content"
-      data-state="open"
+      data-state={open ? "open" : "closed"}
       className={cn(
-        "absolute z-50 min-w-[10rem] overflow-hidden rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md",
-        side === "bottom" ? "top-full mt-1.5" : "bottom-full mb-1.5",
+        "absolute z-50 min-w-[10rem] overflow-hidden rounded-lg border border-border/80 bg-popover p-1 text-popover-foreground shadow-lg ring-1 ring-black/5 dark:ring-white/10",
+        side === "bottom"
+          ? "top-full mt-1.5 origin-top"
+          : "bottom-full mb-1.5 origin-bottom",
         align === "start" && "left-0",
         align === "center" && "left-1/2 -translate-x-1/2",
         align === "end" && "right-0",
+        open
+          ? side === "bottom"
+            ? "t-popover-in"
+            : "t-popover-top-in"
+          : "t-popover-out pointer-events-none",
         className,
       )}
       {...props}
@@ -212,7 +228,7 @@ function DropdownMenuCheckboxItem({
       {...props}
     >
       <span className="pointer-events-none absolute left-2 flex size-3.5 items-center justify-center">
-        {checked ? <CheckIcon className="size-4" /> : null}
+        {checked ? <CheckIcon className="t-check-pop size-4" /> : null}
       </span>
       {children}
     </button>
@@ -266,7 +282,7 @@ function DropdownMenuRadioItem({
       {...props}
     >
       <span className="pointer-events-none absolute left-2 flex size-3.5 items-center justify-center">
-        {checked ? <CircleIcon className="size-2 fill-current" /> : null}
+        {checked ? <CircleIcon className="t-check-pop size-2 fill-current" /> : null}
       </span>
       {children}
     </button>

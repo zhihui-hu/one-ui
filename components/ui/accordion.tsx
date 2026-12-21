@@ -133,17 +133,31 @@ function AccordionContent({
   const item = React.useContext(AccordionItemContext);
   const open = item?.open ?? false;
 
-  if (!open) return null;
-
   return (
     <div
       role="region"
+      aria-hidden={!open}
       data-slot="accordion-content"
-      data-state="open"
-      className="overflow-hidden text-sm"
+      data-state={open ? "open" : "closed"}
+      className={cn(
+        "grid text-sm motion-safe:transition-[grid-template-rows,opacity] motion-safe:duration-[240ms] motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]",
+        open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
+      )}
       {...props}
     >
-      <div className={cn("pt-0 pb-4", className)}>{children}</div>
+      <div className="overflow-hidden">
+        <div
+          className={cn(
+            "pt-0 pb-4 motion-safe:transition-[transform,filter] motion-safe:duration-[240ms] motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]",
+            open
+              ? "translate-y-0 blur-0"
+              : "-translate-y-1 motion-safe:blur-[2px]",
+            className,
+          )}
+        >
+          {children}
+        </div>
+      </div>
     </div>
   );
 }

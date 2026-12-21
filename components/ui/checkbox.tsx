@@ -62,7 +62,7 @@ function Checkbox({
           if (!e.defaultPrevented) toggle();
         }}
         className={cn(
-          "peer inline-flex size-4 shrink-0 items-center justify-center rounded-[4px] border border-input shadow-2xs outline-none motion-safe:transition-shadow focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground data-[state=indeterminate]:border-primary data-[state=indeterminate]:bg-primary data-[state=indeterminate]:text-primary-foreground dark:bg-input/30 dark:aria-invalid:ring-destructive/40 dark:data-[state=checked]:bg-primary",
+          "peer inline-flex size-4 shrink-0 items-center justify-center rounded-[4px] border border-input shadow-2xs outline-none motion-safe:transition-[color,background-color,border-color,box-shadow,transform] motion-safe:duration-150 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:active:scale-90 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground data-[state=indeterminate]:border-primary data-[state=indeterminate]:bg-primary data-[state=indeterminate]:text-primary-foreground dark:bg-input/30 dark:aria-invalid:ring-destructive/40 dark:data-[state=checked]:bg-primary",
           className,
         )}
         {...props}
@@ -72,9 +72,9 @@ function Checkbox({
           className="grid place-content-center text-current"
         >
           {checked === "indeterminate" ? (
-            <MinusIcon className="size-3.5" />
+            <MinusIcon className="t-check-pop size-3.5" />
           ) : checked ? (
-            <CheckIcon className="size-3.5" />
+            <CheckIcon className="t-check-pop size-3.5" />
           ) : null}
         </span>
       </button>

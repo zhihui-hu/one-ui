@@ -79,18 +79,37 @@ function CollapsibleTrigger({
 
 function CollapsibleContent({
   className,
+  children,
   ...props
 }: React.ComponentProps<"div">) {
   const ctx = React.useContext(CollapsibleContext);
-  if (!ctx?.open) return null;
+  const open = ctx?.open ?? false;
 
   return (
     <div
+      aria-hidden={!open}
       data-slot="collapsible-content"
-      data-state="open"
-      className={cn(className)}
+      data-state={open ? "open" : "closed"}
+      className={cn(
+        "grid motion-safe:transition-[grid-template-rows,opacity] motion-safe:duration-[240ms] motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]",
+        open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
+      )}
       {...props}
-    />
+    >
+      <div className="overflow-hidden">
+        <div
+          className={cn(
+            "motion-safe:transition-[transform,filter] motion-safe:duration-[240ms] motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]",
+            open
+              ? "translate-y-0 blur-0"
+              : "-translate-y-1 motion-safe:blur-[2px]",
+            className,
+          )}
+        >
+          {children}
+        </div>
+      </div>
+    </div>
   );
 }
 
