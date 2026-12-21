@@ -116,7 +116,7 @@ function ContextMenuContent({
       data-state={open ? "open" : "closed"}
       style={{ top: pos.y, left: pos.x, ...style }}
       className={cn(
-        "fixed z-50 min-w-[10rem] origin-top-left overflow-hidden rounded-lg border border-border/80 bg-popover p-1 text-popover-foreground shadow-lg ring-1 ring-black/5 dark:ring-white/10",
+        "fixed z-50 min-w-[10rem] origin-top-left overflow-hidden rounded-2xl border border-black/[0.08] bg-popover p-1.5 text-popover-foreground shadow-[0_8px_30px_rgba(0,0,0,0.12)] ring-1 ring-black/[0.04] dark:border-white/[0.1] dark:shadow-[0_8px_30px_rgba(0,0,0,0.5)] dark:ring-white/[0.08]",
         open ? "t-popover-in" : "t-popover-out pointer-events-none",
         className,
       )}

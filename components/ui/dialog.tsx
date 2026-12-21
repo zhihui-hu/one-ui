@@ -174,7 +174,7 @@ function DialogContent({
         data-slot="dialog-content"
         data-state={open ? "open" : "closed"}
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl border border-border/80 bg-background p-6 shadow-xl ring-1 ring-black/5 sm:max-w-lg dark:ring-white/10",
+          "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-2xl border border-black/[0.08] bg-background p-6 shadow-[0_16px_48px_rgba(0,0,0,0.16)] ring-1 ring-black/[0.04] sm:max-w-lg dark:border-white/[0.1] dark:shadow-[0_16px_48px_rgba(0,0,0,0.6)] dark:ring-white/[0.08]",
           open ? "t-modal-in" : "t-modal-out pointer-events-none",
           className,
         )}

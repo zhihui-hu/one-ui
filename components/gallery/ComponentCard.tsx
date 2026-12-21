@@ -3,7 +3,9 @@
 import { useState } from "react";
 import Link from "next/link";
 import type { ComponentItem } from "@/lib/components";
+import { componentSlug } from "@/lib/components";
 import { cn } from "@/lib/utils";
+import { BaseComponentDemo, hasBaseDemo } from "@/components/demos/base";
 import PreviewFallback from "./PreviewFallback";
 import PreviewVideo from "./PreviewVideo";
 import { useI18n } from "@/components/i18n/I18nProvider";
@@ -37,6 +39,8 @@ export default function ComponentCard({
 }) {
   const [active, setActive] = useState(false);
   const { m, href } = useI18n();
+  const slug = componentSlug(item.href);
+  const hasLivePreview = !item.preview && hasBaseDemo(slug);
 
   return (
     <Link
@@ -65,6 +69,15 @@ export default function ComponentCard({
             playing={active}
             autoPlay={autoPlay}
           />
+        ) : hasLivePreview ? (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none flex h-full w-full items-center justify-center overflow-hidden bg-white p-3 select-none dark:bg-neutral-950"
+          >
+            <div className="flex h-[135%] w-[135%] shrink-0 scale-[0.74] items-center justify-center motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[0.78]">
+              <BaseComponentDemo slug={slug} />
+            </div>
+          </div>
         ) : (
           <PreviewFallback />
         )}

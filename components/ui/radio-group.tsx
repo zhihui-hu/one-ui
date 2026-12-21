@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { CircleIcon } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
 
 type RadioGroupContextValue = {
@@ -97,6 +97,7 @@ function RadioGroupItem({
   onClick,
   ...props
 }: RadioGroupItemProps) {
+  const reduced = useReducedMotion() ?? false;
   const ctx = React.useContext(RadioGroupContext);
   const isDisabled = disabled ?? ctx?.disabled;
   const checked = ctx?.value === value;
@@ -116,19 +117,28 @@ function RadioGroupItem({
           if (!e.defaultPrevented && !isDisabled) ctx?.onValueChange(value);
         }}
         className={cn(
-          "relative aspect-square size-4 shrink-0 rounded-full border border-input text-primary shadow-2xs outline-none motion-safe:transition-[color,border-color,box-shadow,transform] motion-safe:duration-150 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:active:scale-90 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:bg-input/30 dark:aria-invalid:ring-destructive/40",
+          "relative grid aspect-square size-[18px] shrink-0 place-items-center rounded-full border border-black/15 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.05),inset_0_0.5px_0_rgba(255,255,255,0.9)] outline-none motion-safe:transition-[border-color,background-color,box-shadow,transform] motion-safe:duration-200 motion-safe:active:scale-90 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40 disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:border-primary data-[state=checked]:bg-primary dark:border-white/15 dark:bg-[#262626]",
           className,
         )}
         {...props}
       >
-        {checked ? (
-          <span
-            data-slot="radio-group-indicator"
-            className="flex items-center justify-center"
-          >
-            <CircleIcon className="t-check-pop size-2 fill-primary text-primary" />
-          </span>
-        ) : null}
+        <AnimatePresence initial={false}>
+          {checked ? (
+            <motion.span
+              key="dot"
+              data-slot="radio-group-indicator"
+              initial={reduced ? false : { scale: 0, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={reduced ? undefined : { scale: 0, opacity: 0 }}
+              transition={
+                reduced
+                  ? { duration: 0 }
+                  : { type: "spring", stiffness: 560, damping: 26 }
+              }
+              className="size-2 rounded-full bg-white shadow-2xs"
+            />
+          ) : null}
+        </AnimatePresence>
       </button>
       {ctx?.name ? (
         <input

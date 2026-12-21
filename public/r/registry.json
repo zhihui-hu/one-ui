@@ -1218,7 +1218,7 @@
       "title": "Checkbox",
       "description": "A control that allows the user to toggle between checked, unchecked, and indeterminate states.",
       "dependencies": [
-        "lucide-react"
+        "motion"
       ],
       "registryDependencies": [
         "utils"
@@ -1540,7 +1540,7 @@
       "title": "Radio Group",
       "description": "A set of checkable buttons where only one option can be selected at a time.",
       "dependencies": [
-        "lucide-react"
+        "motion"
       ],
       "registryDependencies": [
         "utils"
@@ -1680,6 +1680,9 @@
           "path": "components/ui/switch.tsx",
           "type": "registry:ui"
         }
+      ],
+      "dependencies": [
+        "motion"
       ]
     },
     {
@@ -1703,7 +1706,8 @@
       "title": "Tabs",
       "description": "A set of layered content panels displayed one at a time via tab triggers.",
       "dependencies": [
-        "class-variance-authority"
+        "class-variance-authority",
+        "motion"
       ],
       "registryDependencies": [
         "utils"
@@ -1754,7 +1758,8 @@
       "title": "Toggle Group",
       "description": "A set of two-state toggle buttons supporting single or multiple selection.",
       "dependencies": [
-        "class-variance-authority"
+        "class-variance-authority",
+        "motion"
       ],
       "registryDependencies": [
         "utils",

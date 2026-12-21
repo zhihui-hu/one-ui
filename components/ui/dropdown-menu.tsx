@@ -131,7 +131,7 @@ function DropdownMenuContent({
       data-slot="dropdown-menu-content"
       data-state={open ? "open" : "closed"}
       className={cn(
-        "absolute z-50 min-w-[10rem] overflow-hidden rounded-lg border border-border/80 bg-popover p-1 text-popover-foreground shadow-lg ring-1 ring-black/5 dark:ring-white/10",
+        "absolute z-50 min-w-[10rem] overflow-hidden rounded-2xl border border-black/[0.08] bg-popover p-1.5 text-popover-foreground shadow-[0_8px_30px_rgba(0,0,0,0.12)] ring-1 ring-black/[0.04] dark:border-white/[0.1] dark:shadow-[0_8px_30px_rgba(0,0,0,0.5)] dark:ring-white/[0.08]",
         side === "bottom"
           ? "top-full mt-1.5 origin-top"
           : "bottom-full mb-1.5 origin-bottom",

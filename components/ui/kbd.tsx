@@ -6,7 +6,7 @@ function Kbd({ className, ...props }: React.ComponentProps<"kbd">) {
     <kbd
       data-slot="kbd"
       className={cn(
-        "pointer-events-none inline-flex h-5 w-fit min-w-5 items-center justify-center gap-1 rounded-sm bg-muted px-1 font-sans text-xs font-medium text-muted-foreground select-none [&_svg:not([class*='size-'])]:size-3",
+        "pointer-events-none inline-flex h-6 w-fit min-w-6 items-center justify-center gap-1 rounded-lg border border-black/[0.08] bg-[#F4F4F9] px-1.5 font-sans text-xs font-medium text-foreground/80 shadow-[0_1px_0_rgba(0,0,0,0.06),inset_0_0.5px_0_rgba(255,255,255,0.9)] select-none dark:border-white/[0.1] dark:bg-[#262626] dark:shadow-[0_1px_0_rgba(0,0,0,0.5),inset_0_0.5px_0_rgba(255,255,255,0.07)] [&_svg:not([class*='size-'])]:size-3",
         className,
       )}
       {...props}

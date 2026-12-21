@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { type VariantProps } from "class-variance-authority";
+import { motion, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
 import { toggleVariants } from "@/components/ui/toggle";
 
@@ -9,6 +10,8 @@ type ToggleGroupContextValue = VariantProps<typeof toggleVariants> & {
   values: string[];
   toggle: (value: string) => void;
   disabled?: boolean;
+  type: "single" | "multiple";
+  layoutId: string;
 };
 
 const ToggleGroupContext = React.createContext<ToggleGroupContextValue>({
@@ -16,6 +19,8 @@ const ToggleGroupContext = React.createContext<ToggleGroupContextValue>({
   variant: "default",
   values: [],
   toggle: () => {},
+  type: "single",
+  layoutId: "",
 });
 
 type ToggleGroupProps = React.ComponentProps<"div"> &
@@ -49,6 +54,7 @@ function ToggleGroup({
   );
   const isControlled = controlledValue !== undefined;
   const values = isControlled ? normalize(controlledValue) : uncontrolled;
+  const layoutId = React.useId();
 
   const toggle = React.useCallback(
     (item: string) => {
@@ -75,13 +81,13 @@ function ToggleGroup({
       data-variant={variant}
       data-size={size}
       className={cn(
-        "group/toggle-group flex w-fit items-center rounded-md data-[variant=outline]:shadow-2xs",
+        "group/toggle-group inline-flex w-fit items-center gap-0.5 rounded-xl bg-[#F4F4F9] p-1 shadow-[inset_0_1px_2px_rgba(0,0,0,0.04)] dark:bg-[#262626] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.3)]",
         className,
       )}
       {...props}
     >
       <ToggleGroupContext.Provider
-        value={{ variant, size, values, toggle, disabled }}
+        value={{ variant, size, values, toggle, disabled, type, layoutId }}
       >
         {children}
       </ToggleGroupContext.Provider>
@@ -102,6 +108,7 @@ function ToggleGroupItem({
   VariantProps<typeof toggleVariants> & {
     value: string;
   }) {
+  const reduced = useReducedMotion() ?? false;
   const ctx = React.useContext(ToggleGroupContext);
   const pressed = ctx.values.includes(value);
   const isDisabled = disabled ?? ctx.disabled;
@@ -121,15 +128,28 @@ function ToggleGroupItem({
       }}
       className={cn(
         toggleVariants({
-          variant: ctx.variant || variant,
+          variant: "default",
           size: ctx.size || size,
         }),
-        "w-auto min-w-0 shrink-0 px-3 focus:z-10 focus-visible:z-10 first:rounded-l-md last:rounded-r-md data-[variant=outline]:rounded-none data-[variant=outline]:border-l-0 data-[variant=outline]:first:rounded-l-md data-[variant=outline]:first:border-l data-[variant=outline]:last:rounded-r-md",
+        "relative w-auto min-w-0 shrink-0 rounded-lg px-3 data-[state=on]:bg-transparent data-[state=on]:text-foreground focus:z-10 focus-visible:z-10",
         className,
       )}
       {...props}
     >
-      {children}
+      {pressed ? (
+        <motion.span
+          layoutId={ctx.type === "single" ? `tg-pill-${ctx.layoutId}` : undefined}
+          transition={
+            reduced
+              ? { duration: 0 }
+              : { type: "spring", stiffness: 500, damping: 35 }
+          }
+          className="absolute inset-0 rounded-lg bg-white shadow-[0_1px_2px_rgba(0,0,0,0.06),0_1px_3px_rgba(0,0,0,0.08)] dark:bg-[#3A3A3E] dark:shadow-[0_1px_2px_rgba(0,0,0,0.4)]"
+        />
+      ) : null}
+      <span className="relative z-10 inline-flex items-center gap-1.5">
+        {children}
+      </span>
     </button>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { motion, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
 
 type SwitchProps = Omit<React.ComponentProps<"button">, "onChange"> & {
@@ -11,6 +12,8 @@ type SwitchProps = Omit<React.ComponentProps<"button">, "onChange"> & {
   name?: string;
   value?: string;
 };
+
+const SPRING = { type: "spring", stiffness: 540, damping: 32, mass: 0.7 } as const;
 
 function Switch({
   className,
@@ -24,6 +27,7 @@ function Switch({
   onClick,
   ...props
 }: SwitchProps) {
+  const reduced = useReducedMotion() ?? false;
   const [uncontrolled, setUncontrolled] = React.useState(defaultChecked);
   const isControlled = controlledChecked !== undefined;
   const checked = isControlled ? controlledChecked : uncontrolled;
@@ -51,17 +55,17 @@ function Switch({
           if (!e.defaultPrevented) toggle();
         }}
         className={cn(
-          "peer group/switch inline-flex shrink-0 items-center rounded-full border border-transparent shadow-2xs outline-none motion-safe:transition-colors motion-safe:duration-200 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 data-[size=default]:h-[1.15rem] data-[size=default]:w-8 data-[size=sm]:h-3.5 data-[size=sm]:w-6 data-[state=checked]:bg-primary data-[state=unchecked]:bg-input dark:data-[state=unchecked]:bg-input/80",
+          "peer group/switch inline-flex shrink-0 cursor-pointer items-center rounded-full p-0.5 shadow-[inset_0_1px_2px_rgba(0,0,0,0.08)] outline-none motion-safe:transition-colors motion-safe:duration-200 focus-visible:ring-[3px] focus-visible:ring-ring/40 disabled:cursor-not-allowed disabled:opacity-50 data-[size=default]:h-6 data-[size=default]:w-10 data-[size=sm]:h-4.5 data-[size=sm]:w-7.5 data-[state=checked]:justify-end data-[state=checked]:bg-primary data-[state=unchecked]:justify-start data-[state=unchecked]:bg-[#E5E5EA] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.35)] dark:data-[state=unchecked]:bg-[#323236]",
           className,
         )}
         {...props}
       >
-        <span
+        <motion.span
+          layout
+          transition={reduced ? { duration: 0 } : SPRING}
           data-slot="switch-thumb"
           data-state={state}
-          className={cn(
-            "pointer-events-none block rounded-full bg-background shadow-2xs ring-0 motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-[cubic-bezier(0.34,1.45,0.64,1)] group-data-[size=default]/switch:size-4 group-data-[size=sm]/switch:size-3 group-active/switch:scale-95 data-[state=checked]:translate-x-[calc(100%-2px)] data-[state=unchecked]:translate-x-0 dark:data-[state=checked]:bg-primary-foreground dark:data-[state=unchecked]:bg-foreground",
-          )}
+          className="pointer-events-none block rounded-full bg-white shadow-[0_1px_2px_rgba(0,0,0,0.16),0_1px_3px_rgba(0,0,0,0.1)] group-data-[size=default]/switch:size-5 group-data-[size=sm]/switch:size-3.5"
         />
       </button>
       {name ? (

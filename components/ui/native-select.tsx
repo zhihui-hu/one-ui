@@ -18,7 +18,7 @@ function NativeSelect({
         data-slot="native-select"
         data-size={size}
         className={cn(
-          "h-9 w-full min-w-0 appearance-none rounded-md border border-input bg-transparent px-3 py-2 pr-9 text-sm shadow-2xs outline-none selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground motion-safe:transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed aria-invalid:border-destructive aria-invalid:ring-destructive/20 data-[size=sm]:h-8 data-[size=sm]:py-1 dark:bg-input/30 dark:hover:bg-input/50 dark:aria-invalid:ring-destructive/40",
+          "h-9 w-full min-w-0 appearance-none rounded-xl border border-black/[0.08] bg-white px-3.5 py-2 pr-9 text-sm shadow-[0_0.5px_1px_rgba(0,0,0,0.04),0_1px_2px_rgba(0,0,0,0.06),inset_0_0.5px_0_rgba(255,255,255,0.9)] outline-none selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground motion-safe:transition-[color,border-color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/35 disabled:pointer-events-none disabled:cursor-not-allowed aria-invalid:border-destructive aria-invalid:ring-destructive/20 data-[size=sm]:h-8 data-[size=sm]:py-1 dark:border-white/[0.1] dark:bg-[#222224] dark:hover:bg-[#2A2A2D] dark:aria-invalid:ring-destructive/40",
           className,
         )}
         {...props}

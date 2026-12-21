@@ -2,11 +2,13 @@
 
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
+import { motion, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
 
 type TabsContextValue = {
   value: string;
   onValueChange: (value: string) => void;
+  layoutId: string;
 };
 
 const TabsContext = React.createContext<TabsContextValue | null>(null);
@@ -29,6 +31,7 @@ function Tabs({
   const [uncontrolled, setUncontrolled] = React.useState(defaultValue);
   const isControlled = controlledValue !== undefined;
   const value = isControlled ? controlledValue : uncontrolled;
+  const layoutId = React.useId();
 
   const handleValueChange = React.useCallback(
     (next: string) => {
@@ -39,7 +42,9 @@ function Tabs({
   );
 
   return (
-    <TabsContext.Provider value={{ value, onValueChange: handleValueChange }}>
+    <TabsContext.Provider
+      value={{ value, onValueChange: handleValueChange, layoutId }}
+    >
       <div
         data-slot="tabs"
         data-orientation={orientation}
@@ -54,12 +59,13 @@ function Tabs({
 }
 
 const tabsListVariants = cva(
-  "group/tabs-list inline-flex w-fit items-center justify-center rounded-lg p-[3px] text-muted-foreground group-data-[orientation=horizontal]/tabs:h-9 group-data-[orientation=vertical]/tabs:h-fit group-data-[orientation=vertical]/tabs:flex-col",
+  "group/tabs-list inline-flex w-fit items-center justify-center rounded-xl p-1 text-muted-foreground group-data-[orientation=horizontal]/tabs:h-10 group-data-[orientation=vertical]/tabs:h-fit group-data-[orientation=vertical]/tabs:flex-col",
   {
     variants: {
       variant: {
-        default: "bg-muted",
-        line: "gap-1 rounded-none bg-transparent",
+        default:
+          "bg-[#F4F4F9] shadow-[inset_0_1px_2px_rgba(0,0,0,0.04)] dark:bg-[#262626] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.3)]",
+        line: "gap-1 rounded-none bg-transparent p-0",
       },
     },
     defaultVariants: {
@@ -118,9 +124,11 @@ function TabsList({
 function TabsTrigger({
   className,
   value,
+  children,
   onClick,
   ...props
 }: React.ComponentProps<"button"> & { value: string }) {
+  const reduced = useReducedMotion() ?? false;
   const ctx = React.useContext(TabsContext);
   const active = ctx?.value === value;
 
@@ -137,11 +145,26 @@ function TabsTrigger({
         if (!e.defaultPrevented) ctx?.onValueChange(value);
       }}
       className={cn(
-        "relative inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-md border border-transparent px-2 py-1 text-sm font-medium whitespace-nowrap text-foreground/60 outline-none motion-safe:transition-[color,background-color,box-shadow,transform] motion-safe:duration-200 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 motion-safe:active:scale-[0.98] data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm group-data-[variant=line]/tabs-list:data-[state=active]:border-b-foreground group-data-[variant=line]/tabs-list:data-[state=active]:bg-transparent group-data-[variant=line]/tabs-list:data-[state=active]:shadow-none dark:text-muted-foreground dark:data-[state=active]:border-input dark:data-[state=active]:bg-input/30 dark:data-[state=active]:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "relative inline-flex h-full flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium whitespace-nowrap text-muted-foreground outline-none motion-safe:transition-colors motion-safe:duration-200 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className,
       )}
       {...props}
-    />
+    >
+      {active ? (
+        <motion.span
+          layoutId={`tabs-pill-${ctx?.layoutId}`}
+          transition={
+            reduced
+              ? { duration: 0 }
+              : { type: "spring", stiffness: 500, damping: 36 }
+          }
+          className="absolute inset-0 rounded-lg bg-white shadow-[0_1px_2px_rgba(0,0,0,0.06),0_1px_3px_rgba(0,0,0,0.08)] group-data-[variant=line]/tabs-list:top-auto group-data-[variant=line]/tabs-list:h-0.5 group-data-[variant=line]/tabs-list:rounded-full group-data-[variant=line]/tabs-list:bg-foreground group-data-[variant=line]/tabs-list:shadow-none dark:bg-[#3A3A3E] dark:shadow-[0_1px_2px_rgba(0,0,0,0.4)]"
+        />
+      ) : null}
+      <span className="relative z-10 inline-flex items-center gap-1.5">
+        {children}
+      </span>
+    </button>
   );
 }
 
