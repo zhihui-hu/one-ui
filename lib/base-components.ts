@@ -29,19 +29,6 @@ export const baseComponentSources: ComponentSource[] = [
     usage: "import { Alert, AlertDescription, AlertTitle } from \"@/components/ui/alert\"\n\nexport function Example() {\n  return (\n    <Alert>\n      <AlertTitle>Heads up</AlertTitle>\n      <AlertDescription>You can add components using the CLI.</AlertDescription>\n    </Alert>\n  )\n}",
   },
   {
-    href: "/components/alert-dialog",
-    category: "base",
-    registry: "alert-dialog",
-    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/alert-dialog.tsx`,
-    dependencies: [{ name: "@radix-ui/react-slot" }],
-    props: [
-      { name: "open", type: "boolean" },
-      { name: "defaultOpen", type: "boolean", default: "false" },
-      { name: "onOpenChange", type: "(open: boolean) => void" },
-    ],
-    usage: "import {\n  AlertDialog,\n  AlertDialogAction,\n  AlertDialogCancel,\n  AlertDialogContent,\n  AlertDialogDescription,\n  AlertDialogFooter,\n  AlertDialogHeader,\n  AlertDialogTitle,\n  AlertDialogTrigger,\n} from \"@/components/ui/alert-dialog\"\nimport { Button } from \"@/components/ui/button\"\n\nexport function Example() {\n  return (\n    <AlertDialog>\n      <AlertDialogTrigger asChild>\n        <Button variant=\"outline\">Delete</Button>\n      </AlertDialogTrigger>\n      <AlertDialogContent>\n        <AlertDialogHeader>\n          <AlertDialogTitle>Are you sure?</AlertDialogTitle>\n          <AlertDialogDescription>This action cannot be undone.</AlertDialogDescription>\n        </AlertDialogHeader>\n        <AlertDialogFooter>\n          <AlertDialogCancel>Cancel</AlertDialogCancel>\n          <AlertDialogAction>Continue</AlertDialogAction>\n        </AlertDialogFooter>\n      </AlertDialogContent>\n    </AlertDialog>\n  )\n}",
-  },
-  {
     href: "/components/aspect-ratio",
     category: "base",
     registry: "aspect-ratio",
@@ -101,18 +88,6 @@ export const baseComponentSources: ComponentSource[] = [
     usage: "import { Button } from \"@/components/ui/button\"\n\nexport function Example() {\n  return <Button variant=\"outline\">Click me</Button>\n}",
   },
   {
-    href: "/components/button-group",
-    category: "base",
-    registry: "button-group",
-    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/button-group.tsx`,
-    dependencies: [{ name: "@radix-ui/react-slot" }, { name: "class-variance-authority" }],
-    props: [
-      { name: "orientation", type: "\"horizontal\" | \"vertical\"", default: "\"horizontal\"" },
-      { name: "className", type: "string" },
-    ],
-    usage: "import { Button } from \"@/components/ui/button\"\nimport { ButtonGroup } from \"@/components/ui/button-group\"\n\nexport function Example() {\n  return (\n    <ButtonGroup>\n      <Button variant=\"outline\">Archive</Button>\n      <Button variant=\"outline\">Report</Button>\n    </ButtonGroup>\n  )\n}",
-  },
-  {
     href: "/components/card",
     category: "base",
     registry: "card",
@@ -135,31 +110,6 @@ export const baseComponentSources: ComponentSource[] = [
       { name: "disabled", type: "boolean", default: "false" },
     ],
     usage: "import { Checkbox } from \"@/components/ui/checkbox\"\nimport { Label } from \"@/components/ui/label\"\n\nexport function Example() {\n  return (\n    <div className=\"flex items-center gap-2\">\n      <Checkbox id=\"terms\" />\n      <Label htmlFor=\"terms\">Accept terms</Label>\n    </div>\n  )\n}",
-  },
-  {
-    href: "/components/collapsible",
-    category: "base",
-    registry: "collapsible",
-    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/collapsible.tsx`,
-    dependencies: [{ name: "@radix-ui/react-slot" }],
-    props: [
-      { name: "open", type: "boolean" },
-      { name: "defaultOpen", type: "boolean", default: "false" },
-      { name: "onOpenChange", type: "(open: boolean) => void" },
-    ],
-    usage: "import {\n  Collapsible,\n  CollapsibleContent,\n  CollapsibleTrigger,\n} from \"@/components/ui/collapsible\"\n\nexport function Example() {\n  return (\n    <Collapsible>\n      <CollapsibleTrigger>Toggle details</CollapsibleTrigger>\n      <CollapsibleContent>Hidden content</CollapsibleContent>\n    </Collapsible>\n  )\n}",
-  },
-  {
-    href: "/components/context-menu",
-    category: "base",
-    registry: "context-menu",
-    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/context-menu.tsx`,
-    dependencies: [{ name: "lucide-react" }],
-    props: [
-      { name: "inset", type: "boolean" },
-      { name: "variant", type: "\"default\" | \"destructive\"", default: "\"default\"" },
-    ],
-    usage: "import {\n  ContextMenu,\n  ContextMenuContent,\n  ContextMenuItem,\n  ContextMenuTrigger,\n} from \"@/components/ui/context-menu\"\n\nexport function Example() {\n  return (\n    <ContextMenu>\n      <ContextMenuTrigger className=\"flex h-28 items-center justify-center rounded-md border border-dashed\">\n        Right click here\n      </ContextMenuTrigger>\n      <ContextMenuContent>\n        <ContextMenuItem>Profile</ContextMenuItem>\n        <ContextMenuItem>Billing</ContextMenuItem>\n      </ContextMenuContent>\n    </ContextMenu>\n  )\n}",
   },
   {
     href: "/components/dialog",
@@ -226,19 +176,6 @@ export const baseComponentSources: ComponentSource[] = [
     usage: "import { Field, FieldDescription, FieldLabel } from \"@/components/ui/field\"\nimport { Input } from \"@/components/ui/input\"\n\nexport function Example() {\n  return (\n    <Field>\n      <FieldLabel htmlFor=\"email\">Email</FieldLabel>\n      <Input id=\"email\" type=\"email\" placeholder=\"you@example.com\" />\n      <FieldDescription>We never share your email.</FieldDescription>\n    </Field>\n  )\n}",
   },
   {
-    href: "/components/hover-card",
-    category: "base",
-    registry: "hover-card",
-    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/hover-card.tsx`,
-    dependencies: [{ name: "@radix-ui/react-slot" }],
-    props: [
-      { name: "openDelay", type: "number", default: "200" },
-      { name: "closeDelay", type: "number", default: "150" },
-      { name: "align", type: "\"start\" | \"center\" | \"end\"", default: "\"center\"" },
-    ],
-    usage: "import { HoverCard, HoverCardContent, HoverCardTrigger } from \"@/components/ui/hover-card\"\n\nexport function Example() {\n  return (\n    <HoverCard>\n      <HoverCardTrigger href=\"#\">@one-ui</HoverCardTrigger>\n      <HoverCardContent>Tasteful components for React.</HoverCardContent>\n    </HoverCard>\n  )\n}",
-  },
-  {
     href: "/components/input",
     category: "base",
     registry: "input",
@@ -249,18 +186,6 @@ export const baseComponentSources: ComponentSource[] = [
       { name: "disabled", type: "boolean", default: "false" },
     ],
     usage: "import { Input } from \"@/components/ui/input\"\n\nexport function Example() {\n  return <Input type=\"email\" placeholder=\"Email\" />\n}",
-  },
-  {
-    href: "/components/input-group",
-    category: "base",
-    registry: "input-group",
-    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/input-group.tsx`,
-    dependencies: [{ name: "class-variance-authority" }],
-    props: [
-      { name: "align", type: "\"inline-start\" | \"inline-end\" | \"block-start\" | \"block-end\"", default: "\"inline-start\"" },
-      { name: "size", type: "\"xs\" | \"sm\" | \"icon-xs\" | \"icon-sm\"", default: "\"xs\"" },
-    ],
-    usage: "import {\n  InputGroup,\n  InputGroupAddon,\n  InputGroupInput,\n} from \"@/components/ui/input-group\"\n\nexport function Example() {\n  return (\n    <InputGroup>\n      <InputGroupAddon>https://</InputGroupAddon>\n      <InputGroupInput placeholder=\"ui.huzhihui.com\" />\n    </InputGroup>\n  )\n}",
   },
   {
     href: "/components/item",
@@ -284,29 +209,6 @@ export const baseComponentSources: ComponentSource[] = [
       { name: "className", type: "string" },
     ],
     usage: "import { Kbd, KbdGroup } from \"@/components/ui/kbd\"\n\nexport function Example() {\n  return (\n    <KbdGroup>\n      <Kbd>⌘</Kbd>\n      <Kbd>K</Kbd>\n    </KbdGroup>\n  )\n}",
-  },
-  {
-    href: "/components/label",
-    category: "base",
-    registry: "label",
-    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/label.tsx`,
-    props: [
-      { name: "htmlFor", type: "string" },
-      { name: "className", type: "string" },
-    ],
-    usage: "import { Label } from \"@/components/ui/label\"\n\nexport function Example() {\n  return <Label htmlFor=\"email\">Your email address</Label>\n}",
-  },
-  {
-    href: "/components/native-select",
-    category: "base",
-    registry: "native-select",
-    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/native-select.tsx`,
-    dependencies: [{ name: "lucide-react" }],
-    props: [
-      { name: "size", type: "\"default\" | \"sm\"", default: "\"default\"" },
-      { name: "disabled", type: "boolean", default: "false" },
-    ],
-    usage: "import { NativeSelect, NativeSelectOption } from \"@/components/ui/native-select\"\n\nexport function Example() {\n  return (\n    <NativeSelect defaultValue=\"en\">\n      <NativeSelectOption value=\"en\">English</NativeSelectOption>\n      <NativeSelectOption value=\"zh\">Chinese</NativeSelectOption>\n    </NativeSelect>\n  )\n}",
   },
   {
     href: "/components/pagination",
@@ -393,19 +295,6 @@ export const baseComponentSources: ComponentSource[] = [
       { name: "decorative", type: "boolean", default: "true" },
     ],
     usage: "import { Separator } from \"@/components/ui/separator\"\n\nexport function Example() {\n  return <Separator className=\"my-4\" />\n}",
-  },
-  {
-    href: "/components/sheet",
-    category: "base",
-    registry: "sheet",
-    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/sheet.tsx`,
-    dependencies: [{ name: "@radix-ui/react-slot" }, { name: "lucide-react" }],
-    props: [
-      { name: "open", type: "boolean" },
-      { name: "onOpenChange", type: "(open: boolean) => void" },
-      { name: "side", type: "\"top\" | \"right\" | \"bottom\" | \"left\"", default: "\"right\"" },
-    ],
-    usage: "import {\n  Sheet,\n  SheetContent,\n  SheetDescription,\n  SheetHeader,\n  SheetTitle,\n  SheetTrigger,\n} from \"@/components/ui/sheet\"\nimport { Button } from \"@/components/ui/button\"\n\nexport function Example() {\n  return (\n    <Sheet>\n      <SheetTrigger asChild>\n        <Button variant=\"outline\">Open sheet</Button>\n      </SheetTrigger>\n      <SheetContent>\n        <SheetHeader>\n          <SheetTitle>Settings</SheetTitle>\n          <SheetDescription>Update your workspace preferences.</SheetDescription>\n        </SheetHeader>\n      </SheetContent>\n    </Sheet>\n  )\n}",
   },
   {
     href: "/components/skeleton",
@@ -505,21 +394,6 @@ export const baseComponentSources: ComponentSource[] = [
       { name: "size", type: "\"default\" | \"sm\" | \"lg\"", default: "\"default\"" },
     ],
     usage: "import { Toggle } from \"@/components/ui/toggle\"\n\nexport function Example() {\n  return <Toggle aria-label=\"Toggle bold\">B</Toggle>\n}",
-  },
-  {
-    href: "/components/toggle-group",
-    category: "base",
-    registry: "toggle-group",
-    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/toggle-group.tsx`,
-    dependencies: [{ name: "class-variance-authority" }],
-    props: [
-      { name: "type", type: "\"single\" | \"multiple\"", default: "\"single\"" },
-      { name: "value", type: "string | string[]" },
-      { name: "defaultValue", type: "string | string[]" },
-      { name: "onValueChange", type: "(value: string | string[]) => void" },
-      { name: "variant", type: "\"default\" | \"outline\"", default: "\"default\"" },
-    ],
-    usage: "import { ToggleGroup, ToggleGroupItem } from \"@/components/ui/toggle-group\"\n\nexport function Example() {\n  return (\n    <ToggleGroup type=\"single\" defaultValue=\"center\" variant=\"outline\">\n      <ToggleGroupItem value=\"left\">L</ToggleGroupItem>\n      <ToggleGroupItem value=\"center\">C</ToggleGroupItem>\n      <ToggleGroupItem value=\"right\">R</ToggleGroupItem>\n    </ToggleGroup>\n  )\n}",
   },
   {
     href: "/components/tooltip",

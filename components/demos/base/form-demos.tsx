@@ -8,12 +8,11 @@ import {
   SearchIcon,
   Trash2Icon,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import {
+  Button,
   ButtonGroup,
   ButtonGroupSeparator,
-  ButtonGroupText,
-} from "@/components/ui/button-group";
+} from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Field,
@@ -21,19 +20,15 @@ import {
   FieldError,
   FieldGroup,
   FieldLabel,
+  Label,
 } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
 import {
+  Input,
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
   InputGroupInput,
-} from "@/components/ui/input-group";
-import { Label } from "@/components/ui/label";
-import {
-  NativeSelect,
-  NativeSelectOption,
-} from "@/components/ui/native-select";
+} from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import {
   Select,
@@ -58,46 +53,30 @@ export const formDemos: Record<string, React.ComponentType> = {
   button: function ButtonDemo() {
     return (
       <Stage>
-        <div className="flex flex-wrap items-center justify-center gap-3">
-          <Button>Default</Button>
-          <Button variant="secondary">Secondary</Button>
-          <Button variant="outline">Outline</Button>
-          <Button variant="ghost">Ghost</Button>
-          <Button variant="destructive">Destructive</Button>
-          <Button variant="link">Link</Button>
-          <Button size="icon" variant="outline" aria-label="Mail">
-            <MailIcon />
-          </Button>
-        </div>
-      </Stage>
-    );
-  },
-
-  "button-group": function ButtonGroupDemo() {
-    return (
-      <Stage>
-        <div className="flex flex-col items-center gap-4">
+        <div className="flex flex-col items-center gap-3">
+          <div className="flex flex-wrap items-center justify-center gap-2.5">
+            <Button>Default</Button>
+            <Button variant="secondary">Secondary</Button>
+            <Button variant="outline">Outline</Button>
+            <Button variant="destructive">Destructive</Button>
+            <Button size="icon" variant="outline" aria-label="Mail">
+              <MailIcon />
+            </Button>
+          </div>
           <ButtonGroup>
-            <Button variant="outline">
+            <Button variant="outline" size="sm">
               <ArchiveIcon />
               Archive
             </Button>
-            <Button variant="outline">
+            <Button variant="outline" size="sm">
               <BoldIcon />
               Format
             </Button>
             <ButtonGroupSeparator />
-            <Button variant="outline">
+            <Button variant="outline" size="sm">
               <Trash2Icon />
               Delete
             </Button>
-          </ButtonGroup>
-          <ButtonGroup>
-            <ButtonGroupText>https://</ButtonGroupText>
-            <Input
-              placeholder="ui.huzhihui.com"
-              className="w-48 rounded-l-none"
-            />
           </ButtonGroup>
         </div>
       </Stage>
@@ -105,21 +84,11 @@ export const formDemos: Record<string, React.ComponentType> = {
   },
 
   input: function InputDemo() {
-    return (
-      <Stage>
-        <div className="grid w-full max-w-sm gap-3">
-          <Input type="email" placeholder="you@example.com" />
-          <Input type="text" placeholder="Disabled input" disabled />
-        </div>
-      </Stage>
-    );
-  },
-
-  "input-group": function InputGroupDemo() {
     const [query, setQuery] = React.useState("");
     return (
       <Stage>
         <div className="grid w-full max-w-sm gap-3">
+          <Input type="email" placeholder="you@example.com" />
           <InputGroup>
             <InputGroupAddon>
               <SearchIcon />
@@ -151,17 +120,6 @@ export const formDemos: Record<string, React.ComponentType> = {
             id="demo-bio"
             placeholder="Write a short note about yourself..."
           />
-        </div>
-      </Stage>
-    );
-  },
-
-  label: function LabelDemo() {
-    return (
-      <Stage>
-        <div className="grid w-full max-w-xs gap-2">
-          <Label htmlFor="demo-username">Username</Label>
-          <Input id="demo-username" placeholder="@zhihui" />
         </div>
       </Stage>
     );
@@ -248,18 +206,6 @@ export const formDemos: Record<string, React.ComponentType> = {
             </SelectGroup>
           </SelectContent>
         </Select>
-      </Stage>
-    );
-  },
-
-  "native-select": function NativeSelectDemo() {
-    return (
-      <Stage>
-        <NativeSelect defaultValue="utc">
-          <NativeSelectOption value="utc">UTC (GMT+0)</NativeSelectOption>
-          <NativeSelectOption value="pst">Pacific (GMT-8)</NativeSelectOption>
-          <NativeSelectOption value="cst">China (GMT+8)</NativeSelectOption>
-        </NativeSelect>
       </Stage>
     );
   },

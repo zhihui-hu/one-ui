@@ -710,7 +710,7 @@
   },
   "accordion": {
     "name": "手风琴",
-    "description": "一组垂直堆叠的交互式标题，点击后分别展开或收起对应内容区域。",
+    "description": "垂直堆叠的手风琴面板，同时内置独立使用的 Collapsible 折叠容器。",
     "interaction": "点击任意标题展开或收起对应面板，支持单开或多开模式。",
     "props": {
       "type": "控制同时只能展开一项还是多项。",
@@ -725,16 +725,6 @@
     "props": {
       "variant": "提示框的视觉样式变体。",
       "className": "合并到根元素上的额外 class。"
-    }
-  },
-  "alert-dialog": {
-    "name": "确认弹窗",
-    "description": "中断用户操作并要求明确确认的模态对话框。",
-    "interaction": "点击触发器打开弹窗，通过取消或确认按钮关闭，点击遮罩不会自动关闭。",
-    "props": {
-      "open": "受控的打开状态。",
-      "defaultOpen": "非受控模式下的初始打开状态。",
-      "onOpenChange": "弹窗打开或关闭时触发。"
     }
   },
   "aspect-ratio": {
@@ -775,21 +765,12 @@
   },
   "button": {
     "name": "按钮",
-    "description": "提供多种视觉变体与尺寸规格的基础按钮组件。",
+    "description": "提供多种视觉变体与尺寸规格的基础按钮，并内置 ButtonGroup 按钮组。",
     "interaction": "支持鼠标点击与键盘触发，提供默认、描边、次要、幽灵、危险和链接样式。",
     "props": {
       "variant": "按钮的视觉样式变体。",
       "size": "高度与内边距规格，含方形图标按钮尺寸。",
       "asChild": "将按钮样式直接合并到子元素上，而不额外渲染 button 标签。"
-    }
-  },
-  "button-group": {
-    "name": "按钮组",
-    "description": "将一组相关按钮无缝拼接在一起的容器组件。",
-    "interaction": "支持水平或垂直方向拼接按钮，并可插入分隔线或文本前缀。",
-    "props": {
-      "orientation": "按钮拼接的排列方向。",
-      "className": "合并到容器上的额外 class。"
     }
   },
   "card": {
@@ -811,28 +792,9 @@
       "disabled": "禁用交互。"
     }
   },
-  "collapsible": {
-    "name": "折叠面板",
-    "description": "用于展开和收起单个内容区域的折叠容器。",
-    "interaction": "点击触发器即可展开或隐藏折叠内容。",
-    "props": {
-      "open": "受控的展开状态。",
-      "defaultOpen": "非受控模式下的初始展开状态。",
-      "onOpenChange": "展开状态变化时触发。"
-    }
-  },
-  "context-menu": {
-    "name": "右键菜单",
-    "description": "在触发区域点击鼠标右键时于光标位置弹出的上下文菜单。",
-    "interaction": "在目标区域右键打开菜单，点击菜单项、点击外部区域或按 Escape 关闭。",
-    "props": {
-      "inset": "缩进菜单项或标签以与勾选图标对齐。",
-      "variant": "菜单项的视觉样式。"
-    }
-  },
   "dialog": {
     "name": "对话框",
-    "description": "覆盖在页面之上的模态窗口，用于承载聚焦任务或表单。",
+    "description": "带缩放与模糊过渡的模态对话框，包含常规 Dialog 与确认型 AlertDialog。",
     "interaction": "点击触发器打开对话框，可通过关闭按钮、点击遮罩或按 Escape 关闭。",
     "props": {
       "open": "受控的打开状态。",
@@ -843,7 +805,7 @@
   },
   "drawer": {
     "name": "抽屉",
-    "description": "基于 Vaul 的触控友好型滑出抽屉面板。",
+    "description": "基于 Vaul 的触控抽屉 Drawer 与四方向侧边滑出面板 Sheet。",
     "interaction": "点击触发器滑出抽屉，支持拖拽手柄或点击遮罩关闭。",
     "props": {
       "open": "受控的打开状态。",
@@ -853,7 +815,7 @@
   },
   "dropdown-menu": {
     "name": "下拉菜单",
-    "description": "锚定在触发按钮上的操作与选项下拉菜单。",
+    "description": "包含下拉触发的 DropdownMenu 与右键触发的 ContextMenu，支持复选、单选与快捷键。",
     "interaction": "点击按钮展开或收起菜单，支持普通操作项、复选项、单选组、分组标签与快捷键提示。",
     "props": {
       "open": "受控的展开状态。",
@@ -872,40 +834,21 @@
   },
   "field": {
     "name": "表单字段",
-    "description": "用于将表单控件与标签、说明文字和错误提示组合排版的布局原语。",
+    "description": "可组合的表单字段布局原语，内置 Label 标签、说明、分组与错误提示。",
     "interaction": "支持垂直、水平和响应式排版，可配合 FieldGroup 或 FieldSet 组织完整表单。",
     "props": {
       "orientation": "标签与表单控件的排列方向。",
       "errors": "传递给 FieldError 展示的错误信息列表。"
     }
   },
-  "hover-card": {
-    "name": "悬浮卡片",
-    "description": "鼠标悬停或键盘聚焦触发元素时展示的浮层预览卡片。",
-    "interaction": "悬停或聚焦触发元素后延迟弹出预览卡片，移开后自动收起。",
-    "props": {
-      "openDelay": "悬停后展开卡片的延迟毫秒数。",
-      "closeDelay": "移开后关闭卡片的延迟毫秒数。",
-      "align": "HoverCardContent 的水平对齐方式。"
-    }
-  },
   "input": {
     "name": "输入框",
-    "description": "支持聚焦、禁用、文件选择和校验失败状态的基础文本输入框。",
+    "description": "基础文本输入框，内置 InputGroup 支持前后缀图标、文本与按钮组合。",
     "interaction": "支持文本输入与文件选择，键盘聚焦时显示焦点环，设置 aria-invalid 时切换错误边框。",
     "props": {
       "type": "原生 HTML input 的 type 属性。",
       "placeholder": "为空时显示的占位文本。",
       "disabled": "禁用输入并降低透明度。"
-    }
-  },
-  "input-group": {
-    "name": "输入框组",
-    "description": "将输入框或文本域与前后缀图标、文本和按钮组合在同一边框内的容器。",
-    "interaction": "点击任意前后缀区域即可聚焦内部输入框，聚焦时整个组合容器统一高亮。",
-    "props": {
-      "align": "InputGroupAddon 在组合容器中的位置。",
-      "size": "InputGroupButton 的尺寸预设。"
     }
   },
   "item": {
@@ -926,24 +869,6 @@
       "className": "合并到 kbd 元素上的额外 class。"
     }
   },
-  "label": {
-    "name": "标签",
-    "description": "与表单输入或控件关联的无障碍标签组件。",
-    "interaction": "点击标签可聚焦或切换对应的表单控件。",
-    "props": {
-      "htmlFor": "关联表单控件的 ID。",
-      "className": "合并到 label 元素上的额外 class。"
-    }
-  },
-  "native-select": {
-    "name": "原生选择器",
-    "description": "统一样式并带下拉箭头的原生 HTML select 选择器。",
-    "interaction": "点击或使用键盘方向键，通过浏览器原生下拉菜单选择选项。",
-    "props": {
-      "size": "选择器的高度预设。",
-      "disabled": "禁用选择器。"
-    }
-  },
   "pagination": {
     "name": "分页",
     "description": "用于在多页列表或表格之间切换页码的分页导航组件。",
@@ -955,7 +880,7 @@
   },
   "popover": {
     "name": "弹出层",
-    "description": "锚定在触发元素附近的浮层面板，用于展示丰富内容或小型表单。",
+    "description": "锚定浮层面板，包含点击触发的 Popover 与悬停预览的 HoverCard。",
     "interaction": "点击触发元素打开或关闭浮层，点击外部或按 Escape 关闭。",
     "props": {
       "open": "受控的打开状态。",
@@ -994,7 +919,7 @@
   },
   "select": {
     "name": "选择器",
-    "description": "带自定义弹出列表的单选下拉选择器组件。",
+    "description": "提供自定义弹出列表 Select 与原生样式 NativeSelect 的单选选择器。",
     "interaction": "点击触发按钮展开选项列表，点击任意选项完成选择，或按 Escape 关闭。",
     "props": {
       "value": "受控的当前选中值。",
@@ -1010,16 +935,6 @@
     "props": {
       "orientation": "分隔线的排列方向。",
       "decorative": "为 true 时仅作视觉装饰，不暴露给屏幕阅读器。"
-    }
-  },
-  "sheet": {
-    "name": "侧边抽屉",
-    "description": "可从屏幕任意边缘滑出的模态侧边面板。",
-    "interaction": "点击触发器从指定边缘弹出面板，可通过关闭按钮、点击遮罩或按 Escape 关闭。",
-    "props": {
-      "open": "受控的打开状态。",
-      "onOpenChange": "面板打开或关闭时触发。",
-      "side": "SheetContent 滑出的屏幕边缘。"
     }
   },
   "skeleton": {
@@ -1092,7 +1007,7 @@
   },
   "toggle": {
     "name": "切换按钮",
-    "description": "具备按下与未按下两种状态的切换按钮。",
+    "description": "双态切换按钮与带弹簧滑块的 ToggleGroup 切换按钮组。",
     "interaction": "点击即可在按下与取消按下状态间切换。",
     "props": {
       "pressed": "受控的按下状态。",
@@ -1100,18 +1015,6 @@
       "onPressedChange": "按下状态变化时触发。",
       "variant": "切换按钮的视觉样式。",
       "size": "按钮的尺寸预设。"
-    }
-  },
-  "toggle-group": {
-    "name": "切换按钮组",
-    "description": "支持单选或多选模式的一组切换按钮。",
-    "interaction": "点击按钮在组内切换单项或多项激活状态。",
-    "props": {
-      "type": "控制单选或多选模式。",
-      "value": "受控的当前激活值。",
-      "defaultValue": "非受控模式下的初始激活值。",
-      "onValueChange": "选中状态变化时触发。",
-      "variant": "应用到所有子按钮的视觉样式。"
     }
   },
   "tooltip": {

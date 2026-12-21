@@ -4,7 +4,6 @@ import * as React from "react";
 import {
   AlertCircleIcon,
   BoldIcon,
-  ChevronsUpDownIcon,
   InfoIcon,
   ItalicIcon,
   UnderlineIcon,
@@ -27,11 +26,6 @@ import {
 } from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
 import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
-import {
   Pagination,
   PaginationContent,
   PaginationEllipsis,
@@ -43,8 +37,7 @@ import {
 import { Progress } from "@/components/ui/progress";
 import { Spinner } from "@/components/ui/spinner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Toggle } from "@/components/ui/toggle";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { Toggle, ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle";
 
 function Stage({ children }: { children: React.ReactNode }) {
   return (
@@ -140,39 +133,6 @@ export const feedbackDemos: Record<string, React.ComponentType> = {
             </AccordionContent>
           </AccordionItem>
         </Accordion>
-      </Stage>
-    );
-  },
-
-  collapsible: function CollapsibleDemo() {
-    const [open, setOpen] = React.useState(false);
-    return (
-      <Stage>
-        <Collapsible
-          open={open}
-          onOpenChange={setOpen}
-          className="w-full max-w-xs space-y-2"
-        >
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-sm font-medium">3 starred repositories</span>
-            <CollapsibleTrigger asChild>
-              <Button variant="ghost" size="icon-sm" aria-label="Toggle list">
-                <ChevronsUpDownIcon />
-              </Button>
-            </CollapsibleTrigger>
-          </div>
-          <div className="rounded-md border border-border px-3 py-2 font-mono text-xs">
-            zhihui-hu/one-ui
-          </div>
-          <CollapsibleContent className="space-y-2">
-            <div className="rounded-md border border-border px-3 py-2 font-mono text-xs">
-              zhihui-hu/one-ip
-            </div>
-            <div className="rounded-md border border-border px-3 py-2 font-mono text-xs">
-              zhihui-hu/one-file
-            </div>
-          </CollapsibleContent>
-        </Collapsible>
       </Stage>
     );
   },
@@ -278,37 +238,28 @@ export const feedbackDemos: Record<string, React.ComponentType> = {
   toggle: function ToggleDemo() {
     return (
       <Stage>
-        <div className="flex items-center gap-3">
-          <Toggle aria-label="Toggle bold">
-            <BoldIcon />
-          </Toggle>
-          <Toggle variant="outline" defaultPressed aria-label="Toggle italic">
-            <ItalicIcon />
-            Italic
-          </Toggle>
+        <div className="flex flex-col items-center gap-3">
+          <div className="flex items-center gap-3">
+            <Toggle aria-label="Toggle bold">
+              <BoldIcon />
+            </Toggle>
+            <Toggle variant="outline" defaultPressed aria-label="Toggle italic">
+              <ItalicIcon />
+              Italic
+            </Toggle>
+          </div>
+          <ToggleGroup type="single" defaultValue="bold" variant="outline">
+            <ToggleGroupItem value="bold" aria-label="Bold">
+              <BoldIcon />
+            </ToggleGroupItem>
+            <ToggleGroupItem value="italic" aria-label="Italic">
+              <ItalicIcon />
+            </ToggleGroupItem>
+            <ToggleGroupItem value="underline" aria-label="Underline">
+              <UnderlineIcon />
+            </ToggleGroupItem>
+          </ToggleGroup>
         </div>
-      </Stage>
-    );
-  },
-
-  "toggle-group": function ToggleGroupDemo() {
-    return (
-      <Stage>
-        <ToggleGroup
-          type="multiple"
-          defaultValue={["bold"]}
-          variant="outline"
-        >
-          <ToggleGroupItem value="bold" aria-label="Bold">
-            <BoldIcon />
-          </ToggleGroupItem>
-          <ToggleGroupItem value="italic" aria-label="Italic">
-            <ItalicIcon />
-          </ToggleGroupItem>
-          <ToggleGroupItem value="underline" aria-label="Underline">
-            <UnderlineIcon />
-          </ToggleGroupItem>
-        </ToggleGroup>
       </Stage>
     );
   },

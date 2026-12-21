@@ -1039,8 +1039,9 @@
       "name": "accordion",
       "type": "registry:ui",
       "title": "Accordion",
-      "description": "A vertically stacked set of interactive headings that each reveal a section of content.",
+      "description": "Vertically stacked expandable panels and standalone Collapsible disclosure primitives.",
       "dependencies": [
+        "@radix-ui/react-slot",
         "lucide-react"
       ],
       "registryDependencies": [
@@ -1067,25 +1068,6 @@
       "files": [
         {
           "path": "components/ui/alert.tsx",
-          "type": "registry:ui"
-        }
-      ]
-    },
-    {
-      "name": "alert-dialog",
-      "type": "registry:ui",
-      "title": "Alert Dialog",
-      "description": "A modal dialog that interrupts the user with important content and expects a confirmation.",
-      "dependencies": [
-        "@radix-ui/react-slot"
-      ],
-      "registryDependencies": [
-        "utils",
-        "button"
-      ],
-      "files": [
-        {
-          "path": "components/ui/alert-dialog.tsx",
           "type": "registry:ui"
         }
       ]
@@ -1162,26 +1144,7 @@
       "name": "button",
       "type": "registry:ui",
       "title": "Button",
-      "description": "A clickable button with multiple visual variants and sizes.",
-      "dependencies": [
-        "@radix-ui/react-slot",
-        "class-variance-authority"
-      ],
-      "registryDependencies": [
-        "utils"
-      ],
-      "files": [
-        {
-          "path": "components/ui/button.tsx",
-          "type": "registry:ui"
-        }
-      ]
-    },
-    {
-      "name": "button-group",
-      "type": "registry:ui",
-      "title": "Button Group",
-      "description": "A container that joins related buttons with seamless borders and radii.",
+      "description": "A clickable button with multiple variants, sizes, and ButtonGroup composition.",
       "dependencies": [
         "@radix-ui/react-slot",
         "class-variance-authority"
@@ -1192,7 +1155,7 @@
       ],
       "files": [
         {
-          "path": "components/ui/button-group.tsx",
+          "path": "components/ui/button.tsx",
           "type": "registry:ui"
         }
       ]
@@ -1231,52 +1194,17 @@
       ]
     },
     {
-      "name": "collapsible",
-      "type": "registry:ui",
-      "title": "Collapsible",
-      "description": "An interactive container that expands and collapses a single panel.",
-      "dependencies": [
-        "@radix-ui/react-slot"
-      ],
-      "registryDependencies": [
-        "utils"
-      ],
-      "files": [
-        {
-          "path": "components/ui/collapsible.tsx",
-          "type": "registry:ui"
-        }
-      ]
-    },
-    {
-      "name": "context-menu",
-      "type": "registry:ui",
-      "title": "Context Menu",
-      "description": "A menu displayed at the pointer location when right-clicking a trigger area.",
-      "dependencies": [
-        "lucide-react"
-      ],
-      "registryDependencies": [
-        "utils"
-      ],
-      "files": [
-        {
-          "path": "components/ui/context-menu.tsx",
-          "type": "registry:ui"
-        }
-      ]
-    },
-    {
       "name": "dialog",
       "type": "registry:ui",
       "title": "Dialog",
-      "description": "A modal window layered over the page for focused tasks and forms.",
+      "description": "Modal Dialog and confirmation AlertDialog windows with smooth blur and scale motion.",
       "dependencies": [
         "@radix-ui/react-slot",
         "lucide-react"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "button"
       ],
       "files": [
         {
@@ -1289,9 +1217,11 @@
       "name": "drawer",
       "type": "registry:ui",
       "title": "Drawer",
-      "description": "A touch-friendly slide-up drawer panel built on Vaul.",
+      "description": "Touch-friendly Vaul Drawer and edge-sliding Sheet modal panels.",
       "dependencies": [
-        "vaul"
+        "vaul",
+        "@radix-ui/react-slot",
+        "lucide-react"
       ],
       "registryDependencies": [
         "utils"
@@ -1307,7 +1237,7 @@
       "name": "dropdown-menu",
       "type": "registry:ui",
       "title": "Dropdown Menu",
-      "description": "Displays a menu of actions or options anchored to a trigger button.",
+      "description": "Anchored DropdownMenu and right-click ContextMenu with items, checkboxes, and radio groups.",
       "dependencies": [
         "@radix-ui/react-slot",
         "lucide-react"
@@ -1344,13 +1274,12 @@
       "name": "field",
       "type": "registry:ui",
       "title": "Field",
-      "description": "Composable layout primitives for pairing form controls with labels, hints, and errors.",
+      "description": "Composable form field primitives including Label, descriptions, groups, and error messages.",
       "dependencies": [
         "class-variance-authority"
       ],
       "registryDependencies": [
         "utils",
-        "label",
         "separator"
       ],
       "files": [
@@ -1361,57 +1290,23 @@
       ]
     },
     {
-      "name": "hover-card",
-      "type": "registry:ui",
-      "title": "Hover Card",
-      "description": "A floating preview card revealed when hovering or focusing a link.",
-      "dependencies": [
-        "@radix-ui/react-slot"
-      ],
-      "registryDependencies": [
-        "utils"
-      ],
-      "files": [
-        {
-          "path": "components/ui/hover-card.tsx",
-          "type": "registry:ui"
-        }
-      ]
-    },
-    {
       "name": "input",
       "type": "registry:ui",
       "title": "Input",
-      "description": "A styled text input field with focus, disabled, file, and invalid states.",
+      "description": "A styled text input field with InputGroup addon and button composition.",
       "registryDependencies": [
-        "utils"
+        "utils",
+        "button",
+        "textarea"
       ],
       "files": [
         {
           "path": "components/ui/input.tsx",
           "type": "registry:ui"
         }
-      ]
-    },
-    {
-      "name": "input-group",
-      "type": "registry:ui",
-      "title": "Input Group",
-      "description": "Combines an input or textarea with inline or block addons, icons, and buttons.",
+      ],
       "dependencies": [
         "class-variance-authority"
-      ],
-      "registryDependencies": [
-        "utils",
-        "button",
-        "input",
-        "textarea"
-      ],
-      "files": [
-        {
-          "path": "components/ui/input-group.tsx",
-          "type": "registry:ui"
-        }
       ]
     },
     {
@@ -1450,39 +1345,6 @@
       ]
     },
     {
-      "name": "label",
-      "type": "registry:ui",
-      "title": "Label",
-      "description": "An accessible form label paired with inputs and controls.",
-      "registryDependencies": [
-        "utils"
-      ],
-      "files": [
-        {
-          "path": "components/ui/label.tsx",
-          "type": "registry:ui"
-        }
-      ]
-    },
-    {
-      "name": "native-select",
-      "type": "registry:ui",
-      "title": "Native Select",
-      "description": "A styled native HTML select element with a consistent chevron indicator.",
-      "dependencies": [
-        "lucide-react"
-      ],
-      "registryDependencies": [
-        "utils"
-      ],
-      "files": [
-        {
-          "path": "components/ui/native-select.tsx",
-          "type": "registry:ui"
-        }
-      ]
-    },
-    {
       "name": "pagination",
       "type": "registry:ui",
       "title": "Pagination",
@@ -1505,7 +1367,7 @@
       "name": "popover",
       "type": "registry:ui",
       "title": "Popover",
-      "description": "Displays rich content in a floating panel anchored to a trigger.",
+      "description": "Anchored floating Popover and hover-triggered HoverCard preview panels.",
       "dependencies": [
         "@radix-ui/react-slot"
       ],
@@ -1571,7 +1433,7 @@
       "name": "select",
       "type": "registry:ui",
       "title": "Select",
-      "description": "Displays a styled dropdown list of options for picking a single value.",
+      "description": "Styled custom dropdown Select and NativeSelect pickers for choosing a single option.",
       "dependencies": [
         "lucide-react"
       ],
@@ -1596,25 +1458,6 @@
       "files": [
         {
           "path": "components/ui/separator.tsx",
-          "type": "registry:ui"
-        }
-      ]
-    },
-    {
-      "name": "sheet",
-      "type": "registry:ui",
-      "title": "Sheet",
-      "description": "A modal panel that slides in from any edge of the screen.",
-      "dependencies": [
-        "@radix-ui/react-slot",
-        "lucide-react"
-      ],
-      "registryDependencies": [
-        "utils"
-      ],
-      "files": [
-        {
-          "path": "components/ui/sheet.tsx",
           "type": "registry:ui"
         }
       ]
@@ -1738,9 +1581,10 @@
       "name": "toggle",
       "type": "registry:ui",
       "title": "Toggle",
-      "description": "A two-state button that can be either pressed or unpressed.",
+      "description": "A two-state toggle button and animated ToggleGroup for single or multiple selection.",
       "dependencies": [
-        "class-variance-authority"
+        "class-variance-authority",
+        "motion"
       ],
       "registryDependencies": [
         "utils"
@@ -1748,26 +1592,6 @@
       "files": [
         {
           "path": "components/ui/toggle.tsx",
-          "type": "registry:ui"
-        }
-      ]
-    },
-    {
-      "name": "toggle-group",
-      "type": "registry:ui",
-      "title": "Toggle Group",
-      "description": "A set of two-state toggle buttons supporting single or multiple selection.",
-      "dependencies": [
-        "class-variance-authority",
-        "motion"
-      ],
-      "registryDependencies": [
-        "utils",
-        "toggle"
-      ],
-      "files": [
-        {
-          "path": "components/ui/toggle-group.tsx",
           "type": "registry:ui"
         }
       ]
