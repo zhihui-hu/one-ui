@@ -15,6 +15,7 @@
   },
   "categories": {
     "new": "最新发布",
+    "base": "基础组件",
     "display": "展示",
     "ai": "AI 套件",
     "navigation": "导航",

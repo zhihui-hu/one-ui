@@ -1,0 +1,336 @@
+"use client";
+
+import * as React from "react";
+import { Slot } from "@radix-ui/react-slot";
+import { CheckIcon, CircleIcon } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+type DropdownContextValue = {
+  open: boolean;
+  setOpen: (open: boolean) => void;
+  rootRef: React.RefObject<HTMLDivElement | null>;
+};
+
+const DropdownContext = React.createContext<DropdownContextValue | null>(null);
+const RadioContext = React.createContext<{
+  value?: string;
+  onValueChange?: (value: string) => void;
+} | null>(null);
+
+function useDropdown() {
+  const ctx = React.useContext(DropdownContext);
+  if (!ctx) {
+    throw new Error(
+      "DropdownMenu components must be used within <DropdownMenu>",
+    );
+  }
+  return ctx;
+}
+
+function DropdownMenu({
+  open: controlledOpen,
+  defaultOpen = false,
+  onOpenChange,
+  children,
+}: {
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  children: React.ReactNode;
+}) {
+  const [uncontrolled, setUncontrolled] = React.useState(defaultOpen);
+  const isControlled = controlledOpen !== undefined;
+  const open = isControlled ? controlledOpen : uncontrolled;
+  const rootRef = React.useRef<HTMLDivElement>(null);
+
+  const setOpen = React.useCallback(
+    (next: boolean) => {
+      if (!isControlled) setUncontrolled(next);
+      onOpenChange?.(next);
+    },
+    [isControlled, onOpenChange],
+  );
+
+  React.useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open, setOpen]);
+
+  return (
+    <DropdownContext.Provider value={{ open, setOpen, rootRef }}>
+      <div
+        ref={rootRef}
+        data-slot="dropdown-menu"
+        className="relative inline-block"
+      >
+        {children}
+      </div>
+    </DropdownContext.Provider>
+  );
+}
+
+function DropdownMenuTrigger({
+  asChild = false,
+  onClick,
+  ...props
+}: React.ComponentProps<"button"> & { asChild?: boolean }) {
+  const { open, setOpen } = useDropdown();
+  const Comp = asChild ? Slot : "button";
+
+  return (
+    <Comp
+      type={asChild ? undefined : "button"}
+      aria-haspopup="menu"
+      aria-expanded={open}
+      data-slot="dropdown-menu-trigger"
+      data-state={open ? "open" : "closed"}
+      onClick={(e: React.MouseEvent<HTMLButtonElement>) => {
+        onClick?.(e);
+        if (!e.defaultPrevented) setOpen(!open);
+      }}
+      {...props}
+    />
+  );
+}
+
+function DropdownMenuContent({
+  className,
+  align = "start",
+  side = "bottom",
+  ...props
+}: React.ComponentProps<"div"> & {
+  align?: "start" | "center" | "end";
+  side?: "top" | "bottom";
+}) {
+  const { open } = useDropdown();
+  if (!open) return null;
+
+  return (
+    <div
+      role="menu"
+      data-slot="dropdown-menu-content"
+      data-state="open"
+      className={cn(
+        "absolute z-50 min-w-[10rem] overflow-hidden rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md",
+        side === "bottom" ? "top-full mt-1.5" : "bottom-full mb-1.5",
+        align === "start" && "left-0",
+        align === "center" && "left-1/2 -translate-x-1/2",
+        align === "end" && "right-0",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+function DropdownMenuGroup({
+  className,
+  ...props
+}: React.ComponentProps<"div">) {
+  return (
+    <div
+      role="group"
+      data-slot="dropdown-menu-group"
+      className={cn(className)}
+      {...props}
+    />
+  );
+}
+
+function DropdownMenuItem({
+  className,
+  inset,
+  variant = "default",
+  onClick,
+  disabled,
+  ...props
+}: React.ComponentProps<"button"> & {
+  inset?: boolean;
+  variant?: "default" | "destructive";
+}) {
+  const { setOpen } = useDropdown();
+
+  return (
+    <button
+      type="button"
+      role="menuitem"
+      data-slot="dropdown-menu-item"
+      data-inset={inset}
+      data-variant={variant}
+      disabled={disabled}
+      onClick={(e) => {
+        onClick?.(e);
+        if (!e.defaultPrevented && !disabled) setOpen(false);
+      }}
+      className={cn(
+        "relative flex w-full cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm outline-none select-none hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground disabled:pointer-events-none disabled:opacity-50 data-[inset]:pl-8 data-[variant=destructive]:text-destructive data-[variant=destructive]:hover:bg-destructive/10 data-[variant=destructive]:focus:bg-destructive/10 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+function DropdownMenuCheckboxItem({
+  className,
+  children,
+  checked = false,
+  onCheckedChange,
+  onClick,
+  disabled,
+  ...props
+}: React.ComponentProps<"button"> & {
+  checked?: boolean;
+  onCheckedChange?: (checked: boolean) => void;
+}) {
+  return (
+    <button
+      type="button"
+      role="menuitemcheckbox"
+      aria-checked={checked}
+      data-slot="dropdown-menu-checkbox-item"
+      disabled={disabled}
+      onClick={(e) => {
+        onClick?.(e);
+        if (!e.defaultPrevented && !disabled) onCheckedChange?.(!checked);
+      }}
+      className={cn(
+        "relative flex w-full cursor-default items-center gap-2 rounded-sm py-1.5 pr-2 pl-8 text-left text-sm outline-none select-none hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        className,
+      )}
+      {...props}
+    >
+      <span className="pointer-events-none absolute left-2 flex size-3.5 items-center justify-center">
+        {checked ? <CheckIcon className="size-4" /> : null}
+      </span>
+      {children}
+    </button>
+  );
+}
+
+function DropdownMenuRadioGroup({
+  value,
+  onValueChange,
+  children,
+  ...props
+}: React.ComponentProps<"div"> & {
+  value?: string;
+  onValueChange?: (value: string) => void;
+}) {
+  return (
+    <RadioContext.Provider value={{ value, onValueChange }}>
+      <div role="group" data-slot="dropdown-menu-radio-group" {...props}>
+        {children}
+      </div>
+    </RadioContext.Provider>
+  );
+}
+
+function DropdownMenuRadioItem({
+  className,
+  children,
+  value,
+  onClick,
+  disabled,
+  ...props
+}: Omit<React.ComponentProps<"button">, "value"> & { value: string }) {
+  const radio = React.useContext(RadioContext);
+  const checked = radio?.value === value;
+
+  return (
+    <button
+      type="button"
+      role="menuitemradio"
+      aria-checked={checked}
+      data-slot="dropdown-menu-radio-item"
+      disabled={disabled}
+      onClick={(e) => {
+        onClick?.(e);
+        if (!e.defaultPrevented && !disabled) radio?.onValueChange?.(value);
+      }}
+      className={cn(
+        "relative flex w-full cursor-default items-center gap-2 rounded-sm py-1.5 pr-2 pl-8 text-left text-sm outline-none select-none hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground disabled:pointer-events-none disabled:opacity-50",
+        className,
+      )}
+      {...props}
+    >
+      <span className="pointer-events-none absolute left-2 flex size-3.5 items-center justify-center">
+        {checked ? <CircleIcon className="size-2 fill-current" /> : null}
+      </span>
+      {children}
+    </button>
+  );
+}
+
+function DropdownMenuLabel({
+  className,
+  inset,
+  ...props
+}: React.ComponentProps<"div"> & { inset?: boolean }) {
+  return (
+    <div
+      data-slot="dropdown-menu-label"
+      data-inset={inset}
+      className={cn(
+        "px-2 py-1.5 text-sm font-medium data-[inset]:pl-8",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+function DropdownMenuSeparator({
+  className,
+  ...props
+}: React.ComponentProps<"div">) {
+  return (
+    <div
+      role="separator"
+      data-slot="dropdown-menu-separator"
+      className={cn("-mx-1 my-1 h-px bg-border", className)}
+      {...props}
+    />
+  );
+}
+
+function DropdownMenuShortcut({
+  className,
+  ...props
+}: React.ComponentProps<"span">) {
+  return (
+    <span
+      data-slot="dropdown-menu-shortcut"
+      className={cn(
+        "ml-auto text-xs tracking-widest text-muted-foreground",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+export {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuLabel,
+  DropdownMenuItem,
+  DropdownMenuCheckboxItem,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuShortcut,
+};

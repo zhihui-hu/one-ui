@@ -1,0 +1,259 @@
+"use client";
+
+import * as React from "react";
+import { createPortal } from "react-dom";
+import { Slot } from "@radix-ui/react-slot";
+import { cn } from "@/lib/utils";
+import { buttonVariants } from "@/components/ui/button";
+
+type AlertDialogContextValue = {
+  open: boolean;
+  setOpen: (open: boolean) => void;
+  titleId: string;
+  descriptionId: string;
+};
+
+const AlertDialogContext = React.createContext<AlertDialogContextValue | null>(
+  null,
+);
+
+function useAlertDialog() {
+  const ctx = React.useContext(AlertDialogContext);
+  if (!ctx) {
+    throw new Error(
+      "AlertDialog components must be used within <AlertDialog>",
+    );
+  }
+  return ctx;
+}
+
+type AlertDialogProps = {
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  children: React.ReactNode;
+};
+
+function AlertDialog({
+  open: controlledOpen,
+  defaultOpen = false,
+  onOpenChange,
+  children,
+}: AlertDialogProps) {
+  const [uncontrolled, setUncontrolled] = React.useState(defaultOpen);
+  const isControlled = controlledOpen !== undefined;
+  const open = isControlled ? controlledOpen : uncontrolled;
+  const titleId = React.useId();
+  const descriptionId = React.useId();
+
+  const setOpen = React.useCallback(
+    (next: boolean) => {
+      if (!isControlled) setUncontrolled(next);
+      onOpenChange?.(next);
+    },
+    [isControlled, onOpenChange],
+  );
+
+  React.useEffect(() => {
+    if (!open) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [open]);
+
+  return (
+    <AlertDialogContext.Provider
+      value={{ open, setOpen, titleId, descriptionId }}
+    >
+      {children}
+    </AlertDialogContext.Provider>
+  );
+}
+
+function AlertDialogTrigger({
+  asChild = false,
+  onClick,
+  ...props
+}: React.ComponentProps<"button"> & { asChild?: boolean }) {
+  const { setOpen } = useAlertDialog();
+  const Comp = asChild ? Slot : "button";
+
+  return (
+    <Comp
+      type={asChild ? undefined : "button"}
+      data-slot="alert-dialog-trigger"
+      onClick={(e: React.MouseEvent<HTMLButtonElement>) => {
+        onClick?.(e);
+        if (!e.defaultPrevented) setOpen(true);
+      }}
+      {...props}
+    />
+  );
+}
+
+function AlertDialogPortal({ children }: { children: React.ReactNode }) {
+  const { open } = useAlertDialog();
+  if (!open || typeof document === "undefined") return null;
+  return createPortal(children, document.body);
+}
+
+function AlertDialogOverlay({
+  className,
+  ...props
+}: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="alert-dialog-overlay"
+      data-state="open"
+      className={cn(
+        "fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px]",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+function AlertDialogContent({
+  className,
+  ...props
+}: React.ComponentProps<"div">) {
+  const { titleId, descriptionId } = useAlertDialog();
+
+  return (
+    <AlertDialogPortal>
+      <AlertDialogOverlay />
+      <div
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        aria-describedby={descriptionId}
+        data-slot="alert-dialog-content"
+        data-state="open"
+        className={cn(
+          "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-lg border border-border bg-background p-6 shadow-lg sm:max-w-lg",
+          className,
+        )}
+        {...props}
+      />
+    </AlertDialogPortal>
+  );
+}
+
+function AlertDialogHeader({
+  className,
+  ...props
+}: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="alert-dialog-header"
+      className={cn(
+        "flex flex-col gap-2 text-center sm:text-left",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+function AlertDialogFooter({
+  className,
+  ...props
+}: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="alert-dialog-footer"
+      className={cn(
+        "flex flex-col-reverse gap-2 sm:flex-row sm:justify-end",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+function AlertDialogTitle({
+  className,
+  ...props
+}: React.ComponentProps<"h2">) {
+  const { titleId } = useAlertDialog();
+  return (
+    <h2
+      id={titleId}
+      data-slot="alert-dialog-title"
+      className={cn("text-lg font-semibold", className)}
+      {...props}
+    />
+  );
+}
+
+function AlertDialogDescription({
+  className,
+  ...props
+}: React.ComponentProps<"p">) {
+  const { descriptionId } = useAlertDialog();
+  return (
+    <p
+      id={descriptionId}
+      data-slot="alert-dialog-description"
+      className={cn("text-sm text-muted-foreground", className)}
+      {...props}
+    />
+  );
+}
+
+function AlertDialogAction({
+  className,
+  onClick,
+  ...props
+}: React.ComponentProps<"button">) {
+  const { setOpen } = useAlertDialog();
+  return (
+    <button
+      type="button"
+      data-slot="alert-dialog-action"
+      onClick={(e) => {
+        onClick?.(e);
+        if (!e.defaultPrevented) setOpen(false);
+      }}
+      className={cn(buttonVariants(), className)}
+      {...props}
+    />
+  );
+}
+
+function AlertDialogCancel({
+  className,
+  onClick,
+  ...props
+}: React.ComponentProps<"button">) {
+  const { setOpen } = useAlertDialog();
+  return (
+    <button
+      type="button"
+      data-slot="alert-dialog-cancel"
+      onClick={(e) => {
+        onClick?.(e);
+        if (!e.defaultPrevented) setOpen(false);
+      }}
+      className={cn(buttonVariants({ variant: "outline" }), className)}
+      {...props}
+    />
+  );
+}
+
+export {
+  AlertDialog,
+  AlertDialogPortal,
+  AlertDialogOverlay,
+  AlertDialogTrigger,
+  AlertDialogContent,
+  AlertDialogHeader,
+  AlertDialogFooter,
+  AlertDialogTitle,
+  AlertDialogDescription,
+  AlertDialogAction,
+  AlertDialogCancel,
+};

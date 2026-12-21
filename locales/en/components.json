@@ -47,7 +47,9 @@
       "className": "Additional classes for the outer nav wrapper.",
       "labels": "Overrides the accessible text for the nav landmark and each dash button."
     },
-    "credits": ["Inspired by devouringdetails.com"]
+    "credits": [
+      "Inspired by devouringdetails.com"
+    ]
   },
   "durationpicker": {
     "name": "Duration Picker",
@@ -78,7 +80,9 @@
       "size": "Diameter of the orb in pixels.",
       "className": "Extra classes merged onto the root element (data-slot=\"fluid-orb\")."
     },
-    "credits": ["Inspired by chatgpt.com"]
+    "credits": [
+      "Inspired by chatgpt.com"
+    ]
   },
   "scrollprogressindicator": {
     "name": "Scroll Progress",
@@ -104,7 +108,9 @@
       "title": "Text above the list. It also names the navigation for screen readers.",
       "className": "Extra classes merged onto the root nav. Inner parts carry data-slot attributes (rail-toc-title, -list, -plane) for styling from CSS."
     },
-    "credits": ["Inspired by pinterest.com/pin/1118863101209303811"]
+    "credits": [
+      "Inspired by pinterest.com/pin/1118863101209303811"
+    ]
   },
   "codeblock": {
     "name": "Code Block",
@@ -211,7 +217,10 @@
       "gap": "On Toaster, the space in pixels between expanded toasts.",
       "labels": "Set on Toaster. Overrides the accessible label of every toast's close button."
     },
-    "credits": ["Built on Sonner by Emil Kowalski", "Page ripple from Liquid Glass UI and glimm (MIT)"]
+    "credits": [
+      "Built on Sonner by Emil Kowalski",
+      "Page ripple from Liquid Glass UI and glimm (MIT)"
+    ]
   },
   "githubactivity": {
     "name": "GitHub activity",
@@ -555,7 +564,9 @@
       "mirror": "Reflects nearby colors around the rim of the thumb while dragging.",
       "disabled": "Prevents interaction with the slider."
     },
-    "credits": ["Liquid Glass UI by Bilal Abdullah Gürşen (MIT)."]
+    "credits": [
+      "Liquid Glass UI by Bilal Abdullah Gürşen (MIT)."
+    ]
   },
   "glass-lens": {
     "name": "Glass Lens",
@@ -565,7 +576,9 @@
       "value": "The selected value of the host control. Pass null when no option is selected.",
       "disabled": "Turns off the lens. The host control can still use its ordinary highlight."
     },
-    "credits": ["Liquid Glass UI by Bilal Abdullah Gürşen (MIT)."]
+    "credits": [
+      "Liquid Glass UI by Bilal Abdullah Gürşen (MIT)."
+    ]
   },
   "glass-action-button": {
     "name": "Glass Action Button",
@@ -583,7 +596,10 @@
       "sweep": "Optionally plays a page transition when the action succeeds.",
       "size": "The height of the button."
     },
-    "credits": ["Liquid Glass UI by Bilal Abdullah Gürşen (MIT).", "Distortion Waves by Jakub Antalik (MIT)."]
+    "credits": [
+      "Liquid Glass UI by Bilal Abdullah Gürşen (MIT).",
+      "Distortion Waves by Jakub Antalik (MIT)."
+    ]
   },
   "glass-card": {
     "name": "Glass Card",
@@ -597,7 +613,9 @@
       "live": "Samples an animated backdrop every frame while visible.",
       "className": "Classes for the card's size, spacing, or corner radius."
     },
-    "credits": ["Liquid Glass UI by Bilal Abdullah Gürşen (MIT)."]
+    "credits": [
+      "Liquid Glass UI by Bilal Abdullah Gürşen (MIT)."
+    ]
   },
   "glass-sweep": {
     "name": "Glass Sweep",
@@ -611,7 +629,10 @@
       "colors": "Four hexadecimal colors, from the darkest part of the wake to the palest part of the front.",
       "tune": "Overrides the default timing and appearance for this transition."
     },
-    "credits": ["Liquid Glass UI by Bilal Abdullah Gürşen (MIT).", "Distortion Waves by Jakub Antalik (MIT)."]
+    "credits": [
+      "Liquid Glass UI by Bilal Abdullah Gürşen (MIT).",
+      "Distortion Waves by Jakub Antalik (MIT)."
+    ]
   },
   "command-search": {
     "name": "Command Search",
@@ -637,7 +658,9 @@
       "material": "Tinted glass uses the toolbar color. Clear glass samples the backdrop.",
       "glass": "Set to false to use the CSS surface without WebGL."
     },
-    "credits": ["Glass rendering from Liquid Glass UI by Bilal Abdullah Gürşen (MIT)."]
+    "credits": [
+      "Glass rendering from Liquid Glass UI by Bilal Abdullah Gürşen (MIT)."
+    ]
   },
   "morph-popover": {
     "name": "Morph Popover",
@@ -684,5 +707,420 @@
     "credits": [
       "Glass rendering from Liquid Glass UI by Bilal Abdullah Gürşen (MIT)."
     ]
+  },
+  "accordion": {
+    "name": "Accordion",
+    "description": "A vertically stacked set of interactive headings that each reveal a section of content.",
+    "interaction": "Click any heading to expand or collapse its panel. Supports single or multiple open panels.",
+    "props": {
+      "type": "Controls whether one or multiple items can stay open at once.",
+      "collapsible": "Allows closing the open item in single mode.",
+      "defaultValue": "Initial open item value or values for uncontrolled usage."
+    }
+  },
+  "alert": {
+    "name": "Alert",
+    "description": "A callout box for displaying important status messages.",
+    "interaction": "Static callout with default and destructive variants, supporting an optional leading icon.",
+    "props": {
+      "variant": "Visual tone of the alert container and text.",
+      "className": "Extra classes merged onto the root element."
+    }
+  },
+  "alert-dialog": {
+    "name": "Alert Dialog",
+    "description": "A modal dialog that interrupts the user with important content and expects a confirmation.",
+    "interaction": "Click the trigger to open the modal. Choose cancel or confirm to close it; outside clicks do not dismiss it.",
+    "props": {
+      "open": "Controlled open state of the dialog.",
+      "defaultOpen": "Initial open state for uncontrolled usage.",
+      "onOpenChange": "Called whenever the dialog opens or closes."
+    }
+  },
+  "aspect-ratio": {
+    "name": "Aspect Ratio",
+    "description": "Displays content within a fixed width-to-height ratio.",
+    "interaction": "Resize the viewport or container to see the child keep its aspect ratio.",
+    "props": {
+      "ratio": "Desired width-to-height ratio, such as 16 / 9.",
+      "className": "Extra classes merged onto the root container."
+    }
+  },
+  "avatar": {
+    "name": "Avatar",
+    "description": "A circular image element with an automatic fallback for representing users.",
+    "interaction": "Displays the user image when loaded, or falls back to initials. Supports sizes, status badges, and stacked groups.",
+    "props": {
+      "size": "Diameter preset for the avatar.",
+      "className": "Extra classes merged onto the root element."
+    }
+  },
+  "badge": {
+    "name": "Badge",
+    "description": "A compact status pill or label for highlighting metadata.",
+    "interaction": "Supports default, secondary, destructive, outline, ghost, and link variants.",
+    "props": {
+      "variant": "Visual style of the badge.",
+      "asChild": "Renders the badge styles onto its child element."
+    }
+  },
+  "breadcrumb": {
+    "name": "Breadcrumb",
+    "description": "Displays the path to the current resource using a hierarchy of links.",
+    "interaction": "Navigate upward through parent levels or inspect truncated segments via the ellipsis item.",
+    "props": {
+      "asChild": "Available on BreadcrumbLink to wrap framework links.",
+      "className": "Extra classes merged onto the root nav element."
+    }
+  },
+  "button": {
+    "name": "Button",
+    "description": "A clickable button with multiple visual variants and sizes.",
+    "interaction": "Click or activate with keyboard. Supports default, outline, secondary, ghost, destructive, and link styles.",
+    "props": {
+      "variant": "Visual style of the button.",
+      "size": "Height and padding preset, including square icon sizes.",
+      "asChild": "Merges button styles onto the child element instead of rendering a button tag."
+    }
+  },
+  "button-group": {
+    "name": "Button Group",
+    "description": "A container that joins related buttons with seamless borders and radii.",
+    "interaction": "Group buttons horizontally or vertically with shared borders and optional dividers.",
+    "props": {
+      "orientation": "Axis along which child controls are joined.",
+      "className": "Extra classes merged onto the group container."
+    }
+  },
+  "card": {
+    "name": "Card",
+    "description": "A structured surface container with header, content, action, and footer slots.",
+    "interaction": "Compose headers, descriptions, actions, body content, and footers inside a bordered surface.",
+    "props": {
+      "className": "Extra classes merged onto the card container."
+    }
+  },
+  "checkbox": {
+    "name": "Checkbox",
+    "description": "A control that allows the user to toggle between checked, unchecked, and indeterminate states.",
+    "interaction": "Click or press Space to toggle selection. Supports controlled, uncontrolled, and indeterminate states.",
+    "props": {
+      "checked": "Controlled checked state.",
+      "defaultChecked": "Initial checked state for uncontrolled usage.",
+      "onCheckedChange": "Called whenever the checked state changes.",
+      "disabled": "Disables pointer and keyboard interaction."
+    }
+  },
+  "collapsible": {
+    "name": "Collapsible",
+    "description": "An interactive container that expands and collapses a single panel.",
+    "interaction": "Click the trigger to reveal or hide the collapsible content.",
+    "props": {
+      "open": "Controlled open state.",
+      "defaultOpen": "Initial open state for uncontrolled usage.",
+      "onOpenChange": "Called when the open state toggles."
+    }
+  },
+  "context-menu": {
+    "name": "Context Menu",
+    "description": "A menu displayed at the pointer location when right-clicking a trigger area.",
+    "interaction": "Right-click the target area to open the menu. Click an item, click outside, or press Escape to close.",
+    "props": {
+      "inset": "Indents items and labels to align with checkbox or radio indicators.",
+      "variant": "Visual style on ContextMenuItem."
+    }
+  },
+  "dialog": {
+    "name": "Dialog",
+    "description": "A modal window layered over the page for focused tasks and forms.",
+    "interaction": "Click the trigger to open the dialog. Dismiss with the close button, backdrop click, or Escape key.",
+    "props": {
+      "open": "Controlled open state.",
+      "defaultOpen": "Initial open state for uncontrolled usage.",
+      "onOpenChange": "Called whenever the dialog opens or closes.",
+      "showCloseButton": "Toggles the top-right close icon on DialogContent."
+    }
+  },
+  "drawer": {
+    "name": "Drawer",
+    "description": "A touch-friendly slide-up drawer panel built on Vaul.",
+    "interaction": "Click the trigger to open the drawer, then drag the handle down or tap outside to dismiss.",
+    "props": {
+      "open": "Controlled open state.",
+      "onOpenChange": "Called when the drawer opens or closes.",
+      "direction": "Screen edge the drawer slides in from."
+    }
+  },
+  "dropdown-menu": {
+    "name": "Dropdown Menu",
+    "description": "Displays a menu of actions or options anchored to a trigger button.",
+    "interaction": "Click the trigger to toggle the menu. Supports action items, checkboxes, radio groups, labels, and shortcuts.",
+    "props": {
+      "open": "Controlled open state.",
+      "onOpenChange": "Called when the menu opens or closes.",
+      "align": "Horizontal alignment on DropdownMenuContent."
+    }
+  },
+  "empty": {
+    "name": "Empty",
+    "description": "A centered placeholder layout for empty lists, searches, or views.",
+    "interaction": "Pair an icon or illustration with a title, short description, and primary action.",
+    "props": {
+      "variant": "Style preset on EmptyMedia.",
+      "className": "Extra classes merged onto the root container."
+    }
+  },
+  "field": {
+    "name": "Field",
+    "description": "Composable layout primitives for pairing form controls with labels, hints, and errors.",
+    "interaction": "Arrange form fields vertically, horizontally, or responsively inside a FieldGroup or FieldSet.",
+    "props": {
+      "orientation": "Layout direction of the label and control.",
+      "errors": "Error list rendered by FieldError."
+    }
+  },
+  "hover-card": {
+    "name": "Hover Card",
+    "description": "A floating preview card revealed when hovering or focusing a link.",
+    "interaction": "Hover or focus the trigger to reveal the card after a brief delay; move away to dismiss.",
+    "props": {
+      "openDelay": "Delay in milliseconds before the card opens.",
+      "closeDelay": "Delay in milliseconds before the card closes.",
+      "align": "Horizontal alignment on HoverCardContent."
+    }
+  },
+  "input": {
+    "name": "Input",
+    "description": "A styled text input field with focus, disabled, file, and invalid states.",
+    "interaction": "Type text or attach a file. Shows focus rings on keyboard focus and error borders when aria-invalid is set.",
+    "props": {
+      "type": "Native HTML input type.",
+      "placeholder": "Placeholder text shown when empty.",
+      "disabled": "Disables editing and dims the control."
+    }
+  },
+  "input-group": {
+    "name": "Input Group",
+    "description": "Combines an input or textarea with inline or block addons, icons, and buttons.",
+    "interaction": "Click any addon area to focus the inner control; the whole group highlights on focus.",
+    "props": {
+      "align": "Placement of InputGroupAddon inside the group.",
+      "size": "Size preset on InputGroupButton."
+    }
+  },
+  "item": {
+    "name": "Item",
+    "description": "A flexible row primitive for displaying media, titles, descriptions, and trailing actions.",
+    "interaction": "Compose items inside an ItemGroup with outline or muted styles and optional separators.",
+    "props": {
+      "variant": "Surface style of the item row.",
+      "size": "Padding and gap density.",
+      "asChild": "Renders the item as its child element, such as a link."
+    }
+  },
+  "kbd": {
+    "name": "Kbd",
+    "description": "Displays keyboard keys and shortcut combinations as compact keycaps.",
+    "interaction": "Combine individual Kbd elements inside KbdGroup to show multi-key shortcuts.",
+    "props": {
+      "className": "Extra classes merged onto the kbd element."
+    }
+  },
+  "label": {
+    "name": "Label",
+    "description": "An accessible form label paired with inputs and controls.",
+    "interaction": "Click the label to focus or toggle its associated form control.",
+    "props": {
+      "htmlFor": "ID of the form control this label describes.",
+      "className": "Extra classes merged onto the label element."
+    }
+  },
+  "native-select": {
+    "name": "Native Select",
+    "description": "A styled native HTML select element with a consistent chevron indicator.",
+    "interaction": "Click or use keyboard arrows to pick an option using the platform native picker.",
+    "props": {
+      "size": "Height preset of the select control.",
+      "disabled": "Disables selection and dims the control."
+    }
+  },
+  "pagination": {
+    "name": "Pagination",
+    "description": "Navigation controls for moving across multi-page lists and tables.",
+    "interaction": "Click page numbers or previous and next controls to switch pages.",
+    "props": {
+      "isActive": "Highlights the current page on PaginationLink.",
+      "size": "Button size passed to PaginationLink."
+    }
+  },
+  "popover": {
+    "name": "Popover",
+    "description": "Displays rich content in a floating panel anchored to a trigger.",
+    "interaction": "Click the trigger to toggle the panel. Click outside or press Escape to dismiss.",
+    "props": {
+      "open": "Controlled open state.",
+      "onOpenChange": "Called when the popover opens or closes.",
+      "align": "Horizontal alignment on PopoverContent.",
+      "side": "Vertical placement relative to the trigger."
+    }
+  },
+  "progress": {
+    "name": "Progress",
+    "description": "Displays an indicator showing the completion progress of a task.",
+    "interaction": "Update the value prop between 0 and max to animate the indicator bar.",
+    "props": {
+      "value": "Current progress value.",
+      "max": "Maximum value representing 100 percent."
+    }
+  },
+  "radio-group": {
+    "name": "Radio Group",
+    "description": "A set of checkable buttons where only one option can be selected at a time.",
+    "interaction": "Click any radio option or move between options with arrow keys.",
+    "props": {
+      "value": "Controlled selected value.",
+      "defaultValue": "Initial selected value for uncontrolled usage.",
+      "onValueChange": "Called when the selected option changes.",
+      "disabled": "Disables every item in the group."
+    }
+  },
+  "scroll-area": {
+    "name": "Scroll Area",
+    "description": "A scrollable viewport container with subtle, consistent scrollbar styling.",
+    "interaction": "Scroll vertically or horizontally inside the bounded area without shifting layout.",
+    "props": {
+      "className": "Set height or width constraints on the scroll container."
+    }
+  },
+  "select": {
+    "name": "Select",
+    "description": "Displays a styled dropdown list of options for picking a single value.",
+    "interaction": "Click the trigger to open the list, choose an option, or press Escape to close.",
+    "props": {
+      "value": "Controlled selected value.",
+      "defaultValue": "Initial selected value for uncontrolled usage.",
+      "onValueChange": "Called when a new option is chosen.",
+      "disabled": "Disables opening the select menu."
+    }
+  },
+  "separator": {
+    "name": "Separator",
+    "description": "Visually or semantically divides adjacent sections of content.",
+    "interaction": "Renders a crisp horizontal or vertical divider line.",
+    "props": {
+      "orientation": "Direction of the divider line.",
+      "decorative": "When true, hides the separator from assistive technologies."
+    }
+  },
+  "sheet": {
+    "name": "Sheet",
+    "description": "A modal panel that slides in from any edge of the screen.",
+    "interaction": "Click the trigger to open the sheet from the chosen edge. Dismiss with the close button, overlay click, or Escape.",
+    "props": {
+      "open": "Controlled open state.",
+      "onOpenChange": "Called when the sheet opens or closes.",
+      "side": "Edge of the screen where SheetContent appears."
+    }
+  },
+  "skeleton": {
+    "name": "Skeleton",
+    "description": "A pulsing placeholder block shown while content is loading.",
+    "interaction": "Size and shape the block with utility classes to mirror the incoming layout.",
+    "props": {
+      "className": "Width, height, and radius classes for the placeholder."
+    }
+  },
+  "slider": {
+    "name": "Slider",
+    "description": "An input control for selecting a numeric value or range along a track.",
+    "interaction": "Click or drag along the track, or focus a thumb and use arrow, Home, End, or Page keys.",
+    "props": {
+      "value": "Controlled array of thumb values.",
+      "defaultValue": "Initial values for uncontrolled usage.",
+      "onValueChange": "Called whenever any thumb moves.",
+      "min": "Minimum allowed value.",
+      "max": "Maximum allowed value.",
+      "step": "Step increment between values."
+    }
+  },
+  "spinner": {
+    "name": "Spinner",
+    "description": "A spinning icon that indicates an ongoing loading or processing state.",
+    "interaction": "Respects prefers-reduced-motion and exposes a status role for assistive technologies.",
+    "props": {
+      "className": "Size and color classes applied to the spinner icon."
+    }
+  },
+  "switch": {
+    "name": "Switch",
+    "description": "A toggle control that switches a binary setting on or off.",
+    "interaction": "Click or press Space to toggle between on and off states.",
+    "props": {
+      "checked": "Controlled on/off state.",
+      "defaultChecked": "Initial state for uncontrolled usage.",
+      "onCheckedChange": "Called when the switch state changes.",
+      "size": "Track and thumb size preset."
+    }
+  },
+  "table": {
+    "name": "Table",
+    "description": "A responsive HTML table set with header, body, footer, and caption primitives.",
+    "interaction": "Hover rows for subtle highlight and scroll horizontally on narrow viewports.",
+    "props": {
+      "className": "Extra classes merged onto the table element."
+    }
+  },
+  "tabs": {
+    "name": "Tabs",
+    "description": "A set of layered content panels displayed one at a time via tab triggers.",
+    "interaction": "Click any tab or navigate between tabs with Left, Right, Home, and End keys.",
+    "props": {
+      "value": "Controlled active tab value.",
+      "defaultValue": "Initial active tab value for uncontrolled usage.",
+      "onValueChange": "Called when the active tab changes.",
+      "variant": "Visual style on TabsList."
+    }
+  },
+  "textarea": {
+    "name": "Textarea",
+    "description": "A multi-line text input field with focus, disabled, and invalid styling.",
+    "interaction": "Type multi-line text with automatic content sizing and clear focus feedback.",
+    "props": {
+      "placeholder": "Placeholder text shown when empty.",
+      "disabled": "Disables editing."
+    }
+  },
+  "toggle": {
+    "name": "Toggle",
+    "description": "A two-state button that can be either pressed or unpressed.",
+    "interaction": "Click to toggle its pressed state on or off.",
+    "props": {
+      "pressed": "Controlled pressed state.",
+      "defaultPressed": "Initial pressed state for uncontrolled usage.",
+      "onPressedChange": "Called when the pressed state changes.",
+      "variant": "Visual style of the toggle button.",
+      "size": "Size preset of the button."
+    }
+  },
+  "toggle-group": {
+    "name": "Toggle Group",
+    "description": "A set of two-state toggle buttons supporting single or multiple selection.",
+    "interaction": "Click items to toggle one or multiple active states within the group.",
+    "props": {
+      "type": "Determines whether one or multiple items can be pressed.",
+      "value": "Controlled active value or values.",
+      "defaultValue": "Initial active value or values.",
+      "onValueChange": "Called when selection changes.",
+      "variant": "Shared style applied to child items."
+    }
+  },
+  "tooltip": {
+    "name": "Tooltip",
+    "description": "A compact popup that displays helpful text when hovering or focusing an element.",
+    "interaction": "Hover or focus the trigger to reveal the tooltip on any side.",
+    "props": {
+      "delayDuration": "Delay in milliseconds before showing the tooltip.",
+      "side": "Placement on TooltipContent relative to the trigger."
+    }
   }
 }

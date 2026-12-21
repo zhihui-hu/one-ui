@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "switch",
+  "title": "Switch",
+  "description": "A toggle control that switches a binary setting on or off.",
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "components/ui/switch.tsx",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { cn } from \"@/lib/utils\";\n\ntype SwitchProps = Omit<React.ComponentProps<\"button\">, \"onChange\"> & {\n  checked?: boolean;\n  defaultChecked?: boolean;\n  onCheckedChange?: (checked: boolean) => void;\n  size?: \"sm\" | \"default\";\n  name?: string;\n  value?: string;\n};\n\nfunction Switch({\n  className,\n  checked: controlledChecked,\n  defaultChecked = false,\n  onCheckedChange,\n  size = \"default\",\n  disabled,\n  name,\n  value = \"on\",\n  onClick,\n  ...props\n}: SwitchProps) {\n  const [uncontrolled, setUncontrolled] = React.useState(defaultChecked);\n  const isControlled = controlledChecked !== undefined;\n  const checked = isControlled ? controlledChecked : uncontrolled;\n  const state = checked ? \"checked\" : \"unchecked\";\n\n  const toggle = () => {\n    if (disabled) return;\n    const next = !checked;\n    if (!isControlled) setUncontrolled(next);\n    onCheckedChange?.(next);\n  };\n\n  return (\n    <>\n      <button\n        type=\"button\"\n        role=\"switch\"\n        aria-checked={checked}\n        data-slot=\"switch\"\n        data-state={state}\n        data-size={size}\n        disabled={disabled}\n        onClick={(e) => {\n          onClick?.(e);\n          if (!e.defaultPrevented) toggle();\n        }}\n        className={cn(\n          \"peer group/switch inline-flex shrink-0 items-center rounded-full border border-transparent shadow-2xs outline-none motion-safe:transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 data-[size=default]:h-[1.15rem] data-[size=default]:w-8 data-[size=sm]:h-3.5 data-[size=sm]:w-6 data-[state=checked]:bg-primary data-[state=unchecked]:bg-input dark:data-[state=unchecked]:bg-input/80\",\n          className,\n        )}\n        {...props}\n      >\n        <span\n          data-slot=\"switch-thumb\"\n          data-state={state}\n          className={cn(\n            \"pointer-events-none block rounded-full bg-background ring-0 motion-safe:transition-transform group-data-[size=default]/switch:size-4 group-data-[size=sm]/switch:size-3 data-[state=checked]:translate-x-[calc(100%-2px)] data-[state=unchecked]:translate-x-0 dark:data-[state=checked]:bg-primary-foreground dark:data-[state=unchecked]:bg-foreground\",\n          )}\n        />\n      </button>\n      {name ? (\n        <input\n          type=\"checkbox\"\n          aria-hidden=\"true\"\n          tabIndex={-1}\n          name={name}\n          value={value}\n          checked={checked}\n          disabled={disabled}\n          onChange={() => {}}\n          className=\"sr-only\"\n        />\n      ) : null}\n    </>\n  );\n}\n\nexport { Switch };\nexport type { SwitchProps };\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

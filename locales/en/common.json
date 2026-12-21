@@ -15,6 +15,7 @@
   },
   "categories": {
     "new": "New releases",
+    "base": "Base",
     "display": "Display",
     "ai": "AI kit",
     "navigation": "Navigation",

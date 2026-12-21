@@ -21,6 +21,7 @@ export type ComponentProp = {
 };
 
 export type ComponentCategory =
+  | "base"
   | "ai"
   | "navigation"
   | "inputs"
@@ -29,6 +30,7 @@ export type ComponentCategory =
   | "project";
 
 export const CATEGORY_ORDER: ComponentCategory[] = [
+  "base",
   "display",
   "ai",
   "navigation",
@@ -59,7 +61,9 @@ export const REGISTRY_HOMEPAGE = "https://github.com/zhihui-hu/one-ui";
 
 export const CONTACT_EMAIL = "ui@huzhihui.com";
 
-type ComponentSource = Omit<
+import { baseComponentSources } from "./base-components";
+
+export type ComponentSource = Omit<
   ComponentItem,
   "name" | "description" | "interaction" | "props" | "credits"
 > & {
@@ -3030,9 +3034,10 @@ export function Example() {
 
 const EN_TEXT: Record<string, ComponentTranslation> = enComponents;
 
-export const components: ComponentItem[] = sources.map((item) =>
-  withText(item, EN_TEXT[componentSlug(item.href)]),
-);
+export const components: ComponentItem[] = [
+  ...baseComponentSources,
+  ...sources,
+].map((item) => withText(item, EN_TEXT[componentSlug(item.href)]));
 
 export type PackageManager = "npm" | "pnpm" | "yarn" | "bun";
 

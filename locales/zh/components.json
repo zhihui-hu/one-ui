@@ -47,7 +47,9 @@
       "className": "外层 nav 容器的额外 class。",
       "labels": "覆盖导航区域和每条短线按钮的无障碍文本。"
     },
-    "credits": ["灵感来自 devouringdetails.com"]
+    "credits": [
+      "灵感来自 devouringdetails.com"
+    ]
   },
   "durationpicker": {
     "name": "时长选择器",
@@ -78,7 +80,9 @@
       "size": "光球的直径，单位为像素。",
       "className": "合并到根元素（data-slot=\"fluid-orb\"）上的额外 class。"
     },
-    "credits": ["灵感来自 chatgpt.com"]
+    "credits": [
+      "灵感来自 chatgpt.com"
+    ]
   },
   "scrollprogressindicator": {
     "name": "滚动进度",
@@ -104,7 +108,9 @@
       "title": "列表上方的文字，同时也作为导航在屏幕阅读器中的名称。",
       "className": "合并到根 nav 上的额外 class。内部部件带有 data-slot 属性（rail-toc-title、-list、-plane），可通过 CSS 设置样式。"
     },
-    "credits": ["灵感来自 pinterest.com/pin/1118863101209303811"]
+    "credits": [
+      "灵感来自 pinterest.com/pin/1118863101209303811"
+    ]
   },
   "codeblock": {
     "name": "代码块",
@@ -211,7 +217,10 @@
       "gap": "用于 Toaster，展开后各 toast 之间的间距（像素）。",
       "labels": "在 Toaster 上设置，覆盖所有 toast 关闭按钮的无障碍标签。"
     },
-    "credits": ["基于 Emil Kowalski 的 Sonner 构建", "页面波纹来自 Liquid Glass UI 和 glimm（MIT）"]
+    "credits": [
+      "基于 Emil Kowalski 的 Sonner 构建",
+      "页面波纹来自 Liquid Glass UI 和 glimm（MIT）"
+    ]
   },
   "githubactivity": {
     "name": "GitHub 活动",
@@ -555,7 +564,9 @@
       "mirror": "拖动时在滑块边缘映出周围的颜色。",
       "disabled": "禁用滑动确认。"
     },
-    "credits": ["Liquid Glass UI，作者 Bilal Abdullah Gürşen，MIT 许可证。"]
+    "credits": [
+      "Liquid Glass UI，作者 Bilal Abdullah Gürşen，MIT 许可证。"
+    ]
   },
   "glass-lens": {
     "name": "玻璃选中透镜",
@@ -565,7 +576,9 @@
       "value": "宿主控件的已选值。没有选项被选中时传 null。",
       "disabled": "关闭玻璃透镜，宿主控件可以继续显示普通高亮。"
     },
-    "credits": ["Liquid Glass UI，作者 Bilal Abdullah Gürşen，MIT 许可证。"]
+    "credits": [
+      "Liquid Glass UI，作者 Bilal Abdullah Gürşen，MIT 许可证。"
+    ]
   },
   "glass-action-button": {
     "name": "玻璃动作按钮",
@@ -583,7 +596,10 @@
       "sweep": "可选，在操作成功时播放页面转场。",
       "size": "按钮高度。"
     },
-    "credits": ["Liquid Glass UI，作者 Bilal Abdullah Gürşen，MIT 许可证。", "Distortion Waves，作者 Jakub Antalik，MIT 许可证。"]
+    "credits": [
+      "Liquid Glass UI，作者 Bilal Abdullah Gürşen，MIT 许可证。",
+      "Distortion Waves，作者 Jakub Antalik，MIT 许可证。"
+    ]
   },
   "glass-card": {
     "name": "玻璃卡片",
@@ -597,7 +613,9 @@
       "live": "可见时逐帧取样动态背景。",
       "className": "用于调整尺寸、内边距或圆角的类名。"
     },
-    "credits": ["Liquid Glass UI，作者 Bilal Abdullah Gürşen，MIT 许可证。"]
+    "credits": [
+      "Liquid Glass UI，作者 Bilal Abdullah Gürşen，MIT 许可证。"
+    ]
   },
   "glass-sweep": {
     "name": "玻璃波纹转场",
@@ -611,7 +629,10 @@
       "colors": "四个十六进制颜色，依次用于波纹最深的尾部到最浅的前缘。",
       "tune": "覆盖本次转场的默认节奏和外观。"
     },
-    "credits": ["Liquid Glass UI，作者 Bilal Abdullah Gürşen，MIT 许可证。", "Distortion Waves，作者 Jakub Antalik，MIT 许可证。"]
+    "credits": [
+      "Liquid Glass UI，作者 Bilal Abdullah Gürşen，MIT 许可证。",
+      "Distortion Waves，作者 Jakub Antalik，MIT 许可证。"
+    ]
   },
   "command-search": {
     "name": "命令搜索",
@@ -637,7 +658,9 @@
       "material": "着色玻璃使用工具栏的底色。透明玻璃取样背景。",
       "glass": "设为 false 时仅使用 CSS 表面。"
     },
-    "credits": ["玻璃渲染来自 Bilal Abdullah Gürşen 的 Liquid Glass UI，采用 MIT 许可证。"]
+    "credits": [
+      "玻璃渲染来自 Bilal Abdullah Gürşen 的 Liquid Glass UI，采用 MIT 许可证。"
+    ]
   },
   "morph-popover": {
     "name": "展开式浮层",
@@ -684,5 +707,420 @@
     "credits": [
       "玻璃渲染来自 Bilal Abdullah Gürşen 的 Liquid Glass UI，采用 MIT 许可证。"
     ]
+  },
+  "accordion": {
+    "name": "手风琴",
+    "description": "一组垂直堆叠的交互式标题，点击后分别展开或收起对应内容区域。",
+    "interaction": "点击任意标题展开或收起对应面板，支持单开或多开模式。",
+    "props": {
+      "type": "控制同时只能展开一项还是多项。",
+      "collapsible": "单开模式下是否允许将当前展开项再次收起。",
+      "defaultValue": "非受控模式下的初始展开项值。"
+    }
+  },
+  "alert": {
+    "name": "警告提示",
+    "description": "用于展示重要状态信息的静态提示框。",
+    "interaction": "静态提示区域，支持默认和危险两种样式，并可搭配前置图标。",
+    "props": {
+      "variant": "提示框的视觉样式变体。",
+      "className": "合并到根元素上的额外 class。"
+    }
+  },
+  "alert-dialog": {
+    "name": "确认弹窗",
+    "description": "中断用户操作并要求明确确认的模态对话框。",
+    "interaction": "点击触发器打开弹窗，通过取消或确认按钮关闭，点击遮罩不会自动关闭。",
+    "props": {
+      "open": "受控的打开状态。",
+      "defaultOpen": "非受控模式下的初始打开状态。",
+      "onOpenChange": "弹窗打开或关闭时触发。"
+    }
+  },
+  "aspect-ratio": {
+    "name": "宽高比容器",
+    "description": "按固定宽高比约束并展示内部内容的容器。",
+    "interaction": "改变容器宽度时，内容会始终保持设定的宽高比例。",
+    "props": {
+      "ratio": "目标宽高比数值，例如 16 / 9。",
+      "className": "合并到根容器上的额外 class。"
+    }
+  },
+  "avatar": {
+    "name": "头像",
+    "description": "用于展示用户头像的圆形图片组件，加载失败时自动回退到占位内容。",
+    "interaction": "图片加载成功时显示头像，否则显示缩写占位，支持多尺寸、状态角标和堆叠分组。",
+    "props": {
+      "size": "头像的尺寸预设。",
+      "className": "合并到根元素上的额外 class。"
+    }
+  },
+  "badge": {
+    "name": "徽章",
+    "description": "用于突出状态、分类或元信息的紧凑标签。",
+    "interaction": "支持默认、次要、危险、描边、幽灵和链接等多种视觉变体。",
+    "props": {
+      "variant": "徽章的视觉样式。",
+      "asChild": "将样式直接合并到子元素上渲染。"
+    }
+  },
+  "breadcrumb": {
+    "name": "面包屑",
+    "description": "以层级链接形式展示当前页面所在路径的导航组件。",
+    "interaction": "点击上级链接返回对应层级，支持省略号折叠中间路径。",
+    "props": {
+      "asChild": "用于 BreadcrumbLink，可包裹路由链接组件。",
+      "className": "合并到根 nav 元素上的额外 class。"
+    }
+  },
+  "button": {
+    "name": "按钮",
+    "description": "提供多种视觉变体与尺寸规格的基础按钮组件。",
+    "interaction": "支持鼠标点击与键盘触发，提供默认、描边、次要、幽灵、危险和链接样式。",
+    "props": {
+      "variant": "按钮的视觉样式变体。",
+      "size": "高度与内边距规格，含方形图标按钮尺寸。",
+      "asChild": "将按钮样式直接合并到子元素上，而不额外渲染 button 标签。"
+    }
+  },
+  "button-group": {
+    "name": "按钮组",
+    "description": "将一组相关按钮无缝拼接在一起的容器组件。",
+    "interaction": "支持水平或垂直方向拼接按钮，并可插入分隔线或文本前缀。",
+    "props": {
+      "orientation": "按钮拼接的排列方向。",
+      "className": "合并到容器上的额外 class。"
+    }
+  },
+  "card": {
+    "name": "卡片",
+    "description": "包含标题区、操作区、内容区和底部的结构化卡片容器。",
+    "interaction": "可自由组合标题、描述、右上角操作、正文内容和底部操作栏。",
+    "props": {
+      "className": "合并到卡片根元素上的额外 class。"
+    }
+  },
+  "checkbox": {
+    "name": "复选框",
+    "description": "支持选中、未选中和半选状态的复选框控件。",
+    "interaction": "点击或按空格键切换勾选状态，支持受控、非受控和半选状态。",
+    "props": {
+      "checked": "受控的选中状态。",
+      "defaultChecked": "非受控模式下的初始选中状态。",
+      "onCheckedChange": "勾选状态变化时触发。",
+      "disabled": "禁用交互。"
+    }
+  },
+  "collapsible": {
+    "name": "折叠面板",
+    "description": "用于展开和收起单个内容区域的折叠容器。",
+    "interaction": "点击触发器即可展开或隐藏折叠内容。",
+    "props": {
+      "open": "受控的展开状态。",
+      "defaultOpen": "非受控模式下的初始展开状态。",
+      "onOpenChange": "展开状态变化时触发。"
+    }
+  },
+  "context-menu": {
+    "name": "右键菜单",
+    "description": "在触发区域点击鼠标右键时于光标位置弹出的上下文菜单。",
+    "interaction": "在目标区域右键打开菜单，点击菜单项、点击外部区域或按 Escape 关闭。",
+    "props": {
+      "inset": "缩进菜单项或标签以与勾选图标对齐。",
+      "variant": "菜单项的视觉样式。"
+    }
+  },
+  "dialog": {
+    "name": "对话框",
+    "description": "覆盖在页面之上的模态窗口，用于承载聚焦任务或表单。",
+    "interaction": "点击触发器打开对话框，可通过关闭按钮、点击遮罩或按 Escape 关闭。",
+    "props": {
+      "open": "受控的打开状态。",
+      "defaultOpen": "非受控模式下的初始打开状态。",
+      "onOpenChange": "对话框打开或关闭时触发。",
+      "showCloseButton": "控制 DialogContent 右上角是否显示关闭按钮。"
+    }
+  },
+  "drawer": {
+    "name": "抽屉",
+    "description": "基于 Vaul 的触控友好型滑出抽屉面板。",
+    "interaction": "点击触发器滑出抽屉，支持拖拽手柄或点击遮罩关闭。",
+    "props": {
+      "open": "受控的打开状态。",
+      "onOpenChange": "抽屉打开或关闭时触发。",
+      "direction": "抽屉滑出的屏幕边缘方向。"
+    }
+  },
+  "dropdown-menu": {
+    "name": "下拉菜单",
+    "description": "锚定在触发按钮上的操作与选项下拉菜单。",
+    "interaction": "点击按钮展开或收起菜单，支持普通操作项、复选项、单选组、分组标签与快捷键提示。",
+    "props": {
+      "open": "受控的展开状态。",
+      "onOpenChange": "菜单展开或收起时触发。",
+      "align": "DropdownMenuContent 的水平对齐方式。"
+    }
+  },
+  "empty": {
+    "name": "空状态",
+    "description": "用于空列表、无搜索结果或空白视图的居中占位布局。",
+    "interaction": "可组合图标、标题、简短说明和引导操作按钮。",
+    "props": {
+      "variant": "EmptyMedia 的媒体容器样式。",
+      "className": "合并到根容器上的额外 class。"
+    }
+  },
+  "field": {
+    "name": "表单字段",
+    "description": "用于将表单控件与标签、说明文字和错误提示组合排版的布局原语。",
+    "interaction": "支持垂直、水平和响应式排版，可配合 FieldGroup 或 FieldSet 组织完整表单。",
+    "props": {
+      "orientation": "标签与表单控件的排列方向。",
+      "errors": "传递给 FieldError 展示的错误信息列表。"
+    }
+  },
+  "hover-card": {
+    "name": "悬浮卡片",
+    "description": "鼠标悬停或键盘聚焦触发元素时展示的浮层预览卡片。",
+    "interaction": "悬停或聚焦触发元素后延迟弹出预览卡片，移开后自动收起。",
+    "props": {
+      "openDelay": "悬停后展开卡片的延迟毫秒数。",
+      "closeDelay": "移开后关闭卡片的延迟毫秒数。",
+      "align": "HoverCardContent 的水平对齐方式。"
+    }
+  },
+  "input": {
+    "name": "输入框",
+    "description": "支持聚焦、禁用、文件选择和校验失败状态的基础文本输入框。",
+    "interaction": "支持文本输入与文件选择，键盘聚焦时显示焦点环，设置 aria-invalid 时切换错误边框。",
+    "props": {
+      "type": "原生 HTML input 的 type 属性。",
+      "placeholder": "为空时显示的占位文本。",
+      "disabled": "禁用输入并降低透明度。"
+    }
+  },
+  "input-group": {
+    "name": "输入框组",
+    "description": "将输入框或文本域与前后缀图标、文本和按钮组合在同一边框内的容器。",
+    "interaction": "点击任意前后缀区域即可聚焦内部输入框，聚焦时整个组合容器统一高亮。",
+    "props": {
+      "align": "InputGroupAddon 在组合容器中的位置。",
+      "size": "InputGroupButton 的尺寸预设。"
+    }
+  },
+  "item": {
+    "name": "列表项",
+    "description": "用于展示图标或缩略图、标题、描述及尾部操作的通用列表行组件。",
+    "interaction": "可在 ItemGroup 中组合使用，支持默认、描边和柔和背景样式及分隔线。",
+    "props": {
+      "variant": "列表项的外观样式。",
+      "size": "内边距与间距密度。",
+      "asChild": "以子元素（如链接）作为根节点渲染。"
+    }
+  },
+  "kbd": {
+    "name": "快捷键",
+    "description": "以紧凑键帽形式展示键盘按键与快捷键组合。",
+    "interaction": "可在 KbdGroup 中组合多个按键，清晰展示组合快捷键。",
+    "props": {
+      "className": "合并到 kbd 元素上的额外 class。"
+    }
+  },
+  "label": {
+    "name": "标签",
+    "description": "与表单输入或控件关联的无障碍标签组件。",
+    "interaction": "点击标签可聚焦或切换对应的表单控件。",
+    "props": {
+      "htmlFor": "关联表单控件的 ID。",
+      "className": "合并到 label 元素上的额外 class。"
+    }
+  },
+  "native-select": {
+    "name": "原生选择器",
+    "description": "统一样式并带下拉箭头的原生 HTML select 选择器。",
+    "interaction": "点击或使用键盘方向键，通过浏览器原生下拉菜单选择选项。",
+    "props": {
+      "size": "选择器的高度预设。",
+      "disabled": "禁用选择器。"
+    }
+  },
+  "pagination": {
+    "name": "分页",
+    "description": "用于在多页列表或表格之间切换页码的分页导航组件。",
+    "interaction": "点击页码或上一页、下一页按钮切换页面。",
+    "props": {
+      "isActive": "在 PaginationLink 上标记当前激活页。",
+      "size": "传递给 PaginationLink 的按钮尺寸。"
+    }
+  },
+  "popover": {
+    "name": "弹出层",
+    "description": "锚定在触发元素附近的浮层面板，用于展示丰富内容或小型表单。",
+    "interaction": "点击触发元素打开或关闭浮层，点击外部或按 Escape 关闭。",
+    "props": {
+      "open": "受控的打开状态。",
+      "onOpenChange": "弹出层打开或关闭时触发。",
+      "align": "PopoverContent 的水平对齐方式。",
+      "side": "相对触发元素的上下位置。"
+    }
+  },
+  "progress": {
+    "name": "进度条",
+    "description": "用于展示任务完成比例的线性进度指示条。",
+    "interaction": "更新 value 属性（0 到 max 之间）即可平滑推进进度条。",
+    "props": {
+      "value": "当前进度值。",
+      "max": "代表 100% 完成的最大值。"
+    }
+  },
+  "radio-group": {
+    "name": "单选框组",
+    "description": "一组互斥的单选控件，同一时间只能选中一项。",
+    "interaction": "点击任意选项或使用键盘方向键在单选项之间切换。",
+    "props": {
+      "value": "受控的当前选中值。",
+      "defaultValue": "非受控模式下的初始选中值。",
+      "onValueChange": "选中项变化时触发。",
+      "disabled": "禁用整组单选项。"
+    }
+  },
+  "scroll-area": {
+    "name": "滚动区域",
+    "description": "带有简洁统一滚动条样式的可滚动容器组件。",
+    "interaction": "在固定尺寸区域内上下或左右滚动内容，不破坏外部布局。",
+    "props": {
+      "className": "用于设置滚动容器的高度、宽度及边框样式。"
+    }
+  },
+  "select": {
+    "name": "选择器",
+    "description": "带自定义弹出列表的单选下拉选择器组件。",
+    "interaction": "点击触发按钮展开选项列表，点击任意选项完成选择，或按 Escape 关闭。",
+    "props": {
+      "value": "受控的当前选中值。",
+      "defaultValue": "非受控模式下的初始选中值。",
+      "onValueChange": "选中新选项时触发。",
+      "disabled": "禁用选择器。"
+    }
+  },
+  "separator": {
+    "name": "分隔线",
+    "description": "在视觉或语义上分隔相邻内容区域的线条组件。",
+    "interaction": "支持水平或垂直方向的细线分隔。",
+    "props": {
+      "orientation": "分隔线的排列方向。",
+      "decorative": "为 true 时仅作视觉装饰，不暴露给屏幕阅读器。"
+    }
+  },
+  "sheet": {
+    "name": "侧边抽屉",
+    "description": "可从屏幕任意边缘滑出的模态侧边面板。",
+    "interaction": "点击触发器从指定边缘弹出面板，可通过关闭按钮、点击遮罩或按 Escape 关闭。",
+    "props": {
+      "open": "受控的打开状态。",
+      "onOpenChange": "面板打开或关闭时触发。",
+      "side": "SheetContent 滑出的屏幕边缘。"
+    }
+  },
+  "skeleton": {
+    "name": "骨架屏",
+    "description": "内容加载期间用于占位的脉动动画区块。",
+    "interaction": "通过宽高和圆角 class 自由匹配目标内容的布局形态。",
+    "props": {
+      "className": "控制占位块的宽高与圆角样式。"
+    }
+  },
+  "slider": {
+    "name": "滑块",
+    "description": "沿轨道拖动以选择单个数值或数值区间的滑块控件。",
+    "interaction": "点击或沿轨道拖动滑块，也可聚焦后用方向键、Home、End 或翻页键微调。",
+    "props": {
+      "value": "受控的滑块数值数组。",
+      "defaultValue": "非受控模式下的初始数值数组。",
+      "onValueChange": "滑块数值变化时触发。",
+      "min": "允许的最小值。",
+      "max": "允许的最大值。",
+      "step": "每次调整的步进值。"
+    }
+  },
+  "spinner": {
+    "name": "加载指示器",
+    "description": "表示正在加载或处理中的旋转加载图标。",
+    "interaction": "遵循 prefers-reduced-motion 设置，并自带 status 无障碍角色。",
+    "props": {
+      "className": "控制加载图标的尺寸与颜色。"
+    }
+  },
+  "switch": {
+    "name": "开关",
+    "description": "用于在开启与关闭两种状态之间切换的开关控件。",
+    "interaction": "点击或按空格键在开启和关闭之间切换。",
+    "props": {
+      "checked": "受控的开关状态。",
+      "defaultChecked": "非受控模式下的初始状态。",
+      "onCheckedChange": "开关状态变化时触发。",
+      "size": "轨道与滑块的尺寸预设。"
+    }
+  },
+  "table": {
+    "name": "表格",
+    "description": "包含表头、表体、表尾和标题的响应式数据表格组件集。",
+    "interaction": "悬停行时柔和强调，在窄视口下自动支持横向滚动。",
+    "props": {
+      "className": "合并到 table 元素上的额外 class。"
+    }
+  },
+  "tabs": {
+    "name": "选项卡",
+    "description": "通过选项卡标签页在多个内容面板之间切换的组件。",
+    "interaction": "点击标签或使用左右方向键、Home 和 End 键在面板间切换。",
+    "props": {
+      "value": "受控的当前激活选项卡值。",
+      "defaultValue": "非受控模式下的初始激活值。",
+      "onValueChange": "激活选项卡变化时触发。",
+      "variant": "TabsList 的外观样式。"
+    }
+  },
+  "textarea": {
+    "name": "文本域",
+    "description": "支持聚焦、禁用与校验状态的多行文本输入框。",
+    "interaction": "支持多行输入、自适应内容高度以及清晰的聚焦反馈。",
+    "props": {
+      "placeholder": "为空时显示的占位文本。",
+      "disabled": "禁用编辑。"
+    }
+  },
+  "toggle": {
+    "name": "切换按钮",
+    "description": "具备按下与未按下两种状态的切换按钮。",
+    "interaction": "点击即可在按下与取消按下状态间切换。",
+    "props": {
+      "pressed": "受控的按下状态。",
+      "defaultPressed": "非受控模式下的初始按下状态。",
+      "onPressedChange": "按下状态变化时触发。",
+      "variant": "切换按钮的视觉样式。",
+      "size": "按钮的尺寸预设。"
+    }
+  },
+  "toggle-group": {
+    "name": "切换按钮组",
+    "description": "支持单选或多选模式的一组切换按钮。",
+    "interaction": "点击按钮在组内切换单项或多项激活状态。",
+    "props": {
+      "type": "控制单选或多选模式。",
+      "value": "受控的当前激活值。",
+      "defaultValue": "非受控模式下的初始激活值。",
+      "onValueChange": "选中状态变化时触发。",
+      "variant": "应用到所有子按钮的视觉样式。"
+    }
+  },
+  "tooltip": {
+    "name": "文字提示",
+    "description": "鼠标悬停或聚焦元素时显示的紧凑文字提示浮层。",
+    "interaction": "悬停或聚焦触发元素后显示提示文本，支持上下左右四个方向。",
+    "props": {
+      "delayDuration": "显示提示前的延迟毫秒数。",
+      "side": "TooltipContent 相对触发元素的位置。"
+    }
   }
 }

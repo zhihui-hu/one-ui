@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "progress",
+  "title": "Progress",
+  "description": "Displays an indicator showing the completion progress of a task.",
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "components/ui/progress.tsx",
+      "content": "import * as React from \"react\";\nimport { cn } from \"@/lib/utils\";\n\nfunction Progress({\n  className,\n  value = 0,\n  max = 100,\n  ...props\n}: React.ComponentProps<\"div\"> & {\n  value?: number | null;\n  max?: number;\n}) {\n  const safeMax = max > 0 ? max : 100;\n  const clamped = Math.min(safeMax, Math.max(0, value ?? 0));\n  const percent = (clamped / safeMax) * 100;\n\n  return (\n    <div\n      role=\"progressbar\"\n      aria-valuemin={0}\n      aria-valuemax={safeMax}\n      aria-valuenow={value ?? undefined}\n      data-slot=\"progress\"\n      className={cn(\n        \"relative h-2 w-full overflow-hidden rounded-full bg-primary/20\",\n        className,\n      )}\n      {...props}\n    >\n      <div\n        data-slot=\"progress-indicator\"\n        className=\"h-full w-full flex-1 bg-primary motion-safe:transition-transform\"\n        style={{ transform: `translateX(-${100 - percent}%)` }}\n      />\n    </div>\n  );\n}\n\nexport { Progress };\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}
