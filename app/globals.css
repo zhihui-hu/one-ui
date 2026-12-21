@@ -446,12 +446,12 @@ html[data-record] [data-chrome] {
 @keyframes t-modal-in {
   from {
     opacity: 0;
-    transform: translate(-50%, -50%) scale(0.96);
+    transform: scale(0.96);
     filter: blur(var(--t-blur));
   }
   to {
     opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
+    transform: scale(1);
     filter: blur(0);
   }
 }
@@ -459,12 +459,12 @@ html[data-record] [data-chrome] {
 @keyframes t-modal-out {
   from {
     opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
+    transform: scale(1);
     filter: blur(0);
   }
   to {
     opacity: 0;
-    transform: translate(-50%, -50%) scale(0.97);
+    transform: scale(0.97);
     filter: blur(var(--t-blur-sm));
   }
 }
@@ -651,6 +651,24 @@ html[data-record] [data-chrome] {
   animation: t-modal-out var(--t-dur-fast) var(--t-ease-in) both;
 }
 
+.t-dialog-responsive-in {
+  animation: t-modal-in var(--t-dur-modal) var(--t-ease-out) both;
+}
+
+.t-dialog-responsive-out {
+  animation: t-modal-out var(--t-dur-fast) var(--t-ease-in) both;
+}
+
+@media (max-width: 639px) {
+  .t-dialog-responsive-in {
+    animation: t-sheet-bottom-in 280ms var(--t-ease-out) both;
+  }
+
+  .t-dialog-responsive-out {
+    animation: t-sheet-bottom-out 160ms var(--t-ease-in) both;
+  }
+}
+
 .t-popover-in {
   animation: t-popover-in var(--t-dur-base) var(--t-ease-out) both;
 }
@@ -705,6 +723,8 @@ html[data-record] [data-chrome] {
   .t-overlay-out,
   .t-modal-in,
   .t-modal-out,
+  .t-dialog-responsive-in,
+  .t-dialog-responsive-out,
   .t-popover-in,
   .t-popover-out,
   .t-popover-top-in,

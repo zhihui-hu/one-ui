@@ -800,7 +800,8 @@
       "open": "Controlled open state.",
       "defaultOpen": "Initial open state for uncontrolled usage.",
       "onOpenChange": "Called whenever the dialog opens or closes.",
-      "showCloseButton": "Toggles the top-right close icon on DialogContent."
+      "showCloseButton": "Toggles the top-right close icon on DialogContent.",
+      "responsive": "Renders as a bottom sheet on small viewports and a centered modal on desktop."
     }
   },
   "drawer": {

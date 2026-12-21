@@ -158,9 +158,11 @@ function DialogContent({
   className,
   children,
   showCloseButton = true,
+  responsive = true,
   ...props
 }: React.ComponentProps<"div"> & {
   showCloseButton?: boolean;
+  responsive?: boolean;
 }) {
   const { open, setOpen, titleId, descriptionId } = useDialog();
 
@@ -168,31 +170,56 @@ function DialogContent({
     <DialogPortal>
       <DialogOverlay />
       <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        aria-describedby={descriptionId}
-        data-slot="dialog-content"
-        data-state={open ? "open" : "closed"}
+        data-slot="dialog-positioner"
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-2xl border border-black/[0.08] bg-background p-6 shadow-[0_16px_48px_rgba(0,0,0,0.16)] ring-1 ring-black/[0.04] sm:max-w-lg dark:border-white/[0.1] dark:shadow-[0_16px_48px_rgba(0,0,0,0.6)] dark:ring-white/[0.08]",
-          open ? "t-modal-in" : "t-modal-out pointer-events-none",
-          className,
+          "pointer-events-none fixed inset-0 z-50 flex justify-center",
+          responsive ? "items-end p-0 sm:items-center sm:p-4" : "items-center p-4",
         )}
-        {...props}
       >
-        {children}
-        {showCloseButton ? (
-          <button
-            type="button"
-            data-slot="dialog-close"
-            onClick={() => setOpen(false)}
-            className="absolute top-4 right-4 rounded-xs opacity-70 ring-offset-background motion-safe:transition-opacity hover:opacity-100 focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
-          >
-            <XIcon />
-            <span className="sr-only">Close</span>
-          </button>
-        ) : null}
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={titleId}
+          aria-describedby={descriptionId}
+          data-slot="dialog-content"
+          data-state={open ? "open" : "closed"}
+          data-responsive={responsive ? "true" : undefined}
+          className={cn(
+            "pointer-events-auto relative grid max-h-[85dvh] w-full gap-4 overflow-y-auto border border-black/[0.08] bg-background shadow-[0_16px_48px_rgba(0,0,0,0.16)] ring-1 ring-black/[0.04] dark:border-white/[0.1] dark:shadow-[0_16px_48px_rgba(0,0,0,0.6)] dark:ring-white/[0.08]",
+            responsive
+              ? "rounded-t-[24px] rounded-b-none border-x-0 border-b-0 px-5 pt-3 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:max-w-lg sm:rounded-2xl sm:border sm:p-6"
+              : "max-w-lg rounded-2xl p-6",
+            open
+              ? responsive
+                ? "t-dialog-responsive-in"
+                : "t-modal-in"
+              : responsive
+                ? "t-dialog-responsive-out pointer-events-none"
+                : "t-modal-out pointer-events-none",
+            className,
+          )}
+          {...props}
+        >
+          {responsive ? (
+            <div
+              aria-hidden="true"
+              data-slot="dialog-handle"
+              className="mx-auto mb-1 h-1.5 w-10 shrink-0 rounded-full bg-muted-foreground/25 sm:hidden"
+            />
+          ) : null}
+          {children}
+          {showCloseButton ? (
+            <button
+              type="button"
+              data-slot="dialog-close"
+              onClick={() => setOpen(false)}
+              className="absolute top-4 right-4 rounded-xs opacity-70 ring-offset-background motion-safe:transition-opacity hover:opacity-100 focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
+            >
+              <XIcon />
+              <span className="sr-only">Close</span>
+            </button>
+          ) : null}
+        </div>
       </div>
     </DialogPortal>
   );
@@ -371,27 +398,58 @@ function AlertDialogOverlay({
 
 function AlertDialogContent({
   className,
+  children,
+  responsive = true,
   ...props
-}: React.ComponentProps<"div">) {
+}: React.ComponentProps<"div"> & {
+  responsive?: boolean;
+}) {
   const { open, titleId, descriptionId } = useAlertDialog();
 
   return (
     <AlertDialogPortal>
       <AlertDialogOverlay />
       <div
-        role="alertdialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        aria-describedby={descriptionId}
-        data-slot="alert-dialog-content"
-        data-state={open ? "open" : "closed"}
+        data-slot="alert-dialog-positioner"
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-2xl border border-black/[0.08] bg-background p-6 shadow-[0_16px_48px_rgba(0,0,0,0.16)] ring-1 ring-black/[0.04] sm:max-w-lg dark:border-white/[0.1] dark:shadow-[0_16px_48px_rgba(0,0,0,0.6)] dark:ring-white/[0.08]",
-          open ? "t-modal-in" : "t-modal-out pointer-events-none",
-          className,
+          "pointer-events-none fixed inset-0 z-50 flex justify-center",
+          responsive ? "items-end p-0 sm:items-center sm:p-4" : "items-center p-4",
         )}
-        {...props}
-      />
+      >
+        <div
+          role="alertdialog"
+          aria-modal="true"
+          aria-labelledby={titleId}
+          aria-describedby={descriptionId}
+          data-slot="alert-dialog-content"
+          data-state={open ? "open" : "closed"}
+          data-responsive={responsive ? "true" : undefined}
+          className={cn(
+            "pointer-events-auto relative grid max-h-[85dvh] w-full gap-4 overflow-y-auto border border-black/[0.08] bg-background shadow-[0_16px_48px_rgba(0,0,0,0.16)] ring-1 ring-black/[0.04] dark:border-white/[0.1] dark:shadow-[0_16px_48px_rgba(0,0,0,0.6)] dark:ring-white/[0.08]",
+            responsive
+              ? "rounded-t-[24px] rounded-b-none border-x-0 border-b-0 px-5 pt-3 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:max-w-lg sm:rounded-2xl sm:border sm:p-6"
+              : "max-w-lg rounded-2xl p-6",
+            open
+              ? responsive
+                ? "t-dialog-responsive-in"
+                : "t-modal-in"
+              : responsive
+                ? "t-dialog-responsive-out pointer-events-none"
+                : "t-modal-out pointer-events-none",
+            className,
+          )}
+          {...props}
+        >
+          {responsive ? (
+            <div
+              aria-hidden="true"
+              data-slot="alert-dialog-handle"
+              className="mx-auto mb-1 h-1.5 w-10 shrink-0 rounded-full bg-muted-foreground/25 sm:hidden"
+            />
+          ) : null}
+          {children}
+        </div>
+      </div>
     </AlertDialogPortal>
   );
 }

@@ -800,7 +800,8 @@
       "open": "受控的打开状态。",
       "defaultOpen": "非受控模式下的初始打开状态。",
       "onOpenChange": "对话框打开或关闭时触发。",
-      "showCloseButton": "控制 DialogContent 右上角是否显示关闭按钮。"
+      "showCloseButton": "控制 DialogContent 右上角是否显示关闭按钮。",
+      "responsive": "默认开启响应式：移动端呈现为底部弹出的抽屉弹窗，桌面端居中显示。"
     }
   },
   "drawer": {

@@ -122,6 +122,7 @@ export const baseComponentSources: ComponentSource[] = [
       { name: "defaultOpen", type: "boolean", default: "false" },
       { name: "onOpenChange", type: "(open: boolean) => void" },
       { name: "showCloseButton", type: "boolean", default: "true" },
+      { name: "responsive", type: "boolean", default: "true" },
     ],
     usage: "import {\n  Dialog,\n  DialogContent,\n  DialogDescription,\n  DialogHeader,\n  DialogTitle,\n  DialogTrigger,\n} from \"@/components/ui/dialog\"\nimport { Button } from \"@/components/ui/button\"\n\nexport function Example() {\n  return (\n    <Dialog>\n      <DialogTrigger asChild>\n        <Button variant=\"outline\">Open dialog</Button>\n      </DialogTrigger>\n      <DialogContent>\n        <DialogHeader>\n          <DialogTitle>Edit profile</DialogTitle>\n          <DialogDescription>Make changes to your account here.</DialogDescription>\n        </DialogHeader>\n      </DialogContent>\n    </Dialog>\n  )\n}",
   },
