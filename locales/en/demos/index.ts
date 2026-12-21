@@ -3,6 +3,7 @@ import animatedcounter from "./animatedcounter.json";
 import appinfo from "./appinfo.json";
 import bouncesidebar from "./bouncesidebar.json";
 import codeblock from "./codeblock.json";
+import contextmeter from "./contextmeter.json";
 import deletebutton from "./deletebutton.json";
 import durationpicker from "./durationpicker.json";
 import emojireaction from "./emojireaction.json";
@@ -17,6 +18,7 @@ import gridreveal from "./gridreveal.json";
 import hooksidebar from "./hooksidebar.json";
 import interactionkit from "./interactionkit.json";
 import liquidglass from "./liquidglass.json";
+import liquidtoggle from "./liquidtoggle.json";
 import matrixorb from "./matrixorb.json";
 import modelpicker from "./modelpicker.json";
 import notificationbell from "./notificationbell.json";
@@ -41,6 +43,7 @@ const demos = {
   appinfo,
   bouncesidebar,
   codeblock,
+  contextmeter,
   deletebutton,
   durationpicker,
   emojireaction,
@@ -55,6 +58,7 @@ const demos = {
   hooksidebar,
   interactionkit,
   liquidglass,
+  liquidtoggle,
   matrixorb,
   modelpicker,
   notificationbell,
