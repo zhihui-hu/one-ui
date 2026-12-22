@@ -1,0 +1,17 @@
+{
+  "reset": "Restore full context",
+  "labels": {
+    "title": "Context window",
+    "of": "of",
+    "compact": "Compact",
+    "bar": "Bar",
+    "field": "Field"
+  },
+  "segments": {
+    "chat": "Chat",
+    "files": "Files",
+    "tools": "Tools",
+    "system": "System",
+    "memory": "Memory"
+  }
+}

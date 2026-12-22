@@ -5,12 +5,15 @@ import type { ComponentProps } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
 
+export type GridRevealVariant = "grid" | "glass";
+
 export type GridRevealProps = Omit<ComponentProps<"div">, "children"> & {
   src?: string | null;
   alt?: string;
   progress?: number;
   aspect?: number;
   caption?: string;
+  variant?: GridRevealVariant;
   estimatedDuration?: number;
   onRevealComplete?: () => void;
   onError?: () => void;
@@ -395,6 +398,7 @@ export function GridReveal({
   progress,
   aspect = 1,
   caption,
+  variant = "grid",
   estimatedDuration = 6000,
   onRevealComplete,
   onError,
@@ -631,6 +635,30 @@ export function GridReveal({
           ? { role: "img", "aria-label": alt }
           : { "aria-hidden": true })}
       />
+
+      {variant === "glass" ? (
+        <motion.div
+          aria-hidden="true"
+          data-slot="grid-reveal-glass"
+          className="pointer-events-none absolute inset-0"
+          initial={false}
+          animate={{
+            opacity: finished ? 0 : 1,
+            backdropFilter: finished || reduce ? "blur(0px)" : "blur(18px)",
+          }}
+          transition={
+            reduce
+              ? { duration: 0 }
+              : { duration: 0.55, ease: [0.22, 1, 0.36, 1] }
+          }
+          style={{
+            WebkitBackdropFilter:
+              finished || reduce ? "blur(0px)" : "blur(18px)",
+            background:
+              "radial-gradient(120% 90% at 20% 15%, rgba(255,255,255,0.22), rgba(255,255,255,0.04) 55%, rgba(0,0,0,0.06) 100%)",
+          }}
+        />
+      ) : null}
 
       {caption ? (
         <motion.div

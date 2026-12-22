@@ -1,0 +1,17 @@
+{
+  "reset": "恢复完整上下文",
+  "labels": {
+    "title": "上下文窗口",
+    "of": "/",
+    "compact": "压缩",
+    "bar": "条形",
+    "field": "点阵"
+  },
+  "segments": {
+    "chat": "对话",
+    "files": "文件",
+    "tools": "工具",
+    "system": "系统",
+    "memory": "记忆"
+  }
+}

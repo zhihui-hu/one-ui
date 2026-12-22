@@ -1082,5 +1082,36 @@
       "visibleItems": "Number of rows visible in the wheel viewport.",
       "loop": "Wraps options continuously around the cylinder."
     }
+  },
+  "contextmeter": {
+    "name": "Context Meter",
+    "description": "A context window meter shown as a dot field or stacked bar, with segment highlighting and a ripple compact animation.",
+    "interaction": "Hover any dot, bar slice, or legend chip to isolate that category and roll the readout to its share. Switch between Field and Bar views, or press Compact to squeeze the usage down in a ripple.",
+    "props": {
+      "segments": "Token categories to display, each with an id, label, tokens count, and optional color.",
+      "total": "Total capacity of the context window. Defaults to 200.",
+      "unit": "Unit suffix appended to token values. Defaults to K.",
+      "variant": "Controlled display mode: field or bar.",
+      "defaultVariant": "Initial display mode when uncontrolled. Defaults to field.",
+      "tone": "Uses category colors or stepped monochrome ink. Defaults to color.",
+      "onCompact": "Adds a Compact button that calls this handler when pressed.",
+      "sound": "Plays subtle Web Audio feedback on hover, view switch, and compact. Defaults to false.",
+      "className": "Extra classes merged onto the root element (data-slot=\"context-meter\")."
+    }
+  },
+  "liquidtoggle": {
+    "name": "Liquid Toggle",
+    "description": "A switch whose droplet stretches across the track as it slides between states.",
+    "interaction": "Click or press Space to toggle. The droplet elongates as it crosses the track and snaps back into a circle at the other end.",
+    "props": {
+      "checked": "Controlled checked state of the switch.",
+      "defaultChecked": "Initial checked state when uncontrolled. Defaults to false.",
+      "onCheckedChange": "Called with the next boolean state whenever the switch toggles.",
+      "size": "Track and droplet size: sm, md, or lg. Defaults to md.",
+      "stretch": "How far the trailing droplet lags behind the lead droplet from 0 to 100. Defaults to 45.",
+      "sound": "Plays subtle Web Audio feedback on toggle. Defaults to false.",
+      "disabled": "Prevents interaction and dims the switch. Defaults to false.",
+      "className": "Extra classes merged onto the root button (data-slot=\"liquid-toggle\")."
+    }
   }
 }

@@ -2995,6 +2995,89 @@ export function Example() {
 }`,
   },
   {
+    href: "/components/contextmeter",
+    category: "ai",
+    isNew: true,
+    registry: "context-meter",
+    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/context-meter.tsx`,
+    dependencies: [
+      {
+        name: "motion",
+        icon: createElement(MotionIcon, { className: "h-4 w-4" }),
+      },
+    ],
+    props: [
+      { name: "segments", type: "ContextMeterSegment[]" },
+      { name: "total", type: "number", default: "200" },
+      { name: "unit", type: "string", default: '"K"' },
+      {
+        name: "variant",
+        type: '"field" | "bar"',
+        options: ["field", "bar"],
+      },
+      {
+        name: "defaultVariant",
+        type: '"field" | "bar"',
+        default: '"field"',
+      },
+      {
+        name: "tone",
+        type: '"color" | "mono"',
+        default: '"color"',
+        options: ["color", "mono"],
+      },
+      { name: "onCompact", type: "() => void" },
+      { name: "sound", type: "boolean", default: "false" },
+      { name: "className", type: "string" },
+    ],
+    usage: `import { ContextMeter } from "@/components/ui/context-meter"
+
+export function Example() {
+  return (
+    <ContextMeter
+      total={200}
+      sound
+      onCompact={() => {
+        // shrink conversation tokens
+      }}
+    />
+  )
+}`,
+  },
+  {
+    href: "/components/liquidtoggle",
+    category: "inputs",
+    isNew: true,
+    registry: "liquid-toggle",
+    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/liquid-toggle.tsx`,
+    dependencies: [
+      {
+        name: "motion",
+        icon: createElement(MotionIcon, { className: "h-4 w-4" }),
+      },
+    ],
+    props: [
+      { name: "checked", type: "boolean" },
+      { name: "defaultChecked", type: "boolean", default: "false" },
+      { name: "onCheckedChange", type: "(checked: boolean) => void" },
+      {
+        name: "size",
+        type: '"sm" | "md" | "lg"',
+        default: '"md"',
+        options: ["sm", "md", "lg"],
+      },
+      { name: "stretch", type: "number", default: "45" },
+      { name: "sound", type: "boolean", default: "false" },
+      { name: "disabled", type: "boolean", default: "false" },
+      { name: "className", type: "string" },
+    ],
+    usage: `import { LiquidToggle } from "@/components/ui/liquid-toggle"
+
+export function Example() {
+  return <LiquidToggle defaultChecked sound aria-label="Enable notifications" />
+}`,
+  },
+  {
     href: "/components/glass-switch",
     category: "inputs",
     isNew: true,

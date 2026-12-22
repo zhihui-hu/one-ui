@@ -1082,5 +1082,36 @@
       "visibleItems": "视口中同时可见的行数。",
       "loop": "是否首尾循环滚动。"
     }
+  },
+  "contextmeter": {
+    "name": "上下文计量器",
+    "description": "以点阵或堆叠条展示 AI 上下文窗口占用，支持分类高亮与波纹压缩动效。",
+    "interaction": "悬停任意圆点、色块或图例标签可高亮该分类，并把顶部数字滚动到对应占比。可切换点阵与条形视图，点击压缩会以波纹动画收缩占用。",
+    "props": {
+      "segments": "要展示的 token 分类列表，每项包含 id、label、tokens 和可选的 color。",
+      "total": "上下文窗口总容量。默认为 200。",
+      "unit": "附加在数值后的单位后缀。默认为 K。",
+      "variant": "受控展示模式：field（点阵）或 bar（条形）。",
+      "defaultVariant": "非受控时的初始展示模式。默认为 field。",
+      "tone": "使用分类配色或单色阶梯透明度。默认为 color。",
+      "onCompact": "传入后显示压缩按钮，并在点击时触发回调。",
+      "sound": "开启悬停、切换视图与压缩时的 Web Audio 轻音效反馈。默认为 false。",
+      "className": "合并到根元素（data-slot=\"context-meter\"）上的额外 class。"
+    }
+  },
+  "liquidtoggle": {
+    "name": "液态开关",
+    "description": "滑块在轨道间移动时会像水滴一样拉伸并回弹的开关组件。",
+    "interaction": "点击或按空格键切换状态。圆点跨越轨道时会拉长成液滴形态，到达另一端后回弹成圆形。",
+    "props": {
+      "checked": "受控选中状态。",
+      "defaultChecked": "非受控时的初始选中状态。默认为 false。",
+      "onCheckedChange": "状态切换时触发，参数为新的布尔值。",
+      "size": "轨道与滑块尺寸：sm、md 或 lg。默认为 md。",
+      "stretch": "尾随液滴拉伸程度，范围 0 到 100。默认为 45。",
+      "sound": "开启切换时的 Web Audio 轻音效反馈。默认为 false。",
+      "disabled": "禁用交互并降低开关透明度。默认为 false。",
+      "className": "合并到根按钮元素（data-slot=\"liquid-toggle\"）上的额外 class。"
+    }
   }
 }

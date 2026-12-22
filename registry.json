@@ -1663,6 +1663,56 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "sounds",
+      "type": "registry:lib",
+      "title": "Sounds",
+      "description": "Thirty synthesised Web Audio interface sounds with zero audio files or external dependencies.",
+      "files": [
+        {
+          "path": "lib/sounds.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "context-meter",
+      "type": "registry:ui",
+      "title": "Context Meter",
+      "description": "A context window meter shown as a dot field or stacked bar, with segment highlighting and a ripple compact animation.",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "sounds"
+      ],
+      "files": [
+        {
+          "path": "components/ui/context-meter.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "liquid-toggle",
+      "type": "registry:ui",
+      "title": "Liquid Toggle",
+      "description": "A switch whose droplet stretches across the track as it slides between states.",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "sounds"
+      ],
+      "files": [
+        {
+          "path": "components/ui/liquid-toggle.tsx",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }
