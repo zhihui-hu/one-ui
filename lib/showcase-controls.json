@@ -1,0 +1,756 @@
+[
+  {
+    "slug": "resizable-panels",
+    "component": "ResizablePanels",
+    "category": "layout",
+    "example": "children={[<aside key=\"files\">Files</aside>, <main key=\"editor\">Editor</main>]}",
+    "en": {
+      "name": "Resizable Panels",
+      "description": "A two-pane workspace with a movable divider.",
+      "interaction": "Drag the divider or press the arrow keys. Enter folds or restores the first panel.",
+      "props": {
+        "children": "The two panels in reading order.",
+        "size": "Controlled width of the first panel in percent.",
+        "defaultSize": "Initial percentage and reset target.",
+        "minSize": "Smallest expanded percentage.",
+        "maxSize": "Largest percentage.",
+        "onSizeChange": "Receives the next percentage.",
+        "stacked": "Stack both panels in narrow containers.",
+        "collapsible": "Allow the first panel to fold away.",
+        "lang": "Language for control labels. Defaults to English.",
+        "className": "Additional classes on the root."
+      }
+    },
+    "zh": {
+      "name": "可调分栏",
+      "description": "带可调分隔线的双栏工作区。",
+      "interaction": "拖动分隔线或使用方向键调节宽度。按回车收起或恢复首栏。",
+      "props": {
+        "children": "按顺序排列的两个面板。",
+        "size": "首栏受控宽度，以百分比表示。",
+        "defaultSize": "初始及重置时的宽度百分比。",
+        "minSize": "展开状态下的最小宽度百分比。",
+        "maxSize": "最大宽度百分比。",
+        "onSizeChange": "接收调整后的宽度百分比。",
+        "stacked": "容器较窄时改为上下排列。",
+        "collapsible": "允许收起首栏。",
+        "lang": "控件文字的语言，默认为英文。",
+        "className": "应用于根元素的额外样式类。"
+      }
+    },
+    "props": [
+      {
+        "name": "children",
+        "type": "[ReactNode, ReactNode]"
+      },
+      {
+        "name": "size",
+        "type": "number"
+      },
+      {
+        "name": "defaultSize",
+        "type": "number",
+        "default": "35"
+      },
+      {
+        "name": "minSize",
+        "type": "number",
+        "default": "18"
+      },
+      {
+        "name": "maxSize",
+        "type": "number",
+        "default": "75"
+      },
+      {
+        "name": "onSizeChange",
+        "type": "(size: number) => void"
+      },
+      {
+        "name": "stacked",
+        "type": "boolean",
+        "default": "true"
+      },
+      {
+        "name": "collapsible",
+        "type": "boolean",
+        "default": "true"
+      },
+      {
+        "name": "lang",
+        "type": "\"en\" | \"zh\"",
+        "default": "\"en\""
+      },
+      {
+        "name": "className",
+        "type": "string"
+      }
+    ]
+  },
+  {
+    "slug": "tree-view",
+    "component": "TreeView",
+    "category": "navigation",
+    "example": "paths={[\"notes/intro.md\", \"notes/plan.md\", \"theme.css\"]}",
+    "en": {
+      "name": "Tree View",
+      "description": "A hierarchical navigator for file paths.",
+      "interaction": "Expand a folder and choose a file. Use the arrow keys to navigate, then press Enter to select.",
+      "props": {
+        "paths": "Unique file paths separated by forward slashes.",
+        "value": "Controlled file path.",
+        "defaultValue": "File selected initially.",
+        "onValueChange": "Receives the selected path.",
+        "defaultCollapsed": "Folder paths that start closed.",
+        "renderBadge": "Optional trailing content for each file.",
+        "lang": "Language for control labels. Defaults to English.",
+        "className": "Additional classes on the root."
+      }
+    },
+    "zh": {
+      "name": "文件树",
+      "description": "按文件路径组织的树形导航。",
+      "interaction": "展开目录并选择文件。可用方向键移动，按回车选择。",
+      "props": {
+        "paths": "用正斜杠分隔的唯一文件路径。",
+        "value": "受控的文件路径。",
+        "defaultValue": "初始选中的文件。",
+        "onValueChange": "接收选中的文件路径。",
+        "defaultCollapsed": "初始收起的目录路径。",
+        "renderBadge": "在文件行尾显示的额外内容。",
+        "lang": "控件文字的语言，默认为英文。",
+        "className": "应用于根元素的额外样式类。"
+      }
+    },
+    "props": [
+      {
+        "name": "paths",
+        "type": "readonly string[]"
+      },
+      {
+        "name": "value",
+        "type": "string"
+      },
+      {
+        "name": "defaultValue",
+        "type": "string"
+      },
+      {
+        "name": "onValueChange",
+        "type": "(path: string) => void"
+      },
+      {
+        "name": "defaultCollapsed",
+        "type": "string[]",
+        "default": "[]"
+      },
+      {
+        "name": "renderBadge",
+        "type": "(path: string) => ReactNode"
+      },
+      {
+        "name": "lang",
+        "type": "\"en\" | \"zh\"",
+        "default": "\"en\""
+      },
+      {
+        "name": "className",
+        "type": "string"
+      }
+    ],
+    "dependencies": [
+      "lucide-react"
+    ]
+  },
+  {
+    "slug": "dropzone",
+    "component": "Dropzone",
+    "category": "inputs",
+    "example": "accept=\"image/*,.pdf\" onFiles={(files) => console.log(files.length)}",
+    "en": {
+      "name": "Dropzone",
+      "description": "A local file selector with type and size limits.",
+      "interaction": "Drop files or open the picker. Rejected files show a reason.",
+      "props": {
+        "accept": "Comma-separated extensions and MIME types.",
+        "multiple": "Allow several files at once.",
+        "maxSize": "Maximum number of bytes per file.",
+        "onFiles": "Receives accepted files.",
+        "onReject": "Reports a type, size or count rejection.",
+        "disabled": "Disable dropping and browsing.",
+        "children": "Replace the default prompt.",
+        "lang": "Language for control labels. Defaults to English.",
+        "className": "Additional classes on the root."
+      }
+    },
+    "zh": {
+      "name": "文件拖放区",
+      "description": "支持格式和大小限制的本地文件选择区。",
+      "interaction": "拖入文件或点击选择。拒收的文件会显示原因。",
+      "props": {
+        "accept": "允许的扩展名和 MIME 类型，用逗号分隔。",
+        "multiple": "允许一次选择多个文件。",
+        "maxSize": "单个文件的最大字节数。",
+        "onFiles": "接收符合要求的文件。",
+        "onReject": "报告格式、大小或数量不符的文件。",
+        "disabled": "停用拖放和点击选择。",
+        "children": "替换默认提示内容。",
+        "lang": "控件文字的语言，默认为英文。",
+        "className": "应用于根元素的额外样式类。"
+      }
+    },
+    "props": [
+      {
+        "name": "accept",
+        "type": "string"
+      },
+      {
+        "name": "multiple",
+        "type": "boolean",
+        "default": "true"
+      },
+      {
+        "name": "maxSize",
+        "type": "number"
+      },
+      {
+        "name": "onFiles",
+        "type": "(files: File[]) => void"
+      },
+      {
+        "name": "onReject",
+        "type": "(file: File, reason: FileRejection) => void"
+      },
+      {
+        "name": "disabled",
+        "type": "boolean"
+      },
+      {
+        "name": "children",
+        "type": "ReactNode"
+      },
+      {
+        "name": "lang",
+        "type": "\"en\" | \"zh\"",
+        "default": "\"en\""
+      },
+      {
+        "name": "className",
+        "type": "string"
+      }
+    ],
+    "dependencies": [
+      "lucide-react"
+    ]
+  },
+  {
+    "slug": "filter-chips",
+    "component": "FilterChips",
+    "category": "inputs",
+    "example": "options={[{ value: \"image\", label: \"Images\" }, { value: \"video\", label: \"Video\" }]}",
+    "en": {
+      "name": "Filter Chips",
+      "description": "A group of independent filter choices.",
+      "interaction": "Press a chip to toggle it. The checkmark replaces the plus without shifting nearby labels.",
+      "props": {
+        "options": "Available values, labels and disabled states.",
+        "value": "Controlled selection.",
+        "defaultValue": "Initial values.",
+        "onValueChange": "Receives the updated list.",
+        "className": "Additional classes on the root."
+      }
+    },
+    "zh": {
+      "name": "筛选标签",
+      "description": "可同时选中多项的筛选标签组。",
+      "interaction": "点击标签切换状态。勾号原位替换加号，相邻标签保持不动。",
+      "props": {
+        "options": "选项的值、文字及禁用状态。",
+        "value": "受控值列表。",
+        "defaultValue": "初始值列表。",
+        "onValueChange": "接收更新后的列表。",
+        "className": "应用于根元素的额外样式类。"
+      }
+    },
+    "props": [
+      {
+        "name": "options",
+        "type": "FilterOption[]"
+      },
+      {
+        "name": "value",
+        "type": "string[]"
+      },
+      {
+        "name": "defaultValue",
+        "type": "string[]",
+        "default": "[]"
+      },
+      {
+        "name": "onValueChange",
+        "type": "(value: string[]) => void"
+      },
+      {
+        "name": "className",
+        "type": "string"
+      }
+    ],
+    "dependencies": [
+      "lucide-react"
+    ]
+  },
+  {
+    "slug": "tag-input",
+    "component": "TagInput",
+    "category": "inputs",
+    "example": "defaultValue={[\"One UI\", \"React\"]} limit={6}",
+    "en": {
+      "name": "Tag Input",
+      "description": "An editable list of text tags.",
+      "interaction": "Press Enter or paste a comma-separated list. Remove a tag with its close button or press Backspace in an empty field.",
+      "props": {
+        "value": "Controlled selection.",
+        "defaultValue": "Initial values.",
+        "onValueChange": "Receives the updated list.",
+        "limit": "Maximum number of tags.",
+        "placeholder": "Hint in the text field.",
+        "name": "Form field name shared by the tags.",
+        "disabled": "Prevent edits.",
+        "lang": "Language for control labels. Defaults to English.",
+        "className": "Additional classes on the root."
+      }
+    },
+    "zh": {
+      "name": "标签输入框",
+      "description": "可编辑的文本标签列表。",
+      "interaction": "按回车添加标签，或粘贴逗号分隔的列表。点击关闭按钮移除标签，输入为空时也可按退格删除末项。",
+      "props": {
+        "value": "受控值列表。",
+        "defaultValue": "初始值列表。",
+        "onValueChange": "接收更新后的列表。",
+        "limit": "标签数量上限。",
+        "placeholder": "输入框占位提示。",
+        "name": "提交表单时各标签使用的字段名。",
+        "disabled": "禁止编辑。",
+        "lang": "控件文字的语言，默认为英文。",
+        "className": "应用于根元素的额外样式类。"
+      }
+    },
+    "props": [
+      {
+        "name": "value",
+        "type": "string[]"
+      },
+      {
+        "name": "defaultValue",
+        "type": "string[]",
+        "default": "[]"
+      },
+      {
+        "name": "onValueChange",
+        "type": "(value: string[]) => void"
+      },
+      {
+        "name": "limit",
+        "type": "number"
+      },
+      {
+        "name": "placeholder",
+        "type": "string"
+      },
+      {
+        "name": "name",
+        "type": "string"
+      },
+      {
+        "name": "disabled",
+        "type": "boolean"
+      },
+      {
+        "name": "lang",
+        "type": "\"en\" | \"zh\"",
+        "default": "\"en\""
+      },
+      {
+        "name": "className",
+        "type": "string"
+      }
+    ],
+    "dependencies": [
+      "lucide-react"
+    ]
+  },
+  {
+    "slug": "date-range-picker",
+    "component": "DateRangePicker",
+    "category": "inputs",
+    "example": "defaultValue={{ start: \"2027-05-10\", end: \"2027-05-14\" }}",
+    "en": {
+      "name": "Date Range Picker",
+      "description": "A monthly calendar for selecting a date interval.",
+      "interaction": "Pick a start day, point to preview the range and pick an end day. Page Up and Page Down switch months.",
+      "props": {
+        "value": "Controlled start and optional end as YYYY-MM-DD.",
+        "defaultValue": "Initial range.",
+        "onValueChange": "Receives a partial range, a complete range or null.",
+        "min": "Earliest selectable day in YYYY-MM-DD.",
+        "max": "Latest selectable day in YYYY-MM-DD.",
+        "lang": "Language for control labels. Defaults to English.",
+        "className": "Additional classes on the root."
+      }
+    },
+    "zh": {
+      "name": "日期范围",
+      "description": "用于选择日期区间的月历。",
+      "interaction": "选定起点后，移动指针预览区间，再选择终点。Page Up 和 Page Down 可切换月份。",
+      "props": {
+        "value": "受控的起始日和可选结束日，格式为 YYYY-MM-DD。",
+        "defaultValue": "初始日期范围。",
+        "onValueChange": "接收起始日、完整区间或清空后的 null。",
+        "min": "最早可选日期，格式为 YYYY-MM-DD。",
+        "max": "最晚可选日期，格式为 YYYY-MM-DD。",
+        "lang": "控件文字的语言，默认为英文。",
+        "className": "应用于根元素的额外样式类。"
+      }
+    },
+    "props": [
+      {
+        "name": "value",
+        "type": "DateRange | null"
+      },
+      {
+        "name": "defaultValue",
+        "type": "DateRange | null",
+        "default": "null"
+      },
+      {
+        "name": "onValueChange",
+        "type": "(value: DateRange | null) => void"
+      },
+      {
+        "name": "min",
+        "type": "string"
+      },
+      {
+        "name": "max",
+        "type": "string"
+      },
+      {
+        "name": "lang",
+        "type": "\"en\" | \"zh\"",
+        "default": "\"en\""
+      },
+      {
+        "name": "className",
+        "type": "string"
+      }
+    ],
+    "dependencies": [
+      "lucide-react"
+    ]
+  },
+  {
+    "slug": "time-picker",
+    "component": "TimePicker",
+    "category": "inputs",
+    "example": "defaultValue={585} step={15}",
+    "en": {
+      "name": "Time Picker",
+      "description": "A horizontal ruler for choosing a time of day.",
+      "interaction": "Drag the ruler and release to settle on a tick. Arrow keys move one step and Page Up or Page Down moves an hour.",
+      "props": {
+        "value": "Controlled minutes since midnight.",
+        "defaultValue": "Initial minutes since midnight.",
+        "step": "Minutes between ticks.",
+        "hour12": "Use a 12-hour clock.",
+        "onValueChange": "Receives the selected minute.",
+        "lang": "Language for control labels. Defaults to English.",
+        "className": "Additional classes on the root."
+      }
+    },
+    "zh": {
+      "name": "时间刻度尺",
+      "description": "用于选择一天中某一时刻的横向刻度尺。",
+      "interaction": "拖动刻度尺，松开后吸附到刻度。方向键微调，Page Up 或 Page Down 按小时调整。",
+      "props": {
+        "value": "受控时刻，以从零点起经过的分钟数表示。",
+        "defaultValue": "初始时刻对应的分钟数。",
+        "step": "每格对应的分钟数。",
+        "hour12": "使用 12 小时制。",
+        "onValueChange": "接收选中的分钟数。",
+        "lang": "控件文字的语言，默认为英文。",
+        "className": "应用于根元素的额外样式类。"
+      }
+    },
+    "props": [
+      {
+        "name": "value",
+        "type": "number"
+      },
+      {
+        "name": "defaultValue",
+        "type": "number",
+        "default": "540"
+      },
+      {
+        "name": "step",
+        "type": "1 | 5 | 10 | 15 | 30 | 60",
+        "default": "15"
+      },
+      {
+        "name": "hour12",
+        "type": "boolean",
+        "default": "false"
+      },
+      {
+        "name": "onValueChange",
+        "type": "(minutes: number) => void"
+      },
+      {
+        "name": "lang",
+        "type": "\"en\" | \"zh\"",
+        "default": "\"en\""
+      },
+      {
+        "name": "className",
+        "type": "string"
+      }
+    ],
+    "dependencies": [
+      "lucide-react"
+    ]
+  },
+  {
+    "slug": "reorder-list",
+    "component": "ReorderList",
+    "category": "layout",
+    "example": "defaultItems={[{ id: \"a\", label: \"Overview\" }, { id: \"b\", label: \"Notes\" }]}",
+    "en": {
+      "name": "Reorder List",
+      "description": "An ordered list with a handle on each row.",
+      "interaction": "Drag a handle or press Up and Down. Home and End move the row to either end.",
+      "props": {
+        "items": "Controlled items with stable id and label fields.",
+        "defaultItems": "Initial row order.",
+        "onItemsChange": "Receives the reordered items.",
+        "renderItem": "Replace the label with custom row content.",
+        "lang": "Language for control labels. Defaults to English.",
+        "className": "Additional classes on the root."
+      }
+    },
+    "zh": {
+      "name": "可排序列表",
+      "description": "每行带拖动手柄的有序列表。",
+      "interaction": "拖动手柄或使用上下键。Home 和 End 可将当前行移至首尾。",
+      "props": {
+        "items": "受控列表，每项包含稳定的 id 和 label。",
+        "defaultItems": "初始行顺序。",
+        "onItemsChange": "接收排序后的列表。",
+        "renderItem": "用自定义行内容替换文字。",
+        "lang": "控件文字的语言，默认为英文。",
+        "className": "应用于根元素的额外样式类。"
+      }
+    },
+    "props": [
+      {
+        "name": "items",
+        "type": "T[]"
+      },
+      {
+        "name": "defaultItems",
+        "type": "T[]",
+        "default": "[]"
+      },
+      {
+        "name": "onItemsChange",
+        "type": "(items: T[]) => void"
+      },
+      {
+        "name": "renderItem",
+        "type": "(item: T) => ReactNode"
+      },
+      {
+        "name": "lang",
+        "type": "\"en\" | \"zh\"",
+        "default": "\"en\""
+      },
+      {
+        "name": "className",
+        "type": "string"
+      }
+    ],
+    "dependencies": [
+      "lucide-react"
+    ]
+  },
+  {
+    "slug": "pull-to-refresh",
+    "component": "PullToRefresh",
+    "category": "feedback",
+    "example": "onRefresh={async () => { await new Promise(resolve => setTimeout(resolve, 800)) }} children={<p>Recent activity</p>}",
+    "en": {
+      "name": "Pull to Refresh",
+      "description": "A refresh control for a list or feed.",
+      "interaction": "Pull down and release when prompted, or press the button. A failed refresh offers a retry.",
+      "props": {
+        "onRefresh": "Return a promise to keep the busy state until it settles.",
+        "threshold": "Indicator travel in pixels required to refresh.",
+        "children": "Content below the refresh button.",
+        "lang": "Language for control labels. Defaults to English.",
+        "className": "Additional classes on the root."
+      }
+    },
+    "zh": {
+      "name": "下拉刷新",
+      "description": "用于列表或动态流的刷新控件。",
+      "interaction": "向下拖到提示位置后松开，也可点击按钮。刷新失败后可重试。",
+      "props": {
+        "onRefresh": "返回 Promise，让刷新状态持续到操作结束。",
+        "threshold": "触发刷新所需的指示器位移，单位为像素。",
+        "children": "刷新按钮下方的内容。",
+        "lang": "控件文字的语言，默认为英文。",
+        "className": "应用于根元素的额外样式类。"
+      }
+    },
+    "props": [
+      {
+        "name": "onRefresh",
+        "type": "() => void | Promise<void>"
+      },
+      {
+        "name": "threshold",
+        "type": "number",
+        "default": "64"
+      },
+      {
+        "name": "children",
+        "type": "ReactNode"
+      },
+      {
+        "name": "lang",
+        "type": "\"en\" | \"zh\"",
+        "default": "\"en\""
+      },
+      {
+        "name": "className",
+        "type": "string"
+      }
+    ],
+    "dependencies": [
+      "lucide-react"
+    ]
+  },
+  {
+    "slug": "copy-field",
+    "component": "CopyField",
+    "category": "actions",
+    "example": "value=\"https://example.com\"",
+    "en": {
+      "name": "Copy Field",
+      "description": "A read-only value with a clipboard button.",
+      "interaction": "Press Copy to copy the complete value. The icon shows success or failure.",
+      "props": {
+        "value": "Text written to the clipboard.",
+        "children": "Optional display content in place of the value.",
+        "disabled": "Disable the copy action.",
+        "lang": "Language for control labels. Defaults to English.",
+        "className": "Additional classes on the root."
+      }
+    },
+    "zh": {
+      "name": "复制字段",
+      "description": "带复制按钮的只读字段。",
+      "interaction": "点击复制完整内容，图标提示成功或失败。",
+      "props": {
+        "value": "写入剪贴板的文本。",
+        "children": "替代原值显示的内容。",
+        "disabled": "禁用复制操作。",
+        "lang": "控件文字的语言，默认为英文。",
+        "className": "应用于根元素的额外样式类。"
+      }
+    },
+    "props": [
+      {
+        "name": "value",
+        "type": "string"
+      },
+      {
+        "name": "children",
+        "type": "ReactNode"
+      },
+      {
+        "name": "disabled",
+        "type": "boolean"
+      },
+      {
+        "name": "lang",
+        "type": "\"en\" | \"zh\"",
+        "default": "\"en\""
+      },
+      {
+        "name": "className",
+        "type": "string"
+      }
+    ],
+    "dependencies": [
+      "lucide-react"
+    ]
+  },
+  {
+    "slug": "secret-field",
+    "component": "SecretField",
+    "category": "actions",
+    "example": "value=\"demo_only_preview_7248\"",
+    "en": {
+      "name": "Secret Field",
+      "description": "A visually masked value with temporary reveal and copying.",
+      "interaction": "Hold the eye, Space or Enter to reveal the value. Release, switch away or press Escape to hide it.",
+      "props": {
+        "value": "Text to mask and copy. Masking is visual only.",
+        "revealMs": "Maximum hold duration in milliseconds.",
+        "disabled": "Disable revealing and copying.",
+        "lang": "Language for control labels. Defaults to English.",
+        "className": "Additional classes on the root."
+      }
+    },
+    "zh": {
+      "name": "按住查看密钥",
+      "description": "可短暂显示及复制完整内容的遮罩字段。",
+      "interaction": "按住眼睛按钮、空格或回车查看。松开、切换页面或按 Escape 后隐藏。",
+      "props": {
+        "value": "需要遮挡和复制的文本。遮挡只影响显示。",
+        "revealMs": "最长显示时间，单位为毫秒。",
+        "disabled": "禁止显示和复制。",
+        "lang": "控件文字的语言，默认为英文。",
+        "className": "应用于根元素的额外样式类。"
+      }
+    },
+    "props": [
+      {
+        "name": "value",
+        "type": "string"
+      },
+      {
+        "name": "revealMs",
+        "type": "number",
+        "default": "4000"
+      },
+      {
+        "name": "disabled",
+        "type": "boolean"
+      },
+      {
+        "name": "lang",
+        "type": "\"en\" | \"zh\"",
+        "default": "\"en\""
+      },
+      {
+        "name": "className",
+        "type": "string"
+      }
+    ],
+    "dependencies": [
+      "lucide-react"
+    ]
+  }
+]

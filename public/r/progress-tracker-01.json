@@ -1,0 +1,25 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "progress-tracker-01",
+  "title": "Setup checklist",
+  "description": "Track setup progress as you complete each task.",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://ui.huzhihui.com/r/button.json",
+    "https://ui.huzhihui.com/r/checkbox.json",
+    "https://ui.huzhihui.com/r/reorder-list.json",
+    "https://ui.huzhihui.com/r/progress.json",
+    "https://ui.huzhihui.com/r/sounds.json"
+  ],
+  "files": [
+    {
+      "path": "components/blocks/examples/progress-tracker-01.tsx",
+      "content": "\"use client\";\n\nimport { useState } from \"react\";\nimport { RotateCcw } from \"lucide-react\";\nimport { Button } from \"@/components/ui/button\";\nimport { Checkbox } from \"@/components/ui/checkbox\";\nimport { ReorderList } from \"@/components/ui/reorder-list\";\nimport { Progress } from \"@/components/ui/progress\";\nimport { playSound } from \"@/lib/sounds\";\n\nconst steps = [\n  { id: \"team\", en: \"Name the workspace\", zh: \"设置工作区名称\", done: true },\n  { id: \"members\", en: \"Invite a teammate\", zh: \"邀请团队成员\", done: false },\n  { id: \"project\", en: \"Create a project\", zh: \"创建项目\", done: false },\n  { id: \"share\", en: \"Share the first draft\", zh: \"分享第一份草稿\", done: false },\n];\n\nexport default function ProgressTracker({ isZh = false }: { isZh?: boolean }) {\n  const [rows, setRows] = useState(steps);\n  const done = rows.filter((step) => step.done).length;\n  const complete = done === rows.length;\n  const title = isZh ? \"工作区设置\" : \"Workspace setup\";\n  return (\n    <section className=\"mx-auto w-full max-w-md rounded-3xl border border-border bg-background p-5 text-foreground shadow-sm\">\n      <header className=\"flex items-center gap-3\">\n        <h3 className=\"font-semibold tracking-tight\">{title}</h3>\n        <span role=\"status\" className=\"ml-auto text-sm font-medium text-primary tabular-nums\">{done} / {rows.length}</span>\n        <Button type=\"button\" variant=\"ghost\" size=\"icon-sm\" aria-label={isZh ? \"重置\" : \"Reset\"} onClick={() => {\n          setRows(steps);\n          playSound(\"reset\", { volume: 0.45 });\n        }}><RotateCcw aria-hidden /></Button>\n      </header>\n      <Progress aria-label={title} className=\"my-4 h-1.5\" value={done} max={rows.length} />\n      <ReorderList lang={isZh ? \"zh\" : \"en\"}\n        items={rows.map((row) => ({ ...row, label: isZh ? row.zh : row.en }))}\n        onItemsChange={(next) => setRows(next)}\n        renderItem={(item) => (\n          <div className=\"flex items-center gap-3 pr-2\">\n            <span className={item.done ? \"flex-1 text-muted-foreground line-through\" : \"flex-1\"}>{item.label}</span>\n            <Checkbox aria-label={item.label} checked={item.done} onCheckedChange={(value) => {\n              setRows(rows.map((row) => row.id === item.id ? { ...row, done: value === true } : row));\n              playSound(value && done + 1 === rows.length ? \"success\" : value ? \"toggleOn\" : \"toggleOff\", { volume: 0.5 });\n            }} />\n          </div>\n        )} />\n      <p role=\"status\" className=\"mt-4 text-xs text-muted-foreground\">\n        {complete ? (isZh ? \"所有设置已完成。\" : \"Setup complete.\") :\n          (isZh ? \"拖动手柄调整顺序，勾选已完成的步骤。\" : \"Drag the grips to reorder. Check off finished steps.\")}\n      </p>\n    </section>\n  );\n}\n",
+      "type": "registry:component",
+      "target": "@components/blocks/progress-tracker-01.tsx"
+    }
+  ],
+  "type": "registry:block"
+}

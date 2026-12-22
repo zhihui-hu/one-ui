@@ -201,11 +201,12 @@
       "title": "Code Block",
       "description": "A clean code block that builds its entire theme from a single accent color. Pass code and a hex, it does the rest.",
       "dependencies": [
+        "lucide-react",
         "motion",
-        "prism-react-renderer",
-        "lucide-react"
+        "prism-react-renderer"
       ],
       "registryDependencies": [
+        "https://ui.huzhihui.com/r/use-clipboard.json",
         "utils"
       ],
       "files": [
@@ -448,6 +449,7 @@
         "motion"
       ],
       "registryDependencies": [
+        "https://ui.huzhihui.com/r/sounds.json",
         "utils"
       ],
       "files": [
@@ -523,6 +525,10 @@
         {
           "path": "components/ui/voice-note.tsx",
           "type": "registry:ui"
+        },
+        {
+          "path": "lib/voice-playback.ts",
+          "type": "registry:lib"
         }
       ]
     },
@@ -558,6 +564,18 @@
       "files": [
         {
           "path": "components/ui/web-search.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "lib/web-search-results.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "components/ui/web-search-answer.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/web-search-citation.tsx",
           "type": "registry:ui"
         }
       ]
@@ -596,6 +614,10 @@
         {
           "path": "components/ui/prompt-box.tsx",
           "type": "registry:ui"
+        },
+        {
+          "path": "lib/use-prompt-effort.ts",
+          "type": "registry:lib"
         }
       ]
     },
@@ -605,10 +627,11 @@
       "title": "Streaming Response",
       "description": "An AI reply that develops into focus word by word, with markdown, a quiet caret, and a reply bar.",
       "dependencies": [
-        "motion",
-        "lucide-react"
+        "lucide-react",
+        "motion"
       ],
       "registryDependencies": [
+        "https://ui.huzhihui.com/r/use-clipboard.json",
         "utils"
       ],
       "files": [
@@ -687,6 +710,9 @@
       "type": "registry:block",
       "title": "Glass Slide to Confirm",
       "description": "A slide control for actions that need deliberate confirmation.",
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/sounds.json"
+      ],
       "files": [
         {
           "path": "components/liquid-glass/glass-slide-to-confirm.tsx",
@@ -753,6 +779,9 @@
       "type": "registry:block",
       "title": "Glass Action Button",
       "description": "A glass button that reports the result of an asynchronous action.",
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/sounds.json"
+      ],
       "files": [
         {
           "path": "components/liquid-glass/glass-action-button.tsx",
@@ -839,6 +868,9 @@
       "type": "registry:block",
       "title": "Glass Sweep",
       "description": "A page or scene transition that reveals the next view behind a glass wave.",
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/sounds.json"
+      ],
       "files": [
         {
           "path": "components/liquid-glass/glass-sweep.ts",
@@ -928,7 +960,8 @@
       "title": "Glass Tabs",
       "description": "A segmented control with a travelling glass selection.",
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://ui.huzhihui.com/r/sounds.json"
       ],
       "files": [
         {
@@ -968,7 +1001,11 @@
       "title": "Glass Slider",
       "description": "A numeric slider with a glass thumb.",
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://ui.huzhihui.com/r/sounds.json"
+      ],
+      "dependencies": [
+        "motion"
       ],
       "files": [
         {
@@ -1022,7 +1059,7 @@
       ],
       "registryDependencies": [
         "utils",
-        "slot"
+        "https://ui.huzhihui.com/r/slot.json"
       ],
       "files": [
         {
@@ -1074,7 +1111,7 @@
       ],
       "registryDependencies": [
         "utils",
-        "slot"
+        "https://ui.huzhihui.com/r/slot.json"
       ],
       "files": [
         {
@@ -1112,8 +1149,8 @@
       ],
       "registryDependencies": [
         "utils",
-        "separator",
-        "slot"
+        "https://ui.huzhihui.com/r/separator.json",
+        "https://ui.huzhihui.com/r/slot.json"
       ],
       "files": [
         {
@@ -1240,13 +1277,18 @@
       "name": "field",
       "type": "registry:ui",
       "title": "Field",
-      "description": "Composable form field primitives including Label, descriptions, groups, and error messages.",
+      "description": "Text inputs and input groups with optional React Hook Form and Zod validation.",
       "dependencies": [
-        "class-variance-authority"
+        "class-variance-authority",
+        "react-hook-form@^7.91.0",
+        "@hookform/resolvers@^5.9.2",
+        "zod@^4"
       ],
       "registryDependencies": [
         "utils",
-        "separator"
+        "https://ui.huzhihui.com/r/separator.json",
+        "https://ui.huzhihui.com/r/input.json",
+        "https://ui.huzhihui.com/r/button.json"
       ],
       "files": [
         {
@@ -1262,8 +1304,8 @@
       "description": "A styled text input field with InputGroup addon and button composition.",
       "registryDependencies": [
         "utils",
-        "button",
-        "textarea"
+        "https://ui.huzhihui.com/r/button.json",
+        "https://ui.huzhihui.com/r/textarea.json"
       ],
       "files": [
         {
@@ -1442,21 +1484,6 @@
       ]
     },
     {
-      "name": "slider",
-      "type": "registry:ui",
-      "title": "Slider",
-      "description": "An input control for selecting a numeric value or range along a track.",
-      "registryDependencies": [
-        "utils"
-      ],
-      "files": [
-        {
-          "path": "components/ui/slider.tsx",
-          "type": "registry:ui"
-        }
-      ]
-    },
-    {
       "name": "spinner",
       "type": "registry:ui",
       "title": "Spinner",
@@ -1473,20 +1500,53 @@
     },
     {
       "name": "switch",
-      "type": "registry:ui",
+      "type": "registry:block",
       "title": "Switch",
-      "description": "A toggle control that switches a binary setting on or off.",
+      "description": "A two-state switch with a frosted glass knob.",
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://ui.huzhihui.com/r/sounds.json"
       ],
       "files": [
         {
           "path": "components/ui/switch.tsx",
           "type": "registry:ui"
+        },
+        {
+          "path": "components/liquid-glass/engine.ts",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/engine.ts"
+        },
+        {
+          "path": "components/liquid-glass/controls/glass/draw.ts",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/controls/glass/draw.ts"
+        },
+        {
+          "path": "components/liquid-glass/controls/glass/physics.ts",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/controls/glass/physics.ts"
+        },
+        {
+          "path": "components/liquid-glass/controls/glass/runtime.ts",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/controls/glass/runtime.ts"
+        },
+        {
+          "path": "components/liquid-glass/controls/glass/tokens.ts",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/controls/glass/tokens.ts"
+        },
+        {
+          "path": "components/liquid-glass/controls/glass/useGlassCanvas.ts",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/controls/glass/useGlassCanvas.ts"
+        },
+        {
+          "path": "components/liquid-glass/LICENSE",
+          "type": "registry:file",
+          "target": "@components/liquid-glass/LICENSE"
         }
-      ],
-      "dependencies": [
-        "motion"
       ]
     },
     {
@@ -1500,25 +1560,6 @@
       "files": [
         {
           "path": "components/ui/table.tsx",
-          "type": "registry:ui"
-        }
-      ]
-    },
-    {
-      "name": "tabs",
-      "type": "registry:ui",
-      "title": "Tabs",
-      "description": "A set of layered content panels displayed one at a time via tab triggers.",
-      "dependencies": [
-        "class-variance-authority",
-        "motion"
-      ],
-      "registryDependencies": [
-        "utils"
-      ],
-      "files": [
-        {
-          "path": "components/ui/tabs.tsx",
           "type": "registry:ui"
         }
       ]
@@ -1563,30 +1604,12 @@
       "title": "Tooltip",
       "description": "A compact popup that displays helpful text when hovering or focusing an element.",
       "registryDependencies": [
-        "utils",
-        "slot"
-      ],
-      "files": [
-        {
-          "path": "components/ui/tooltip.tsx",
-          "type": "registry:ui"
-        }
-      ]
-    },
-    {
-      "name": "glass-switch",
-      "type": "registry:ui",
-      "title": "Glass Switch",
-      "description": "A toggle switch with a refractive glass thumb that lifts and tracks horizontal drags.",
-      "dependencies": [
-        "motion"
-      ],
-      "registryDependencies": [
+        "https://ui.huzhihui.com/r/slot.json",
         "utils"
       ],
       "files": [
         {
-          "path": "components/ui/glass-switch.tsx",
+          "path": "components/ui/tooltip.tsx",
           "type": "registry:ui"
         }
       ]
@@ -1615,10 +1638,11 @@
       "title": "Stepper",
       "description": "A tactile increment and decrement control with accelerating press-and-hold repeat.",
       "dependencies": [
-        "motion",
-        "lucide-react"
+        "lucide-react",
+        "motion"
       ],
       "registryDependencies": [
+        "https://ui.huzhihui.com/r/sounds.json",
         "utils"
       ],
       "files": [
@@ -1668,10 +1692,17 @@
       "name": "sounds",
       "type": "registry:lib",
       "title": "Sounds",
-      "description": "Thirty synthesised Web Audio interface sounds with zero audio files or external dependencies.",
+      "description": "Synthesized interface cues with adjustable volume, pitch and echo, built on Web Audio.",
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/sound-player.json"
+      ],
       "files": [
         {
           "path": "lib/sounds.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "lib/sound-presets.ts",
           "type": "registry:lib"
         }
       ]
@@ -1686,7 +1717,8 @@
       ],
       "registryDependencies": [
         "utils",
-        "sounds"
+        "https://ui.huzhihui.com/r/glass-tab-bar.json",
+        "https://ui.huzhihui.com/r/sounds.json"
       ],
       "files": [
         {
@@ -1696,21 +1728,1798 @@
       ]
     },
     {
-      "name": "liquid-toggle",
-      "type": "registry:ui",
-      "title": "Liquid Toggle",
-      "description": "A switch whose droplet stretches across the track as it slides between states.",
+      "name": "automation-sentence",
+      "type": "registry:block",
+      "title": "Automation Sentence",
+      "description": "A sentence editor with inline completion for automation rules.",
       "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/button.json",
+        "https://ui.huzhihui.com/r/switch.json",
+        "utils",
+        "https://ui.huzhihui.com/r/use-clipboard.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/automation-sentence.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/beautiful-ui/LICENSE",
+          "type": "registry:file",
+          "target": "@components/beautiful-ui/LICENSE"
+        },
+        {
+          "path": "lib/automation-rule.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "agent-trace",
+      "type": "registry:ui",
+      "title": "Agent trace",
+      "description": "A collapsible timeline of agent steps, statuses and durations.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/agent-trace.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "tool-chips",
+      "type": "registry:ui",
+      "title": "Tool calls",
+      "description": "Compact status chips with expandable tool output.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/tool-chips.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "agent-question",
+      "type": "registry:ui",
+      "title": "Agent questions",
+      "description": "A multi-step question card for gathering input before an agent proceeds.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/agent-question.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "action-approval",
+      "type": "registry:ui",
+      "title": "Action approval",
+      "description": "A confirmation card with a deadline and decision states.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/action-approval.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "task-plan",
+      "type": "registry:ui",
+      "title": "Task plan",
+      "description": "An editable plan with step progress and approval checkpoints.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/task-plan.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "flowchart",
+      "type": "registry:ui",
+      "title": "Flowchart",
+      "description": "A workflow editor with a trigger and a set of conditions on a dotted canvas.",
+      "dependencies": [
+        "lucide-react",
         "motion"
       ],
       "registryDependencies": [
         "utils",
-        "sounds"
+        "https://ui.huzhihui.com/r/card.json"
       ],
       "files": [
         {
-          "path": "components/ui/liquid-toggle.tsx",
+          "path": "components/ui/flowchart.tsx",
           "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "context-cards",
+      "type": "registry:ui",
+      "title": "Context cards",
+      "description": "A collection of retrieved passages with source attribution.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/context-cards.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "diff-table",
+      "type": "registry:ui",
+      "title": "Diff table",
+      "description": "A selectable comparison of current and proposed values.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/diff-table.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "agent-ask",
+      "type": "registry:ui",
+      "title": "Agent requests",
+      "description": "A queue of service access requests with a reason and scope for each.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/agent-ask.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "recommendation-card",
+      "type": "registry:ui",
+      "title": "Recommendation card",
+      "description": "An agent recommendation with confidence and alternatives.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/recommendation-card.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "selection-actions",
+      "type": "registry:ui",
+      "title": "Selection actions",
+      "description": "A text editor with actions scoped to the selected passage.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/selection-actions.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "ai-chat-02",
+      "type": "registry:block",
+      "title": "Chat workspace",
+      "description": "Switch chats and models, draft a launch note and stop the reply as it streams.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/ai-status.json",
+        "https://ui.huzhihui.com/r/badge.json",
+        "https://ui.huzhihui.com/r/button.json",
+        "https://ui.huzhihui.com/r/context-meter.json",
+        "https://ui.huzhihui.com/r/fluid-orb.json",
+        "https://ui.huzhihui.com/r/model-picker.json",
+        "https://ui.huzhihui.com/r/prompt-box.json",
+        "https://ui.huzhihui.com/r/streaming-response.json",
+        "https://ui.huzhihui.com/r/sounds.json"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/ai-chat-02.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/ai-chat-02.tsx"
+        }
+      ]
+    },
+    {
+      "name": "ai-agent-01",
+      "type": "registry:block",
+      "title": "Agent console",
+      "description": "Run a podcast production plan, inspect tool calls and approve the final handoff.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/action-approval.json",
+        "https://ui.huzhihui.com/r/ai-status.json",
+        "https://ui.huzhihui.com/r/badge.json",
+        "https://ui.huzhihui.com/r/matrix-orb.json",
+        "https://ui.huzhihui.com/r/task-plan.json",
+        "https://ui.huzhihui.com/r/tool-chips.json",
+        "https://ui.huzhihui.com/r/sounds.json"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/ai-agent-01.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/ai-agent-01.tsx"
+        }
+      ]
+    },
+    {
+      "name": "dashboard-02",
+      "type": "registry:block",
+      "title": "Operations dashboard",
+      "description": "Change the reporting period, explore the chart and filter recent records.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/animated-counter.json",
+        "https://ui.huzhihui.com/r/glass-tab-bar.json",
+        "https://ui.huzhihui.com/r/input.json",
+        "https://ui.huzhihui.com/r/sounds.json",
+        "https://ui.huzhihui.com/r/use-chart-cursor.json",
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/dashboard-02.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/dashboard-02.tsx"
+        }
+      ]
+    },
+    {
+      "name": "ai-code-01",
+      "type": "registry:block",
+      "title": "Code review",
+      "description": "Inspect proposed changes by file and choose which edits to apply.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/ai-status.json",
+        "https://ui.huzhihui.com/r/animated-counter.json",
+        "https://ui.huzhihui.com/r/badge.json",
+        "https://ui.huzhihui.com/r/button.json",
+        "https://ui.huzhihui.com/r/code-block.json",
+        "https://ui.huzhihui.com/r/diff-table.json",
+        "https://ui.huzhihui.com/r/glass-tab-bar.json",
+        "https://ui.huzhihui.com/r/resizable-panels.json",
+        "https://ui.huzhihui.com/r/tree-view.json",
+        "https://ui.huzhihui.com/r/sounds.json"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/ai-code-01.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/ai-code-01.tsx"
+        }
+      ]
+    },
+    {
+      "name": "ai-research-01",
+      "type": "registry:block",
+      "title": "Research brief",
+      "description": "Explore a research summary, inspect its sources and ask a follow-up.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/agent-trace.json",
+        "https://ui.huzhihui.com/r/ai-status.json",
+        "https://ui.huzhihui.com/r/badge.json",
+        "https://ui.huzhihui.com/r/button.json",
+        "https://ui.huzhihui.com/r/context-cards.json",
+        "https://ui.huzhihui.com/r/sounds.json",
+        "https://ui.huzhihui.com/r/web-search.json"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/ai-research-01.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/ai-research-01.tsx"
+        }
+      ]
+    },
+    {
+      "name": "sidebar-07",
+      "type": "registry:block",
+      "title": "Collapsible workspace",
+      "description": "Switch teams and collapse the navigation to an icon rail.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/button.json",
+        "https://ui.huzhihui.com/r/input.json",
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/sidebar-07.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/sidebar-07.tsx"
+        }
+      ]
+    },
+    {
+      "name": "ai-chat-03",
+      "type": "registry:block",
+      "title": "Model comparison",
+      "description": "Name a journal app, compare two model responses and pick the better introduction.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/ai-status.json",
+        "https://ui.huzhihui.com/r/animated-counter.json",
+        "https://ui.huzhihui.com/r/badge.json",
+        "https://ui.huzhihui.com/r/button.json",
+        "https://ui.huzhihui.com/r/input.json",
+        "https://ui.huzhihui.com/r/model-picker.json",
+        "https://ui.huzhihui.com/r/streaming-response.json",
+        "https://ui.huzhihui.com/r/sounds.json"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/ai-chat-03.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/ai-chat-03.tsx"
+        }
+      ]
+    },
+    {
+      "name": "ai-knowledge-01",
+      "type": "registry:block",
+      "title": "Knowledge base",
+      "description": "Ask about a document and inspect the passages behind the answer.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/ai-status.json",
+        "https://ui.huzhihui.com/r/badge.json",
+        "https://ui.huzhihui.com/r/button.json",
+        "https://ui.huzhihui.com/r/context-cards.json",
+        "https://ui.huzhihui.com/r/prompt-box.json",
+        "https://ui.huzhihui.com/r/sounds.json",
+        "https://ui.huzhihui.com/r/web-search.json"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/ai-knowledge-01.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/ai-knowledge-01.tsx"
+        }
+      ]
+    },
+    {
+      "name": "ai-agent-02",
+      "type": "registry:block",
+      "title": "Approval inbox",
+      "description": "Review pending actions, check their scope and approve or decline each request.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/action-approval.json",
+        "https://ui.huzhihui.com/r/ai-status.json",
+        "https://ui.huzhihui.com/r/animated-counter.json",
+        "https://ui.huzhihui.com/r/badge.json",
+        "https://ui.huzhihui.com/r/button.json",
+        "https://ui.huzhihui.com/r/glass-tab-bar.json",
+        "https://ui.huzhihui.com/r/sounds.json"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/ai-agent-02.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/ai-agent-02.tsx"
+        }
+      ]
+    },
+    {
+      "name": "ai-editor-01",
+      "type": "registry:block",
+      "title": "Writing assistant",
+      "description": "Select a passage, preview a rewrite and apply the change to your draft.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/ai-status.json",
+        "https://ui.huzhihui.com/r/animated-counter.json",
+        "https://ui.huzhihui.com/r/badge.json",
+        "https://ui.huzhihui.com/r/button.json",
+        "https://ui.huzhihui.com/r/glass-tab-bar.json",
+        "https://ui.huzhihui.com/r/selection-actions.json",
+        "https://ui.huzhihui.com/r/textarea.json",
+        "https://ui.huzhihui.com/r/sounds.json"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/ai-editor-01.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/ai-editor-01.tsx"
+        }
+      ]
+    },
+    {
+      "name": "sidebar-09",
+      "type": "registry:block",
+      "title": "Inbox and detail",
+      "description": "Browse folders and open a conversation from a nested inbox.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/button.json",
+        "https://ui.huzhihui.com/r/resizable-panels.json",
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/sidebar-09.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/sidebar-09.tsx"
+        }
+      ]
+    },
+    {
+      "name": "sidebar-11",
+      "type": "registry:block",
+      "title": "File explorer",
+      "description": "Expand folders, edit a file and restore its original contents.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/button.json",
+        "https://ui.huzhihui.com/r/resizable-panels.json",
+        "https://ui.huzhihui.com/r/tree-view.json"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/sidebar-11.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/sidebar-11.tsx"
+        }
+      ]
+    },
+    {
+      "name": "sidebar-13",
+      "type": "registry:block",
+      "title": "Settings dialog",
+      "description": "Open workspace preferences and switch sections inside a dialog.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/button.json",
+        "https://ui.huzhihui.com/r/glass-tab-bar.json",
+        "https://ui.huzhihui.com/r/switch.json",
+        "https://ui.huzhihui.com/r/input.json",
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/sidebar-13.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/sidebar-13.tsx"
+        }
+      ]
+    },
+    {
+      "name": "login-02",
+      "type": "registry:block",
+      "title": "Split sign-in",
+      "description": "A branded sign-in screen with an adaptive two-column layout.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/button.json",
+        "https://ui.huzhihui.com/r/input.json",
+        "https://ui.huzhihui.com/r/password-input.json",
+        "https://ui.huzhihui.com/r/sounds.json"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/login-02.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/login-02.tsx"
+        }
+      ]
+    },
+    {
+      "name": "login-05",
+      "type": "registry:block",
+      "title": "Email sign-in",
+      "description": "Sign in with an email address and a one-time code.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/button.json",
+        "https://ui.huzhihui.com/r/input.json",
+        "https://ui.huzhihui.com/r/otp-input.json",
+        "https://ui.huzhihui.com/r/sounds.json"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/login-05.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/login-05.tsx"
+        }
+      ]
+    },
+    {
+      "name": "signup-01",
+      "type": "registry:block",
+      "title": "Sign Up & Verification",
+      "description": "Two-step account creation card with an interactive 6-digit OtpInput verification step.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/badge.json",
+        "https://ui.huzhihui.com/r/button.json",
+        "https://ui.huzhihui.com/r/card.json",
+        "https://ui.huzhihui.com/r/input.json",
+        "https://ui.huzhihui.com/r/otp-input.json"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/signup-01.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/signup-01.tsx"
+        }
+      ]
+    },
+    {
+      "name": "billing-01",
+      "type": "registry:block",
+      "title": "Billing & Usage",
+      "description": "Quota progress meters for API requests, storage, and seats with an upgrade action.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/badge.json",
+        "https://ui.huzhihui.com/r/button.json",
+        "https://ui.huzhihui.com/r/card.json",
+        "https://ui.huzhihui.com/r/progress.json"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/billing-01.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/billing-01.tsx"
+        }
+      ]
+    },
+    {
+      "name": "team-01",
+      "type": "registry:block",
+      "title": "Team Members & Roles",
+      "description": "Member list with Avatar badges, click-to-toggle roles, and an inline email invite bar.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/avatar.json",
+        "https://ui.huzhihui.com/r/badge.json",
+        "https://ui.huzhihui.com/r/button.json",
+        "https://ui.huzhihui.com/r/card.json",
+        "https://ui.huzhihui.com/r/input.json"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/team-01.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/team-01.tsx"
+        }
+      ]
+    },
+    {
+      "name": "hero-01",
+      "type": "registry:block",
+      "title": "Product Hero Banner",
+      "description": "Glass Card feature highlight over a subtle gradient with CTA buttons and quick stats.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/badge.json",
+        "https://ui.huzhihui.com/r/button.json",
+        "https://ui.huzhihui.com/r/card.json"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/hero-01.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/hero-01.tsx"
+        }
+      ]
+    },
+    {
+      "name": "pricing-01",
+      "type": "registry:block",
+      "title": "Pricing Plans",
+      "description": "Monthly and yearly billing switch paired with two squircle plan cards.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/badge.json",
+        "https://ui.huzhihui.com/r/button.json",
+        "https://ui.huzhihui.com/r/card.json",
+        "https://ui.huzhihui.com/r/glass-tab-bar.json",
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/pricing-01.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/pricing-01.tsx"
+        }
+      ]
+    },
+    {
+      "name": "faq-01",
+      "type": "registry:block",
+      "title": "Interactive FAQ",
+      "description": "Collapsible Accordion with four common product questions and a support footer.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/accordion.json",
+        "https://ui.huzhihui.com/r/button.json",
+        "https://ui.huzhihui.com/r/card.json"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/faq-01.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/faq-01.tsx"
+        }
+      ]
+    },
+    {
+      "name": "appearance-01",
+      "type": "registry:block",
+      "title": "Appearance & Display",
+      "description": "GlassSlider scale and radius controls, density GlassTabs, reduced motion switch, and live preview.",
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/badge.json",
+        "https://ui.huzhihui.com/r/card.json",
+        "https://ui.huzhihui.com/r/glass-slider.json",
+        "https://ui.huzhihui.com/r/switch.json",
+        "https://ui.huzhihui.com/r/glass-tab-bar.json",
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/appearance-01.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/appearance-01.tsx"
+        }
+      ]
+    },
+    {
+      "name": "budget-donut-01",
+      "type": "registry:block",
+      "title": "Budget Donut",
+      "description": "Isometric 3D and flat donut chart with category isolation and rolling digit counter.",
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/donut-chart.json",
+        "https://ui.huzhihui.com/r/card.json",
+        "https://ui.huzhihui.com/r/glass-tab-bar.json"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/budget-donut-01.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/budget-donut-01.tsx"
+        }
+      ]
+    },
+    {
+      "name": "stacked-bars-01",
+      "type": "registry:block",
+      "title": "Stacked Traffic Bars",
+      "description": "Day and week traffic switch paired with multi-segment pill bars and a rolling counter.",
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/animated-counter.json",
+        "https://ui.huzhihui.com/r/card.json",
+        "https://ui.huzhihui.com/r/glass-tab-bar.json",
+        "https://ui.huzhihui.com/r/stacked-bar-chart.json"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/stacked-bars-01.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/stacked-bars-01.tsx"
+        }
+      ]
+    },
+    {
+      "name": "asset-swap-01",
+      "type": "registry:block",
+      "title": "Asset Swap",
+      "description": "Dual pay and receive cards with a spinning reverse button and inline token picker.",
+      "dependencies": [
+        "lucide-react",
+        "@squircle-js/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/sounds.json"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/asset-swap-01.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/asset-swap-01.tsx"
+        }
+      ]
+    },
+    {
+      "name": "card-swap-01",
+      "type": "registry:block",
+      "title": "Card Swap",
+      "description": "Fanned stack of tilted visual cards that cycle front to back on click or drag.",
+      "dependencies": [
+        "@squircle-js/react"
+      ],
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/card-stack.json"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/card-swap-01.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/card-swap-01.tsx"
+        }
+      ]
+    },
+    {
+      "name": "wake-slider-01",
+      "type": "registry:block",
+      "title": "Wake Slider",
+      "description": "Thumbless vertical-tick scrubber whose bars spring upward in a wake behind the pointer.",
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/card.json",
+        "https://ui.huzhihui.com/r/tick-slider.json"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/wake-slider-01.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/wake-slider-01.tsx"
+        }
+      ]
+    },
+    {
+      "name": "image-compare-01",
+      "type": "registry:block",
+      "title": "Image Compare",
+      "description": "Interactive before and after split canvas with a draggable handle and keyboard support.",
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/image-compare.json"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/image-compare-01.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/image-compare-01.tsx"
+        }
+      ]
+    },
+    {
+      "name": "huddle-01",
+      "type": "registry:block",
+      "title": "Huddle",
+      "description": "Overlapping avatars with an active waveform and an in-place morphing join control.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/audio-level.json",
+        "https://ui.huzhihui.com/r/avatar.json",
+        "https://ui.huzhihui.com/r/card.json",
+        "https://ui.huzhihui.com/r/sounds.json",
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/huddle-01.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/huddle-01.tsx"
+        }
+      ]
+    },
+    {
+      "name": "signature-pad-01",
+      "type": "registry:block",
+      "title": "Signature Pad",
+      "description": "A pressure-sensitive drawing surface with undo, ink colors and transparent PNG export.",
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/card.json",
+        "https://ui.huzhihui.com/r/signature-pad.json"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/signature-pad-01.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/signature-pad-01.tsx"
+        }
+      ]
+    },
+    {
+      "name": "metallic-card-01",
+      "type": "registry:block",
+      "title": "Metallic 3D Card",
+      "description": "Brushed metallic foil card with pointer-reactive 3D tilt, specular sheen, and flip.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/tilt-card.json",
+        "https://ui.huzhihui.com/r/sounds.json"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/metallic-card-01.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/metallic-card-01.tsx"
+        }
+      ]
+    },
+    {
+      "name": "dot-cube-01",
+      "type": "registry:block",
+      "title": "Dot Matrix Wake",
+      "description": "3D projected dot field that morphs between cube and sphere with pointer ripple physics.",
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/card.json",
+        "https://ui.huzhihui.com/r/dot-field.json",
+        "https://ui.huzhihui.com/r/glass-tab-bar.json"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/dot-cube-01.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/dot-cube-01.tsx"
+        }
+      ]
+    },
+    {
+      "name": "use-clipboard",
+      "type": "registry:lib",
+      "title": "Clipboard",
+      "description": "Clipboard feedback with a fallback, timeout cleanup and a success cue.",
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/sounds.json"
+      ],
+      "files": [
+        {
+          "path": "lib/use-clipboard.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "use-chart-cursor",
+      "type": "registry:lib",
+      "title": "Chart Cursor",
+      "description": "A shared cursor for hover, touch, pinned values and keyboard navigation.",
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/sounds.json"
+      ],
+      "files": [
+        {
+          "path": "lib/use-chart-cursor.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "use-voice-recorder",
+      "type": "registry:lib",
+      "title": "Voice Recorder",
+      "description": "Local microphone recording with live levels and track cleanup.",
+      "files": [
+        {
+          "path": "lib/use-voice-recorder.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "audio-clip",
+      "type": "registry:lib",
+      "title": "Audio Clip",
+      "description": "Waveform sampling and PCM WAV export for local audio clips.",
+      "files": [
+        {
+          "path": "lib/audio-clip.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "image-compare",
+      "type": "registry:ui",
+      "title": "Image Compare",
+      "description": "Two views share a frame with a draggable divider.",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/sounds.json",
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/image-compare.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "signature-pad",
+      "type": "registry:ui",
+      "title": "Signature Pad",
+      "description": "A drawing surface for handwritten signatures.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/sounds.json",
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/signature-pad.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "tick-slider",
+      "type": "registry:ui",
+      "title": "Tick Slider",
+      "description": "A range input with a row of responsive tick marks.",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/sounds.json",
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/tick-slider.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "card-stack",
+      "type": "registry:ui",
+      "title": "Card Stack",
+      "description": "A layered deck with a single card in front.",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/sounds.json",
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/card-stack.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "tilt-card",
+      "type": "registry:ui",
+      "title": "Tilt Card",
+      "description": "A card with a moving highlight and an optional second face.",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/sounds.json",
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/tilt-card.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "dot-field",
+      "type": "registry:ui",
+      "title": "Dot Field",
+      "description": "A three-dimensional point cloud shaped like a cube or sphere.",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/dot-field.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "donut-chart",
+      "type": "registry:ui",
+      "title": "Donut Chart",
+      "description": "An interactive ring chart with a numeric readout.",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/animated-counter.json",
+        "https://ui.huzhihui.com/r/sounds.json",
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/donut-chart.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "stacked-bar-chart",
+      "type": "registry:ui",
+      "title": "Stacked Bar Chart",
+      "description": "A column chart that breaks each total into colored segments.",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/use-chart-cursor.json",
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/stacked-bar-chart.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "resizable-panels",
+      "type": "registry:ui",
+      "title": "Resizable Panels",
+      "description": "A two-pane workspace with a movable divider.",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/resizable-panels.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "tree-view",
+      "type": "registry:ui",
+      "title": "Tree View",
+      "description": "A hierarchical navigator for file paths.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/tree-view.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "dropzone",
+      "type": "registry:ui",
+      "title": "Dropzone",
+      "description": "A local file selector with type and size limits.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/dropzone.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "filter-chips",
+      "type": "registry:ui",
+      "title": "Filter Chips",
+      "description": "A group of independent filter choices.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/filter-chips.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "tag-input",
+      "type": "registry:ui",
+      "title": "Tag Input",
+      "description": "An editable list of text tags.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/tag-input.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "date-range-picker",
+      "type": "registry:ui",
+      "title": "Date Range Picker",
+      "description": "A monthly calendar for selecting a date interval.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/date-range-picker.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "time-picker",
+      "type": "registry:ui",
+      "title": "Time Picker",
+      "description": "A horizontal ruler for choosing a time of day.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/sounds.json",
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/time-picker.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "reorder-list",
+      "type": "registry:ui",
+      "title": "Reorder List",
+      "description": "An ordered list with a handle on each row.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/sounds.json",
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/reorder-list.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "pull-to-refresh",
+      "type": "registry:ui",
+      "title": "Pull to Refresh",
+      "description": "A refresh control for a list or feed.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/pull-to-refresh.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "copy-field",
+      "type": "registry:ui",
+      "title": "Copy Field",
+      "description": "A read-only value with a clipboard button.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/use-clipboard.json",
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/copy-field.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "secret-field",
+      "type": "registry:ui",
+      "title": "Secret Field",
+      "description": "A visually masked value with temporary reveal and copying.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/copy-field.json",
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/secret-field.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "audio-level",
+      "type": "registry:ui",
+      "title": "Audio Level",
+      "description": "A compact bar meter for microphone input and voice activity.",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/audio-level.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "visual-effect",
+      "type": "registry:ui",
+      "title": "Visual Effect",
+      "description": "Interactive particles, image transitions and split-flap text with reduced motion support.",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/visual-effect.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "lib/effect-scene.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "uptime-bars-01",
+      "type": "registry:block",
+      "title": "Service uptime",
+      "description": "Explore daily availability and inspect incidents by date.",
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/animated-counter.json",
+        "https://ui.huzhihui.com/r/card.json",
+        "https://ui.huzhihui.com/r/glass-tab-bar.json",
+        "https://ui.huzhihui.com/r/use-chart-cursor.json",
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/uptime-bars-01.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/uptime-bars-01.tsx"
+        }
+      ]
+    },
+    {
+      "name": "composed-chart-01",
+      "type": "registry:block",
+      "title": "Linked metrics",
+      "description": "Compare trend lines and bars at the same point in time.",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/animated-counter.json",
+        "https://ui.huzhihui.com/r/card.json",
+        "https://ui.huzhihui.com/r/glass-tab-bar.json",
+        "https://ui.huzhihui.com/r/use-chart-cursor.json",
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/composed-chart-01.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/composed-chart-01.tsx"
+        }
+      ]
+    },
+    {
+      "name": "task-board-01",
+      "type": "registry:block",
+      "title": "Task board",
+      "description": "Move tasks between columns and see when a lane reaches capacity.",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/button.json",
+        "https://ui.huzhihui.com/r/sounds.json",
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/task-board-01.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/task-board-01.tsx"
+        }
+      ]
+    },
+    {
+      "name": "upload-center-01",
+      "type": "registry:block",
+      "title": "Upload center",
+      "description": "Drop local files into a simulated queue, cancel a transfer or try again.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/button.json",
+        "https://ui.huzhihui.com/r/dropzone.json",
+        "https://ui.huzhihui.com/r/filter-chips.json",
+        "https://ui.huzhihui.com/r/progress.json",
+        "https://ui.huzhihui.com/r/sounds.json"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/upload-center-01.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/upload-center-01.tsx"
+        }
+      ]
+    },
+    {
+      "name": "roadmap-01",
+      "type": "registry:block",
+      "title": "Project roadmap",
+      "description": "Drag or resize a task to adjust its schedule.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/button.json",
+        "https://ui.huzhihui.com/r/glass-tab-bar.json",
+        "https://ui.huzhihui.com/r/sounds.json",
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/roadmap-01.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/roadmap-01.tsx"
+        }
+      ]
+    },
+    {
+      "name": "progress-tracker-01",
+      "type": "registry:block",
+      "title": "Setup checklist",
+      "description": "Track setup progress as you complete each task.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/button.json",
+        "https://ui.huzhihui.com/r/checkbox.json",
+        "https://ui.huzhihui.com/r/reorder-list.json",
+        "https://ui.huzhihui.com/r/progress.json",
+        "https://ui.huzhihui.com/r/sounds.json"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/progress-tracker-01.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/progress-tracker-01.tsx"
+        }
+      ]
+    },
+    {
+      "name": "date-range-01",
+      "type": "registry:block",
+      "title": "Date range",
+      "description": "Pick two dates and preview the days in between.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/date-range-picker.json",
+        "https://ui.huzhihui.com/r/button.json"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/date-range-01.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/date-range-01.tsx"
+        }
+      ]
+    },
+    {
+      "name": "time-scrubber-01",
+      "type": "registry:block",
+      "title": "Time ruler",
+      "description": "Scrub to a time and let the ruler snap to the nearest interval.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/time-picker.json",
+        "https://ui.huzhihui.com/r/glass-tab-bar.json",
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/time-scrubber-01.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/time-scrubber-01.tsx"
+        }
+      ]
+    },
+    {
+      "name": "pull-refresh-01",
+      "type": "registry:block",
+      "title": "Pull to refresh",
+      "description": "Pull down or use the refresh control to update a local feed.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/pull-to-refresh.json"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/pull-refresh-01.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/pull-refresh-01.tsx"
+        }
+      ]
+    },
+    {
+      "name": "key-reveal-01",
+      "type": "registry:block",
+      "title": "Secret preview",
+      "description": "Hold to reveal a sample key, release to mask it or copy the value.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/copy-field.json",
+        "https://ui.huzhihui.com/r/secret-field.json"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/key-reveal-01.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/key-reveal-01.tsx"
+        }
+      ]
+    },
+    {
+      "name": "automation-flow-01",
+      "type": "registry:block",
+      "title": "Automation workflow",
+      "description": "Compose an automation, inspect its steps and review a simulated run.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/action-approval.json",
+        "https://ui.huzhihui.com/r/ai-status.json",
+        "https://ui.huzhihui.com/r/automation-sentence.json",
+        "https://ui.huzhihui.com/r/badge.json",
+        "https://ui.huzhihui.com/r/button.json",
+        "utils",
+        "https://ui.huzhihui.com/r/sounds.json"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/automation-flow-01.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/automation-flow-01.tsx"
+        }
+      ]
+    },
+    {
+      "name": "access-request-01",
+      "type": "registry:block",
+      "title": "Access requests",
+      "description": "Expand a queue and decide who can join a shared workspace.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/action-approval.json",
+        "https://ui.huzhihui.com/r/avatar.json",
+        "https://ui.huzhihui.com/r/sounds.json"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/access-request-01.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/access-request-01.tsx"
+        }
+      ]
+    },
+    {
+      "name": "image-generation-01",
+      "type": "registry:block",
+      "title": "Image generation",
+      "description": "Preview local variations and inspect the simulated generation steps.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/ai-status.json",
+        "https://ui.huzhihui.com/r/animated-counter.json",
+        "https://ui.huzhihui.com/r/badge.json",
+        "https://ui.huzhihui.com/r/button.json",
+        "https://ui.huzhihui.com/r/glass-tab-bar.json",
+        "https://ui.huzhihui.com/r/grid-reveal.json",
+        "https://ui.huzhihui.com/r/textarea.json",
+        "https://ui.huzhihui.com/r/sounds.json"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/image-generation-01.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/image-generation-01.tsx"
+        }
+      ]
+    },
+    {
+      "name": "voice-record-01",
+      "type": "registry:block",
+      "title": "Voice recorder",
+      "description": "Record a local voice note, cancel it or preview the recording.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/audio-level.json",
+        "https://ui.huzhihui.com/r/voice-note.json",
+        "https://ui.huzhihui.com/r/sounds.json",
+        "https://ui.huzhihui.com/r/use-voice-recorder.json"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/voice-record-01.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/voice-record-01.tsx"
+        }
+      ]
+    },
+    {
+      "name": "audio-trim-01",
+      "type": "registry:block",
+      "title": "Audio trim",
+      "description": "Adjust the start and end of a waveform to audition a selection.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/audio-clip.json",
+        "https://ui.huzhihui.com/r/sounds.json"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/audio-trim-01.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/audio-trim-01.tsx"
+        }
+      ]
+    },
+    {
+      "name": "chapter-scrubber-01",
+      "type": "registry:block",
+      "title": "Chapter timeline",
+      "description": "Move along the timeline to find a chapter and its timestamp.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/audio-level.json",
+        "https://ui.huzhihui.com/r/audio-clip.json",
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/chapter-scrubber-01.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/chapter-scrubber-01.tsx"
+        }
+      ]
+    },
+    {
+      "name": "status-picker-01",
+      "type": "registry:block",
+      "title": "Presence picker",
+      "description": "Choose a presence badge for your avatar.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/avatar.json",
+        "utils",
+        "https://ui.huzhihui.com/r/sounds.json"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/status-picker-01.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/status-picker-01.tsx"
+        }
+      ]
+    },
+    {
+      "name": "dynamic-island-01",
+      "type": "registry:block",
+      "title": "Live activity",
+      "description": "Expand the compact indicator to see live activity controls.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://ui.huzhihui.com/r/sounds.json"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/dynamic-island-01.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/dynamic-island-01.tsx"
+        }
+      ]
+    },
+    {
+      "name": "sound-player",
+      "type": "registry:lib",
+      "title": "Sound Player",
+      "description": "Play and schedule Web Audio cues with shared mute preferences.",
+      "files": [
+        {
+          "path": "lib/sound-player.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "lib/sound-engine.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "lib/sound-preferences.ts",
+          "type": "registry:lib"
         }
       ]
     }

@@ -9,10 +9,10 @@ export default function ComponentNotFound() {
 
   return (
     <div className="flex h-full flex-col items-center justify-center gap-4">
-      <h1 className="text-2xl font-semibold">
+      <h1 className="page-title">
         {item?.name ?? m.docs.component}
       </h1>
-      <p className="text-foreground/55">{m.docs.unavailable}</p>
+      <p className="page-intro text-muted-foreground">{m.docs.unavailable}</p>
     </div>
   );
 }

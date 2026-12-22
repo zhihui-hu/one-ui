@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
+import { useClipboard } from "@/lib/use-clipboard";
 import { useRouter } from "next/navigation";
 import {
   AlertCircle,
@@ -335,28 +336,6 @@ function formatSnippet(
   return `<${name} className="${sizeClass}" />`;
 }
 
-async function copyText(text: string): Promise<boolean> {
-  if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
-    try {
-      await navigator.clipboard.writeText(text);
-      return true;
-    } catch {
-      // fall through to textarea fallback
-    }
-  }
-  if (typeof document === "undefined") return false;
-  const textarea = document.createElement("textarea");
-  textarea.value = text;
-  textarea.setAttribute("readonly", "");
-  textarea.style.position = "fixed";
-  textarea.style.opacity = "0";
-  document.body.appendChild(textarea);
-  textarea.select();
-  const ok = document.execCommand("copy");
-  document.body.removeChild(textarea);
-  return ok;
-}
-
 export default function IconsGallery({
   initialCategory = "all",
 }: {
@@ -375,13 +354,7 @@ export default function IconsGallery({
   const [copiedName, setCopiedName] = useState<string | null>(null);
   const [liveStatus, setLiveStatus] = useState("");
 
-  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
-    };
-  }, []);
+  const { copied, copy } = useClipboard(1400);
 
   const currentCategory = CATEGORIES.find((item) => item.id === category);
 
@@ -398,15 +371,15 @@ export default function IconsGallery({
 
   const handleCopy = async (name: string) => {
     const snippet = formatSnippet(name, copyFormat, iconSize, strokeWidth);
-    await copyText(snippet);
+    if (!await copy(snippet)) {
+      setCopiedName(null);
+      setLiveStatus(isZh ? "复制失败，请重试" : "Unable to copy. Try again.");
+      return;
+    }
     setCopiedName(name);
     setLiveStatus(
       isZh ? `已复制 ${snippet}` : `Copied ${snippet}`,
     );
-    if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
-    copyTimerRef.current = setTimeout(() => {
-      setCopiedName(null);
-    }, 1400);
   };
 
   const resetFilters = () => {
@@ -420,7 +393,7 @@ export default function IconsGallery({
     <main className="mx-auto w-full max-w-6xl px-1 py-12 sm:px-6">
       <header className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-2.5">
-          <h1 className="font-runde text-3xl font-bold tracking-tight sm:text-4xl">
+          <h1 className="page-title">
             {category === "all"
               ? isZh
                 ? "图标"
@@ -435,7 +408,7 @@ export default function IconsGallery({
               : `${ICONS.length}`}
           </Badge>
         </div>
-        <p className="max-w-2xl text-[15px] font-medium text-muted-foreground">
+        <p className="page-intro max-w-2xl text-muted-foreground">
           {isZh
             ? "精选常用 Lucide 图标。在左侧调整全局尺寸、描边与复制格式，点击任意图标即可一键复制。"
             : "Curated Lucide icons for everyday interfaces. Tune size, stroke, and copy format in the sidebar, then click any tile to copy."}
@@ -484,7 +457,7 @@ export default function IconsGallery({
           className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6"
         >
           {filteredIcons.map(({ name, component: Icon }) => {
-            const isCopied = copiedName === name;
+            const isCopied = copied && copiedName === name;
             const previewSnippet = formatSnippet(
               name,
               copyFormat,

@@ -1,34 +1,21 @@
 "use client";
 
 import * as React from "react";
+import dynamic from "next/dynamic";
 import {
   ArchiveIcon,
   BoldIcon,
   MailIcon,
-  SearchIcon,
   Trash2Icon,
 } from "lucide-react";
+import { useI18n } from "@/components/i18n/I18nProvider";
 import {
   Button,
   ButtonGroup,
   ButtonGroupSeparator,
 } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import {
-  Field,
-  FieldDescription,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
-  Label,
-} from "@/components/ui/field";
-import {
-  Input,
-  InputGroup,
-  InputGroupAddon,
-  InputGroupButton,
-  InputGroupInput,
-} from "@/components/ui/input";
+import { Label } from "@/components/ui/field";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import {
   Select,
@@ -39,7 +26,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 
@@ -78,34 +64,6 @@ export const formDemos: Record<string, React.ComponentType> = {
               Delete
             </Button>
           </ButtonGroup>
-        </div>
-      </Stage>
-    );
-  },
-
-  input: function InputDemo() {
-    const [query, setQuery] = React.useState("");
-    return (
-      <Stage>
-        <div className="grid w-full max-w-sm gap-3">
-          <Input type="email" placeholder="you@example.com" />
-          <InputGroup>
-            <InputGroupAddon>
-              <SearchIcon />
-            </InputGroupAddon>
-            <InputGroupInput
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search components..."
-            />
-            {query ? (
-              <InputGroupAddon align="inline-end">
-                <InputGroupButton onClick={() => setQuery("")}>
-                  Clear
-                </InputGroupButton>
-              </InputGroupAddon>
-            ) : null}
-          </InputGroup>
         </div>
       </Stage>
     );
@@ -172,18 +130,31 @@ export const formDemos: Record<string, React.ComponentType> = {
   },
 
   switch: function SwitchDemo() {
+    const { lang } = useI18n();
     const [enabled, setEnabled] = React.useState(true);
+    const [tone, setTone] = React.useState("default");
+    const options = [
+      ["default", "Default", "默认"], ["mechanical", "Mechanical", "机械"], ["glass", "Glass", "玻璃"],
+      ["bubble", "Bubble", "气泡"], ["off", "Silent", "静音"],
+    ];
     return (
       <Stage>
-        <div className="flex items-center gap-3">
+        <div className="flex max-w-full flex-col items-center gap-6">
           <Switch
-            id="demo-switch"
+            label={lang === "zh" ? "通知" : "Notifications"}
+            description={lang === "zh" ? "横幅与声音" : "Banners and sounds"}
             checked={enabled}
+            sound={tone === "mechanical" || tone === "glass" || tone === "bubble" ? tone : tone !== "off"}
             onCheckedChange={setEnabled}
           />
-          <Label htmlFor="demo-switch">
-            Notifications {enabled ? "On" : "Off"}
-          </Label>
+          <div role="group" aria-label={lang === "zh" ? "开关音色" : "Switch sound"} className="flex flex-wrap justify-center gap-1">
+            {options.map(([id, en, zh]) => (
+              <button key={id} type="button" onClick={() => setTone(id)} aria-pressed={id === tone}
+                className="cursor-pointer rounded-full bg-muted px-2.5 py-1.5 text-xs aria-pressed:bg-foreground aria-pressed:text-background">
+                {lang === "zh" ? zh : en}
+              </button>
+            ))}
+          </div>
         </div>
       </Stage>
     );
@@ -210,48 +181,5 @@ export const formDemos: Record<string, React.ComponentType> = {
     );
   },
 
-  slider: function SliderDemo() {
-    const [value, setValue] = React.useState([45]);
-    return (
-      <Stage>
-        <div className="grid w-full max-w-xs gap-3">
-          <div className="flex items-center justify-between text-sm">
-            <span className="font-medium">Volume</span>
-            <span className="text-muted-foreground tabular-nums">
-              {value[0]}%
-            </span>
-          </div>
-          <Slider value={value} onValueChange={setValue} max={100} step={1} />
-        </div>
-      </Stage>
-    );
-  },
-
-  field: function FieldDemo() {
-    const [email, setEmail] = React.useState("hello@one-ui");
-    const invalid = email.length > 0 && !email.includes(".");
-    return (
-      <Stage>
-        <FieldGroup className="max-w-sm">
-          <Field data-invalid={invalid || undefined}>
-            <FieldLabel htmlFor="demo-field-email">Email</FieldLabel>
-            <Input
-              id="demo-field-email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              aria-invalid={invalid || undefined}
-            />
-            <FieldDescription>
-              Used for account notifications only.
-            </FieldDescription>
-            {invalid ? (
-              <FieldError
-                errors={[{ message: "Enter a valid domain name." }]}
-              />
-            ) : null}
-          </Field>
-        </FieldGroup>
-      </Stage>
-    );
-  },
+  field: dynamic(() => import("./field-demo")),
 };

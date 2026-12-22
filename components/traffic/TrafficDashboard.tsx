@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useI18n } from "@/components/i18n/I18nProvider";
+import { GlassTabs } from "@/components/ui/glass-tab-bar";
 import { format } from "@/lib/i18n/format";
 import {
   DEFAULT_RANGE,
@@ -13,7 +14,6 @@ import {
   type SearchStats,
   type TrafficRange,
 } from "@/lib/traffic/types";
-import { cn } from "@/lib/utils";
 import BarChart from "./BarChart";
 import LineChart from "./LineChart";
 import { BrandIcon, Flag } from "./icons";
@@ -69,7 +69,7 @@ function useSource<T>(path: string): Load<T> {
 }
 
 export default function TrafficDashboard() {
-  const { m } = useI18n();
+  const { m, lang } = useI18n();
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -93,28 +93,29 @@ export default function TrafficDashboard() {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex justify-end">
-        <div
-          role="tablist"
-          className="flex gap-1 overflow-x-auto rounded-2xl bg-[#F5F5F7] p-1 dark:bg-[#121212]"
-        >
-          {TRAFFIC_RANGES.map((value) => (
-            <button
-              key={value}
-              type="button"
-              role="tab"
-              aria-selected={value === range}
-              onClick={() => select(value)}
-              className={cn(
-                "shrink-0 cursor-pointer rounded-xl px-3 py-1.5 text-sm transition-colors duration-150",
-                value === range
-                  ? "bg-white font-medium text-foreground shadow-sm dark:bg-white/10"
-                  : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              {m.stats.ranges[value]}
-            </button>
-          ))}
-        </div>
+        <GlassTabs<TrafficRange>
+          aria-label={lang === "zh" ? "统计时间范围" : "Traffic date range"}
+          size="sm"
+          options={TRAFFIC_RANGES.map((value) => {
+            const label = m.stats.ranges[value];
+            const compact = value === "today" || value === "yesterday"
+              ? label
+              : m.stats.shortRanges[value];
+            return {
+              value,
+              "aria-label": label,
+              label: (
+                <>
+                  <span className="sm:hidden">{compact}</span>
+                  <span className="hidden sm:inline">{label}</span>
+                </>
+              ),
+            };
+          })}
+          value={range}
+          onValueChange={select}
+          className="[&>button]:px-2 sm:[&>button]:px-3"
+        />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">

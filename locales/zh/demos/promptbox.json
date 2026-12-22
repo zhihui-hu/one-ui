@@ -18,6 +18,7 @@
   },
   "attach": "添加附件",
   "search": "联网搜索",
+  "automation": "自动化指令",
   "status": {
     "thinking": "思考中",
     "thinkingDeeply": "深度思考中",

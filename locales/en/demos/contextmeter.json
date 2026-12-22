@@ -1,6 +1,7 @@
 {
   "reset": "Restore full context",
   "labels": {
+    "viewMode": "View mode",
     "title": "Context window",
     "of": "of",
     "compact": "Compact",

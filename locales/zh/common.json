@@ -4,6 +4,8 @@
     "docs": "文档",
     "components": "组件",
     "blocks": "代码块",
+    "effects": "动效",
+    "sounds": "音效",
     "icons": "图标",
     "changelog": "更新日志",
     "ai": "AI 接入",
@@ -17,13 +19,18 @@
   },
   "categories": {
     "new": "最新发布",
-    "base": "基础组件",
-    "display": "展示",
-    "ai": "AI 套件",
-    "navigation": "导航",
-    "inputs": "输入",
-    "feedback": "反馈",
-    "project": "工程"
+    "glass": "液态玻璃",
+    "actions": "按钮与操作",
+    "inputs": "表单与选择",
+    "navigation": "导航与侧栏",
+    "layout": "布局与容器",
+    "display": "数据与内容",
+    "overlays": "弹窗与浮层",
+    "feedback": "状态与反馈",
+    "ai": "AI 对话与检索",
+    "agent": "Agent 工作流",
+    "motion": "视觉动效",
+    "project": "开发与集成"
   },
   "language": {
     "label": "语言"
@@ -39,9 +46,9 @@
   "componentsCount": "{count}+ 个动画组件",
   "recordingSoon": "录制中",
   "search": {
-    "label": "搜索组件",
-    "emptyTitle": "没有找到匹配的组件",
-    "emptyBody": "没有匹配“{query}”的组件",
+    "label": "搜索组件和代码块",
+    "emptyTitle": "没有找到匹配项",
+    "emptyBody": "未找到“{query}”，试试组件名或代码块编号。",
     "navigate": "选择",
     "open": "打开",
     "count": "{shown} / {total}"

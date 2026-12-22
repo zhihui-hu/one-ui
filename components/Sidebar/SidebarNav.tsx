@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import {
   BookOpen,
   Box,
+  ChevronRight,
   Download,
   HeartHandshake,
   History,
@@ -15,9 +16,10 @@ import {
   PanelsTopLeft,
   Shapes,
   Sparkles,
+  type LucideIcon,
 } from "lucide-react";
 import { useI18n } from "@/components/i18n/I18nProvider";
-import { useComponents, useLocalPath } from "@/components/i18n/useComponents";
+import { useComponentSections, useLocalPath } from "@/components/i18n/useComponents";
 import { IconSidebarControls } from "@/components/icons/IconSidebarControls";
 import { GlassTabs, type GlassTabOption } from "@/components/ui/glass-tab-bar";
 import {
@@ -27,47 +29,25 @@ import {
   resolveDocsModule,
   type DocsModule,
 } from "@/lib/catalog-modules";
-import {
-  CATEGORY_ORDER,
-  componentSlug,
-  type ComponentCategory,
-  type ComponentItem,
-} from "@/lib/components";
+import { componentSlug, type ComponentItem } from "@/lib/components";
 import { DOC_TOPICS, GUIDE_PATHS } from "@/lib/guide-pages";
+import { playSound } from "@/lib/sounds";
 import { cn } from "@/lib/utils";
-import { componentIcons } from "./icons";
+import { blockIcons, componentIcons } from "./icons";
 import { SCROLL_FADE, SCROLL_SELECTOR } from "./SidebarScroll";
 
 const ROW_CLASS =
-  "flex min-h-8 items-center gap-2 rounded-lg px-2 py-1 text-[13px] leading-5 text-sidebar-foreground motion-safe:transition-colors hover:bg-sidebar-accent/65 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sidebar-ring focus-visible:outline-none md:min-h-7.5";
+  "nav-text flex min-h-8 items-center gap-2 rounded-lg px-2 py-1 text-sidebar-foreground motion-safe:transition-colors hover:bg-sidebar-accent/65 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sidebar-ring focus-visible:outline-none md:min-h-7.5";
 
 const ICON_CLASS = "size-4 shrink-0 text-sidebar-primary";
-const ACTIVE_ROW = "bg-sidebar-accent font-semibold hover:bg-sidebar-accent";
-const GROUP_LABEL = "px-2 pb-1 text-[11px] font-semibold text-sidebar-foreground/60";
+const ACTIVE_ROW = "bg-sidebar-accent font-medium hover:bg-sidebar-accent";
+const GROUP_LABEL = "group-label px-2 pb-1 text-sidebar-foreground/65";
 const DOC_ICONS = {
   introduction: BookOpen,
   installation: Download,
   building: PanelsTopLeft,
   theming: Palette,
 };
-
-const rank = (category: ComponentCategory) => {
-  const index = CATEGORY_ORDER.indexOf(category);
-  return index === -1 ? CATEGORY_ORDER.length : index;
-};
-
-// bucketing keeps a category that is missing from CATEGORY_ORDER in the nav
-function groupByCategory(components: ComponentItem[]) {
-  const buckets = new Map<ComponentCategory, ComponentItem[]>();
-  for (const component of components) {
-    const bucket = buckets.get(component.category);
-    if (bucket) bucket.push(component);
-    else buckets.set(component.category, [component]);
-  }
-  return [...buckets.entries()]
-    .sort(([a], [b]) => rank(a) - rank(b))
-    .map(([category, items]) => ({ category, items }));
-}
 
 const SidebarGroup = ({
   label,
@@ -76,7 +56,7 @@ const SidebarGroup = ({
   onNavigate,
 }: {
   label: string;
-  items: ComponentItem[];
+  items: (Pick<ComponentItem, "href" | "name"> & { Icon?: LucideIcon })[];
   activeHref: string;
   onNavigate?: () => void;
 }) => {
@@ -90,6 +70,8 @@ const SidebarGroup = ({
     const scroller = item?.closest<HTMLElement>(SCROLL_SELECTOR);
     if (!item || !scroller) return;
 
+    const group = item.closest("details");
+    if (group) group.open = true;
     const itemBox = item.getBoundingClientRect();
     const scrollBox = scroller.getBoundingClientRect();
     const above = itemBox.top - (scrollBox.top + SCROLL_FADE);
@@ -100,19 +82,26 @@ const SidebarGroup = ({
   }, [activeHref]);
 
   return (
-    <div className="flex flex-col">
-      <p className={GROUP_LABEL}>{label}</p>
+    <details open className="group/section">
+      <summary className="group-label flex min-h-7 cursor-pointer list-none items-center gap-1.5 rounded-lg px-2 text-sidebar-foreground/70 hover:bg-sidebar-accent/60 focus-visible:outline-2 focus-visible:outline-sidebar-ring [&::-webkit-details-marker]:hidden">
+        <span className="min-w-0 flex-1 truncate">{label}</span>
+        <span className="font-mono text-[11px] tracking-normal tabular-nums">{items.length}</span>
+        <ChevronRight aria-hidden className="size-3.5 group-open/section:rotate-90 motion-safe:transition-transform" />
+      </summary>
       <ul ref={listRef} className="flex flex-col gap-px">
         {items.map((item) => {
           const isActive = item.href === activeHref;
-          const Icon = componentIcons[componentSlug(item.href)] ?? Box;
+          const Icon = item.Icon ?? componentIcons[componentSlug(item.href)] ?? Box;
 
           return (
             <li key={item.href}>
               <Link
                 href={href(item.href)}
                 prefetch={intentHref === item.href ? null : false}
-                onClick={onNavigate}
+                onClick={() => {
+                  if (!isActive) playSound("softTap", { volume: 0.45 });
+                  onNavigate?.();
+                }}
                 onMouseEnter={() => setIntentHref(item.href)}
                 onFocus={() => setIntentHref(item.href)}
                 aria-current={isActive ? "page" : undefined}
@@ -125,7 +114,7 @@ const SidebarGroup = ({
           );
         })}
       </ul>
-    </div>
+    </details>
   );
 };
 
@@ -141,34 +130,21 @@ const SidebarNav = ({
   const { m, lang, href } = useI18n();
   const isZh = lang === "zh";
   const activeModule = resolveDocsModule(pathname);
-  const components = useComponents();
-  const groups = useMemo(() => groupByCategory(components), [components]);
+  const groups = useComponentSections();
   const navRef = useRef<HTMLElement>(null);
 
   const moduleOptions = useMemo<readonly GlassTabOption<DocsModule>[]>(
     () => [
-      {
-        value: "components",
-        label: m.common.nav.components,
-        icon: <LayoutGrid className="size-3.5" />,
-      },
-      {
-        value: "blocks",
-        label: m.common.nav.blocks,
-        icon: <LayoutTemplate className="size-3.5" />,
-      },
-      {
-        value: "icons",
-        label: m.common.nav.icons,
-        icon: <Shapes className="size-3.5" />,
-      },
+      { value: "components", label: m.common.nav.components, icon: <LayoutGrid /> },
+      { value: "blocks", label: m.common.nav.blocks, icon: <LayoutTemplate /> },
+      { value: "icons", label: m.common.nav.icons, icon: <Shapes /> },
     ],
-    [m.common.nav.components, m.common.nav.blocks, m.common.nav.icons],
+    [m.common.nav],
   );
 
   const handleModuleChange = (next: DocsModule) => {
     const target =
-      next === "blocks" ? "/blocks" : next === "icons" ? "/icons" : "/components";
+      next === "blocks" ? BLOCK_NAV_ITEMS[0].href : `/${next}`;
     router.push(href(target));
     onNavigate?.();
   };
@@ -195,7 +171,7 @@ const SidebarNav = ({
   ];
 
   useEffect(() => {
-    if (pathname.startsWith("/components/")) return;
+    if (pathname.startsWith("/components/") || pathname.startsWith("/blocks/")) return;
     navRef.current?.closest<HTMLElement>(SCROLL_SELECTOR)?.scrollTo({ top: 0 });
   }, [pathname]);
 
@@ -216,74 +192,19 @@ const SidebarNav = ({
       />
 
       {activeModule === "blocks" ? (
-        <>
-          <div>
-            <p className={GROUP_LABEL}>{isZh ? "概览" : "Overview"}</p>
-            <Link
-              href={href("/blocks")}
-              onClick={onNavigate}
-              aria-current={pathname === "/blocks" ? "page" : undefined}
-              className={cn(ROW_CLASS, pathname === "/blocks" && ACTIVE_ROW)}
-            >
-              <LayoutTemplate aria-hidden className={ICON_CLASS} strokeWidth={1.8} />
-              <span className="min-w-0 flex-1 truncate">
-                {isZh ? "全部代码块" : "All Blocks"}
-              </span>
-              <span className="font-mono text-[11px] text-sidebar-foreground/45">
-                {BLOCK_NAV_ITEMS.length}
-              </span>
-            </Link>
-          </div>
-
-          <div>
-            <p className={GROUP_LABEL}>{isZh ? "分类" : "Categories"}</p>
-            <ul className="flex flex-col gap-px">
-              {BLOCK_CATEGORIES.map(({ slug, href: catHref, label, Icon, count }) => {
-                const isActive = pathname === catHref;
-                return (
-                  <li key={slug}>
-                    <Link
-                      href={href(catHref)}
-                      onClick={onNavigate}
-                      aria-current={isActive ? "page" : undefined}
-                      className={cn(ROW_CLASS, isActive && ACTIVE_ROW)}
-                    >
-                      <Icon aria-hidden className={ICON_CLASS} strokeWidth={1.8} />
-                      <span className="min-w-0 flex-1 truncate">
-                        {isZh ? label.zh : label.en}
-                      </span>
-                      <span className="font-mono text-[11px] text-sidebar-foreground/45">
-                        {count}
-                      </span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-
-          <div>
-            <p className={GROUP_LABEL}>{isZh ? "全部示例" : "Featured"}</p>
-            <ul className="flex flex-col gap-px">
-              {BLOCK_NAV_ITEMS.map((item) => (
-                <li key={item.id}>
-                  <Link
-                    href={href(item.href)}
-                    onClick={onNavigate}
-                    className={ROW_CLASS}
-                  >
-                    <span className="min-w-0 flex-1 truncate">
-                      {isZh ? item.label.zh : item.label.en}
-                    </span>
-                    <span className="font-mono text-[10px] text-sidebar-foreground/45">
-                      {item.id}
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </>
+        BLOCK_CATEGORIES.map(({ slug, label, items }) => (
+          <SidebarGroup
+            key={slug}
+            label={label[lang]}
+            items={items.map((item) => ({
+              href: item.href,
+              name: item.label[lang],
+              Icon: blockIcons[item.id],
+            }))}
+            activeHref={pathname}
+            onNavigate={onNavigate}
+          />
+        ))
       ) : activeModule === "icons" ? (
         <>
           <IconSidebarControls />
@@ -312,7 +233,10 @@ const SidebarNav = ({
                   <li key={slug}>
                     <Link
                       href={href(catHref)}
-                      onClick={onNavigate}
+                      onClick={() => {
+                  if (!isActive) playSound("softTap", { volume: 0.45 });
+                  onNavigate?.();
+                }}
                       aria-current={isActive ? "page" : undefined}
                       className={cn(ROW_CLASS, isActive && ACTIVE_ROW)}
                     >
@@ -337,7 +261,10 @@ const SidebarNav = ({
                   <li key={path}>
                     <Link
                       href={href(path)}
-                      onClick={onNavigate}
+                      onClick={() => {
+                        if (pathname !== path) playSound("softTap", { volume: 0.45 });
+                        onNavigate?.();
+                      }}
                       aria-current={pathname === path ? "page" : undefined}
                       className={cn(ROW_CLASS, pathname === path && ACTIVE_ROW)}
                     >
@@ -363,8 +290,8 @@ const SidebarNav = ({
           </div>
           {groups.map((group) => (
             <SidebarGroup
-              key={group.category}
-              label={m.common.categories[group.category]}
+              key={group.id}
+              label={m.common.categories[group.id]}
               items={group.items}
               activeHref={pathname}
               onNavigate={onNavigate}

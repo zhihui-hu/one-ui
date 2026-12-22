@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "use-clipboard",
+  "title": "Clipboard",
+  "description": "Clipboard feedback with a fallback, timeout cleanup and a success cue.",
+  "registryDependencies": [
+    "https://ui.huzhihui.com/r/sounds.json"
+  ],
+  "files": [
+    {
+      "path": "lib/use-clipboard.ts",
+      "content": "\"use client\";\n\nimport { useCallback, useEffect, useRef, useState } from \"react\";\nimport { playSound } from \"@/lib/sounds\";\n\nexport async function writeClipboard(value: string): Promise<boolean> {\n  if (typeof document === \"undefined\") return false;\n  try {\n    if (navigator.clipboard?.writeText) {\n      try {\n        await navigator.clipboard.writeText(value);\n        return true;\n      } catch {\n        if (!document.queryCommandSupported?.(\"copy\")) return false;\n      }\n    }\n    const target = document.activeElement;\n    const selection = document.getSelection();\n    const range = selection?.rangeCount ? selection.getRangeAt(0).cloneRange() : null;\n    const field = document.createElement(\"textarea\");\n    field.value = value;\n    field.style.cssText = \"position:fixed;inset:0 auto auto 0;opacity:0;pointer-events:none\";\n    field.readOnly = true;\n    document.body.appendChild(field);\n    try {\n      field.select();\n      return document.execCommand(\"copy\");\n    } finally {\n      field.remove();\n      if (target instanceof HTMLElement) target.focus({ preventScroll: true });\n      if (range && selection) {\n        selection.removeAllRanges();\n        selection.addRange(range);\n      }\n    }\n  } catch {\n    return false;\n  }\n}\n\nexport function useClipboard(resetAfter = 1600) {\n  const [copied, setCopied] = useState(false);\n  const timer = useRef<number | undefined>(undefined);\n  const sequence = useRef(0);\n  useEffect(() => () => {\n    sequence.current++;\n    window.clearTimeout(timer.current);\n  }, []);\n\n  const copy = useCallback(async (value: string) => {\n    const id = ++sequence.current;\n    const ok = await writeClipboard(value);\n    if (sequence.current !== id) return ok;\n    window.clearTimeout(timer.current);\n    setCopied(ok);\n    if (ok) {\n      playSound(\"copy\", { volume: 0.7 });\n      timer.current = window.setTimeout(() => setCopied(false), resetAfter);\n    }\n    return ok;\n  }, [resetAfter]);\n\n  return { copied, copy };\n}\n",
+      "type": "registry:lib"
+    }
+  ],
+  "type": "registry:lib"
+}

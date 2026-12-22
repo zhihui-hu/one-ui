@@ -1,21 +1,7 @@
-import JsonLd from "@/components/JsonLd";
-import { componentJsonLd, componentPageMetadata } from "@/lib/seo";
+import { redirect } from "next/navigation";
+import { localizePath } from "@/lib/i18n/config";
 import { resolveLocale, type LocaleParams } from "@/lib/i18n/params";
-import Demo from "./demo";
-
-const HREF = "/components/liquidtoggle";
-
-export async function generateMetadata({ params }: LocaleParams) {
-  return componentPageMetadata(HREF, await resolveLocale(params));
-}
 
 export default async function Page({ params }: LocaleParams) {
-  const lang = await resolveLocale(params);
-
-  return (
-    <>
-      <JsonLd data={componentJsonLd(HREF, lang)} />
-      <Demo />
-    </>
-  );
+  redirect(localizePath("/components/switch", await resolveLocale(params)));
 }

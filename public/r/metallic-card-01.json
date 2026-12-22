@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "metallic-card-01",
+  "title": "Metallic 3D Card",
+  "description": "Brushed metallic foil card with pointer-reactive 3D tilt, specular sheen, and flip.",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://ui.huzhihui.com/r/tilt-card.json",
+    "https://ui.huzhihui.com/r/sounds.json"
+  ],
+  "files": [
+    {
+      "path": "components/blocks/examples/metallic-card-01.tsx",
+      "content": "\"use client\";\n\nimport { useState } from \"react\";\nimport { RotateCw, Sparkles } from \"lucide-react\";\nimport { motion, useReducedMotion } from \"motion/react\";\nimport { Button } from \"@/components/ui/button\";\nimport { TiltCard } from \"@/components/ui/tilt-card\";\nimport { playSound } from \"@/lib/sounds\";\n\nconst SPRING = { type: \"spring\", stiffness: 320, damping: 28, mass: 0.9 } as const;\n\nexport default function MetallicCardBlock({ isZh = false }: { isZh?: boolean }) {\n  const reduced = useReducedMotion() ?? false;\n  const [flipped, setFlipped] = useState(false);\n\n  return (\n    <motion.div\n      initial={reduced ? false : { opacity: 0, y: 12, scale: 0.97 }}\n      animate={{ opacity: 1, y: 0, scale: 1 }}\n      transition={reduced ? { duration: 0 } : SPRING}\n      className=\"mx-auto flex w-full max-w-md flex-col items-center py-4\"\n    >\n      <TiltCard\n        aria-label={isZh ? \"翻转金属卡片\" : \"Flip metallic card\"}\n        className=\"max-w-[320px] shadow-lg\"\n        flipped={flipped}\n        onFlippedChange={setFlipped}\n        front={\n          <div className=\"absolute inset-0 flex flex-col justify-between overflow-hidden bg-card p-5 text-card-foreground shadow-[inset_0_0_0_1px_hsl(var(--border))]\">\n            <div className=\"relative z-10 flex items-center justify-between\">\n              <span className=\"inline-flex items-center gap-1.5 text-xs font-semibold tracking-wider uppercase\">\n                <Sparkles className=\"size-3.5 text-primary\" />\n                One UI Pass\n              </span>\n              <span className=\"rounded-full bg-primary/12 px-2 py-0.5 font-mono text-[10px] font-semibold text-primary\">\n                PRO\n              </span>\n            </div>\n\n            <div className=\"relative z-10 flex items-end justify-between\">\n              <div>\n                <div className=\"font-mono text-sm font-semibold tracking-[0.18em]\">4820 •••• •••• 9042</div>\n                <div className=\"mt-1 text-[11px] font-medium text-muted-foreground\">\n                  {isZh ? \"成员编号 · #0128\" : \"MEMBER · #0128\"}\n                </div>\n              </div>\n              <div className=\"h-7 w-9 rounded-md border border-border bg-muted\" />\n            </div>\n          </div>\n        }\n        back={\n          <div className=\"absolute inset-0 flex flex-col justify-between overflow-hidden bg-foreground p-5 text-background shadow-[inset_0_0_0_1px_rgba(255,255,255,0.12)]\">\n            <div className=\"-mx-5 mt-2 h-8 bg-background/15\" />\n            <div className=\"flex items-end justify-between\">\n              <div>\n                <div className=\"text-[10px] tracking-widest uppercase opacity-60\">\n                  {isZh ? \"安全码\" : \"SECURITY CODE\"}\n                </div>\n                <div className=\"mt-0.5 font-mono text-sm font-semibold tracking-widest\">842</div>\n              </div>\n              <span className=\"text-[11px] opacity-65\">ui.huzhihui.com</span>\n            </div>\n          </div>\n        }\n      />\n      <Button\n        type=\"button\"\n        size=\"sm\"\n        variant=\"outline\"\n        onClick={() => {\n          playSound(\"glint\", { volume: 0.65 });\n          setFlipped(!flipped);\n        }}\n        className=\"mt-5 rounded-full text-xs\"\n      >\n        <RotateCw className=\"size-3.5\" />\n        {isZh ? \"移动鼠标倾斜 · 点击翻转\" : \"Hover to tilt · Click to flip\"}\n      </Button>\n    </motion.div>\n  );\n}\n",
+      "type": "registry:component",
+      "target": "@components/blocks/metallic-card-01.tsx"
+    }
+  ],
+  "type": "registry:block"
+}

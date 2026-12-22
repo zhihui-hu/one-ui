@@ -4,7 +4,9 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
+import SoundToggle from "@/components/SoundToggle";
 import ThemeToggle from "@/components/ThemeToggle";
+import { playSound } from "@/lib/sounds";
 import { cn } from "@/lib/utils";
 
 const LINKS = [{ label: "Components", href: "/components" }];
@@ -83,6 +85,7 @@ export default function Navbar() {
                 draggable={false}
                 onMouseEnter={() => setHovered(link.href)}
                 onPointerDown={() => {
+                  playSound("softTap", { volume: 0.55 });
                   setPressed(link.href);
                   setHovered(link.href);
                 }}
@@ -149,6 +152,13 @@ export default function Navbar() {
           >
             <GithubIcon className="h-4 w-4" />
           </a>
+
+          <SoundToggle
+            className={cn(
+              pill,
+              "w-10 justify-center p-0 text-muted-foreground hover:text-foreground [&_svg]:h-4 [&_svg]:w-4",
+            )}
+          />
 
           <ThemeToggle
             className={cn(

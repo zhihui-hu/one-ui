@@ -12,7 +12,7 @@ import useMeasure from 'react-use-measure'
 
 import { cn } from '@/lib/utils'
 
-export type AiStatusState = 'thinking' | 'researching' | 'analyzing' | 'writing' | 'done' | 'error'
+export type AiStatusState = 'thinking' | 'researching' | 'analyzing' | 'writing' | 'executing' | 'waiting' | 'done' | 'error'
 
 export type AiStatusStateConfig = {
     label?: string | ((elapsed: string | undefined) => string)
@@ -25,6 +25,8 @@ const DEFAULT_STATES: Record<AiStatusState, AiStatusStateConfig> = {
     researching: { label: 'Researching', active: true },
     analyzing: { label: 'Analyzing', active: true },
     writing: { label: 'Writing', active: true },
+    executing: { label: 'Running', active: true },
+    waiting: { label: 'Waiting for approval', active: true },
     done: { label: (elapsed) => (elapsed ? `Worked for ${elapsed}` : 'Done'), active: false },
     error: { label: (elapsed) => (elapsed ? `Failed after ${elapsed}` : 'Failed'), active: false },
 }
@@ -93,27 +95,11 @@ export type AiStatusProps = Omit<React.ComponentProps<'div'>, 'children'> & {
     shimmer?: boolean
 }
 
-function AiStatus({
-    state = 'thinking',
-    states,
-    label,
-    icon,
-    detail,
-    favicon,
-    timer = true,
-    elapsed,
-    shimmer,
-    className,
-    ...props
-}: AiStatusProps) {
-    const reduced = !!useReducedMotion()
-    const config: AiStatusStateConfig = { ...(isBuiltIn(state) ? DEFAULT_STATES[state] : undefined), ...states?.[state] }
-    const active = config.active ?? true
+function useElapsedTime(active: boolean, counting: boolean) {
     const [counted, setCounted] = useState(0)
     const [wasActive, setWasActive] = useState(active)
     // a status that mounts already finished, like a message from history, has no run to report a time for
     const [hasRun, setHasRun] = useState(active)
-    const counting = timer && elapsed === undefined
 
     // a new run starts from zero; switching between working states keeps counting
     if (active !== wasActive) {
@@ -133,12 +119,32 @@ function AiStatus({
         return () => window.clearInterval(id)
     }, [active, counting])
 
+    return hasRun ? counted : undefined
+}
+
+function AiStatus({
+    state = 'thinking',
+    states,
+    label,
+    icon,
+    detail,
+    favicon,
+    timer = true,
+    elapsed,
+    shimmer,
+    className,
+    ...props
+}: AiStatusProps) {
+    const reduced = !!useReducedMotion()
+    const config: AiStatusStateConfig = { ...(isBuiltIn(state) ? DEFAULT_STATES[state] : undefined), ...states?.[state] }
+    const active = config.active ?? true
+    const counted = useElapsedTime(active, timer && elapsed === undefined)
+    const seconds = elapsed ?? counted
     const [measureRef, bounds] = useMeasure()
     const swap = reduced ? INSTANT : SWAP
-    const seconds = elapsed ?? (hasRun ? counted : undefined)
     const time = timer && seconds !== undefined ? formatElapsed(Math.max(0, Math.floor(seconds))) : undefined
     const text = label ?? (typeof config.label === 'function' ? config.label(time) : (config.label ?? titleCase(state)))
-    const shimmering = shimmer ?? active
+    const shimmering = shimmer ?? (active && state !== 'waiting')
 
     return (
         <div
@@ -146,7 +152,7 @@ function AiStatus({
             data-state={state}
             data-active={active || undefined}
             role="status"
-            className={cn('flex h-8 w-fit items-center gap-2 font-runde text-[14px] text-black dark:text-white', className)}
+            className={cn('flex h-8 w-fit max-w-full items-center gap-2 font-runde text-[14px] text-black dark:text-white', className)}
             {...props}
         >
             <span data-slot="ai-status-icon" className="relative flex size-5 shrink-0 items-center justify-center">
@@ -168,7 +174,7 @@ function AiStatus({
 
             {/* the row springs between widths, so the detail and timer glide instead of jumping */}
             <motion.div
-                className="relative overflow-x-clip"
+                className="relative min-w-0 overflow-x-clip"
                 initial={false}
                 animate={{ width: bounds.width || 'auto' }}
                 transition={swap}
@@ -205,6 +211,7 @@ function AiStatus({
                                 {typeof favicon === 'string' ? (
                                     // eslint-disable-next-line @next/next/no-img-element
                                     <img
+                                        key={favicon}
                                         src={favicon}
                                         alt=""
                                         draggable={false}
@@ -255,6 +262,26 @@ function AiStatusIcon({ state }: AiStatusIconProps) {
                         animate={reduced ? undefined : { scale: [0.4, 1, 0.4], opacity: [0.3, 1, 0.3] }}
                         transition={loop({ duration: 1.2, ...LOOP })}
                     />
+                </svg>
+            )
+        case 'executing':
+            return (
+                <svg viewBox="0 0 24 24" width={18} height={18} className="text-[#868593]">
+                    <motion.path
+                        {...STROKE}
+                        d="M12 3A9 9 0 1 1 3 12"
+                        strokeWidth={2.3}
+                        animate={reduced ? undefined : { rotate: 360 }}
+                        transition={loop({ duration: 1.25, repeat: Infinity, ease: 'linear' })}
+                    />
+                    <path {...STROKE} strokeWidth={2} d="m10 9 4 3-4 3" />
+                </svg>
+            )
+        case 'waiting':
+            return (
+                <svg viewBox="0 0 24 24" width={18} height={18} className="text-amber-500">
+                    <path {...STROKE} d="M12 2 4 5v6c0 5 4 9 8 11 4-2 8-6 8-11V5Z" strokeWidth={2} />
+                    <path {...STROKE} d="M12 7v5m0 3v.1" strokeWidth={2.4} />
                 </svg>
             )
         case 'researching':

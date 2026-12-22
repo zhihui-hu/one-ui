@@ -10,18 +10,17 @@ import {
   type AnimationPlaybackControls,
 } from "motion/react";
 import { ChevronLeft } from "lucide-react";
+import BlockPanel from "@/components/blocks/BlockPanel";
 import { Card } from "@/components/ui/card";
+import SoundToggle from "@/components/SoundToggle";
 import ThemeToggle from "@/components/ThemeToggle";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import {
   useActiveComponent,
   useLocalPath,
 } from "@/components/i18n/useComponents";
-import {
-  BLOCK_CATEGORIES,
-  ICON_CATEGORIES,
-  resolveDocsModule,
-} from "@/lib/catalog-modules";
+import { BLOCKS } from "@/lib/blocks";
+import { ICON_CATEGORIES, resolveDocsModule } from "@/lib/catalog-modules";
 import { DOC_TOPICS, GUIDE_PATHS } from "@/lib/guide-pages";
 import { cn } from "@/lib/utils";
 import DescriptionContent from "../Description/DescriptionContent";
@@ -65,6 +64,7 @@ export default function MobileShell({
   const activeModule = resolveDocsModule(pathname);
   const reducedMotion = useReducedMotion();
   const isPreview = pathname.startsWith("/components/");
+  const block = BLOCKS.find((entry) => entry.href === pathname);
 
   const [showDetail, setShowDetail] = useState(
     () => !isRootCatalogPath(pathname),
@@ -101,7 +101,12 @@ export default function MobileShell({
   useEffect(() => {
     if (prevPathRef.current === pathname) return;
     prevPathRef.current = pathname;
-    detailScrollRef.current?.scrollTo({ top: 0 });
+    const target = window.location.hash && document.getElementById(window.location.hash.slice(1));
+    if (target && detailScrollRef.current?.contains(target)) {
+      target.scrollIntoView({ block: "start" });
+    } else {
+      detailScrollRef.current?.scrollTo({ top: 0 });
+    }
     setShowDetail(true);
     animateTo(1);
   }, [pathname, animateTo]);
@@ -215,20 +220,14 @@ export default function MobileShell({
     }
   };
 
-  const backLabel =
-    activeModule === "blocks"
-      ? m.common.nav.blocks
-      : activeModule === "icons"
-        ? m.common.nav.icons
-        : m.common.nav.components;
+  const backLabel = m.common.nav[activeModule];
 
   const pageTitle = (() => {
     if (item?.name) return item.name;
     for (const topic of DOC_TOPICS) {
       if (GUIDE_PATHS[topic] === pathname) return m.guides.pages[topic].title;
     }
-    const blockCat = BLOCK_CATEGORIES.find((cat) => cat.href === pathname);
-    if (blockCat) return isZh ? blockCat.label.zh : blockCat.label.en;
+    if (block) return block.label[lang];
     const iconCat = ICON_CATEGORIES.find((cat) => cat.href === pathname);
     if (iconCat) return isZh ? iconCat.label.zh : iconCat.label.en;
     if (pathname === "/blocks") return m.common.nav.blocks;
@@ -254,7 +253,7 @@ export default function MobileShell({
           showDetail && !isDragging && "pointer-events-none",
         )}
       >
-        <MobileSidebar onSelect={pushDetail} />
+        <MobileSidebar key={activeModule} onSelect={pushDetail} />
         <motion.div
           aria-hidden
           style={{ opacity: reducedMotion ? 0 : catalogDimOpacity }}
@@ -299,6 +298,7 @@ export default function MobileShell({
           </h1>
 
           <div className="flex items-center justify-end">
+            <SoundToggle className="size-8 bg-transparent p-2 [&>svg]:size-4" />
             <ThemeToggle className="size-8 bg-transparent p-1.5 hover:bg-accent [&_svg]:size-4" />
           </div>
         </header>
@@ -309,16 +309,23 @@ export default function MobileShell({
           className="no-scrollbar min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain"
         >
           <div className="flex flex-col gap-3 px-3 pt-3 pb-6">
-            <Card
-              cornerRadius={24}
-              className={cn(
-                "relative shrink-0",
-                isPreview ? "h-[80svh]" : "min-h-[calc(100svh-5rem)]",
-              )}
-              style={{ padding: "1rem", gap: 0 }}
-            >
-              {children}
-            </Card>
+            {block ? (
+              <>
+                {children}
+                <BlockPanel key={block.id} block={block} />
+              </>
+            ) : (
+              <Card
+                cornerRadius={24}
+                className={cn(
+                  "relative shrink-0",
+                  isPreview ? "h-[80svh]" : "min-h-[calc(100svh-5rem)]",
+                )}
+                style={{ padding: "1rem", gap: 0 }}
+              >
+                {children}
+              </Card>
+            )}
 
             {isPreview && (
               <Card cornerRadius={24} style={{ padding: "1.5rem", gap: 0 }}>

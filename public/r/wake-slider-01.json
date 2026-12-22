@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "wake-slider-01",
+  "title": "Wake Slider",
+  "description": "Thumbless vertical-tick scrubber whose bars spring upward in a wake behind the pointer.",
+  "registryDependencies": [
+    "https://ui.huzhihui.com/r/card.json",
+    "https://ui.huzhihui.com/r/tick-slider.json"
+  ],
+  "files": [
+    {
+      "path": "components/blocks/examples/wake-slider-01.tsx",
+      "content": "\"use client\";\n\nimport { useState } from \"react\";\nimport { Card } from \"@/components/ui/card\";\nimport { TickSlider } from \"@/components/ui/tick-slider\";\n\nexport default function WakeSliderBlock({ isZh = false }: { isZh?: boolean }) {\n  const [value, setValue] = useState(78);\n\n  return (\n    <Card cornerRadius={28} className=\"mx-auto w-full max-w-[420px]\" style={{ padding: \"1.5rem\", gap: \"0\" }}>\n      <div className=\"flex items-baseline justify-between\">\n        <div>\n          <h3 className=\"text-[15px] font-semibold tracking-tight text-foreground\">\n            {isZh ? \"指针拖尾滑块\" : \"Wake slider\"}\n          </h3>\n          <p className=\"text-xs text-muted-foreground\">\n            {isZh ? \"滑动刻度感受波浪弹起\" : \"Scrub across ticks to feel the wake\"}\n          </p>\n        </div>\n        <span className=\"font-mono text-2xl font-semibold tabular-nums tracking-tight text-foreground\">\n          {value}\n          <span className=\"ml-0.5 text-sm font-normal text-muted-foreground\">%</span>\n        </span>\n      </div>\n\n      <TickSlider\n        className=\"mt-6\"\n        aria-label={isZh ? \"强度滑块\" : \"Intensity slider\"}\n        aria-valuetext={value + \"%\"}\n        value={value}\n        onValueChange={setValue}\n      />\n      <div className=\"mt-2 flex items-center justify-between text-[11px] tabular-nums text-muted-foreground\">\n        <span>0</span>\n        <span>50</span>\n        <span>100</span>\n      </div>\n    </Card>\n  );\n}\n",
+      "type": "registry:component",
+      "target": "@components/blocks/wake-slider-01.tsx"
+    }
+  ],
+  "type": "registry:block"
+}

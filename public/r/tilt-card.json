@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "tilt-card",
+  "title": "Tilt Card",
+  "description": "A card with a moving highlight and an optional second face.",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "https://ui.huzhihui.com/r/sounds.json",
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "components/ui/tilt-card.tsx",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { motion, useMotionTemplate, useMotionValue, useReducedMotion, useSpring } from \"motion/react\";\nimport { playSound } from \"@/lib/sounds\";\nimport { cn } from \"@/lib/utils\";\n\nexport type TiltCardProps = Omit<React.ComponentProps<\"div\">, \"children\"> & {\n  front: React.ReactNode;\n  back?: React.ReactNode;\n  flipped?: boolean;\n  defaultFlipped?: boolean;\n  onFlippedChange?: (flipped: boolean) => void;\n  tilt?: number;\n  sound?: boolean;\n};\n\nexport function TiltCard({\n  front,\n  back,\n  flipped,\n  defaultFlipped = false,\n  onFlippedChange,\n  tilt = 10,\n  sound = true,\n  className,\n  onPointerMove,\n  onPointerLeave,\n  \"aria-label\": label = \"Flip card\",\n  ...props\n}: TiltCardProps) {\n  const reduced = useReducedMotion();\n  const [local, setLocal] = React.useState(defaultFlipped);\n  const reversed = back != null && (flipped ?? local);\n  const x = useSpring(0, { stiffness: 260, damping: 24 });\n  const y = useSpring(0, { stiffness: 260, damping: 24 });\n  const sx = useMotionValue(50);\n  const sy = useMotionValue(30);\n  const sheen = useMotionTemplate`radial-gradient(circle at ${sx}% ${sy}%, rgba(255,255,255,0.62), rgba(255,255,255,0.16) 28%, transparent 64%)`;\n\n  return (\n    <div\n      {...props}\n      data-slot=\"tilt-card\"\n      className={cn(\"relative aspect-[1.586] w-full rounded-3xl [perspective:1000px]\", className)}\n      onPointerMove={(event) => {\n        onPointerMove?.(event);\n        if (reduced || event.defaultPrevented || event.pointerType === \"touch\") return;\n        const rect = event.currentTarget.getBoundingClientRect();\n        if (!rect.width || !rect.height) return;\n        const px = (event.clientX - rect.left) / rect.width;\n        const py = (event.clientY - rect.top) / rect.height;\n        x.set((0.5 - py) * 1.8 * tilt);\n        y.set((px - 0.5) * 2 * tilt);\n        sx.set(px * 100);\n        sy.set(py * 100);\n      }}\n      onPointerLeave={(event) => {\n        onPointerLeave?.(event);\n        x.set(0);\n        y.set(0);\n        sx.set(50);\n        sy.set(30);\n      }}\n    >\n      <motion.div\n        className=\"size-full rounded-[inherit] [transform-style:preserve-3d]\"\n        style={reduced ? undefined : { rotateX: x, rotateY: y }}\n      >\n        <motion.div\n          initial={false}\n          animate={{ rotateY: reversed ? 180 : 0 }}\n          transition={reduced ? { duration: 0 } : { type: \"spring\", stiffness: 220, damping: 24 }}\n          className=\"relative size-full rounded-[inherit] [transform-style:preserve-3d]\"\n        >\n          {[front, back].map((face, i) => face != null && (\n            <div key={i} aria-hidden={reversed !== !!i} inert={reversed !== !!i}\n              className=\"absolute inset-0 overflow-hidden rounded-[inherit] [backface-visibility:hidden]\"\n              style={{ transform: i ? \"rotateY(180deg) translateZ(1px)\" : \"translateZ(1px)\" }}\n            >\n              {face}\n              {!reduced && <motion.div aria-hidden style={{ background: sheen }} className=\"pointer-events-none absolute inset-0 mix-blend-overlay\" />}\n            </div>\n          ))}\n        </motion.div>\n      </motion.div>\n      {back != null && (\n        <button\n          type=\"button\"\n          aria-label={label}\n          aria-pressed={reversed}\n          className=\"absolute inset-0 size-full cursor-pointer rounded-[inherit] outline-none focus-visible:ring-2 focus-visible:ring-ring\"\n          onClick={() => {\n            if (sound) playSound(\"glint\", { volume: 0.65 });\n            if (flipped === undefined) setLocal(!reversed);\n            onFlippedChange?.(!reversed);\n          }}\n        />\n      )}\n    </div>\n  );\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

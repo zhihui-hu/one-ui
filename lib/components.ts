@@ -3,6 +3,8 @@ import { MotionIcon } from "@/components/Description/icons";
 import type { ComponentTranslation } from "@/lib/i18n/types";
 import enComponents from "@/locales/en/components.json";
 import { registryItemUrl } from "@/lib/site";
+import { showcaseSources, showcaseText } from "./showcase";
+import { agentComponentSources } from "./agent-components";
 
 export type Dependency = {
   name: string;
@@ -20,24 +22,22 @@ export type ComponentProp = {
   description: string;
 };
 
-export type ComponentCategory =
-  | "base"
-  | "ai"
-  | "navigation"
-  | "inputs"
-  | "feedback"
-  | "display"
-  | "project";
-
-export const CATEGORY_ORDER: ComponentCategory[] = [
-  "base",
-  "display",
-  "ai",
-  "navigation",
+export const CATEGORY_ORDER = [
+  "glass",
+  "actions",
   "inputs",
+  "navigation",
+  "layout",
+  "display",
+  "overlays",
   "feedback",
+  "ai",
+  "agent",
+  "motion",
   "project",
-];
+] as const;
+
+export type ComponentCategory = (typeof CATEGORY_ORDER)[number];
 
 export type ComponentItem = {
   name: string;
@@ -73,7 +73,6 @@ export type ComponentSource = Omit<
 export const componentSlug = (href: string) =>
   href.slice(href.lastIndexOf("/") + 1);
 
-// text lives in locales/<lang>/components.json; this file keeps only structure and code
 function withText(
   item: ComponentSource,
   text: ComponentTranslation | undefined,
@@ -431,7 +430,7 @@ export function Demo() {
   },
   {
     href: "/components/fluidorb",
-    category: "ai",
+    category: "motion",
     registry: "fluid-orb",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/fluid-orb.tsx`,
     preview: "/componentdemos/fluidorb.mp4",
@@ -606,7 +605,7 @@ export function Docs() {
   },
   {
     href: "/components/codeblock",
-    category: "display",
+    category: "project",
     registry: "code-block",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/code-block.tsx`,
     preview: "/componentdemos/codeblock.mp4",
@@ -698,7 +697,7 @@ export function Demo() {
   },
   {
     href: "/components/gravityletters",
-    category: "display",
+    category: "motion",
     registry: "gravity-letters",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/gravity-letters.tsx`,
     preview: "/componentdemos/gravityletters.mp4",
@@ -1082,6 +1081,10 @@ export function Demo() {
         default: "true",
       },
       {
+        name: "swipeDirections",
+        type: '("left" | "right" | "top" | "bottom")[]',
+      },
+      {
         name: "gap",
         type: "number",
         default: "10",
@@ -1119,7 +1122,7 @@ export function Demo() {
   },
   {
     href: "/components/githubactivity",
-    category: "display",
+    category: "project",
     registry: "github-activity",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/github-activity.tsx`,
     preview: "/componentdemos/githubgraphcomponentblack.mp4",
@@ -1210,7 +1213,7 @@ export function Demo() {
   },
   {
     href: "/components/emojireaction",
-    category: "feedback",
+    category: "actions",
     registry: "emoji-reaction",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/emoji-reaction.tsx`,
     preview: "/componentdemos/emojireaction.mp4",
@@ -1348,7 +1351,7 @@ export function Demo() {
   },
   {
     href: "/components/stepplayer",
-    category: "display",
+    category: "feedback",
     registry: "step-player",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/step-player.tsx`,
     preview: "/componentdemos/stepplayer.mp4",
@@ -1475,7 +1478,7 @@ export function Demo() {
   // },
   {
     href: "/components/gridreveal",
-    category: "ai",
+    category: "motion",
     registry: "grid-reveal",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/grid-reveal.tsx`,
     preview: "/componentdemos/imagegen.mp4",
@@ -1635,7 +1638,7 @@ export function Demo() {
   },
   {
     href: "/components/deletebutton",
-    category: "inputs",
+    category: "actions",
     registry: "delete-button",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/delete-button.tsx`,
     preview: "/componentdemos/deletbutton.mp4",
@@ -1648,8 +1651,10 @@ export function Demo() {
     props: [
       {
         name: "onConfirm",
-        type: "() => void",
+        type: "() => void | Promise<void>",
       },
+      { name: "onUndo", type: "() => void | Promise<void>" },
+      { name: "undoDuration", type: "number", default: "5000" },
       {
         name: "onCancel",
         type: "() => void",
@@ -1668,7 +1673,7 @@ export function Demo() {
 import { DeleteButton } from "@/components/ui/delete-button"
 
 export function Demo() {
-  return <DeleteButton onConfirm={() => remove(id)} />
+  return <DeleteButton onConfirm={async () => {}} onUndo={async () => {}} />
 }`,
   },
   {
@@ -1749,7 +1754,7 @@ export function Revenue({ total }: { total: number }) {
   },
   {
     href: "/components/matrixorb",
-    category: "ai",
+    category: "motion",
     registry: "matrix-orb",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/matrix-orb.tsx`,
     preview: "/componentdemos/matrixorb.mp4",
@@ -1810,7 +1815,7 @@ export function Demo() {
   },
   {
     href: "/components/tasklist",
-    category: "inputs",
+    category: "display",
     registry: "task-list",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/task-list.tsx`,
     preview: "/componentdemos/tasklist.mp4",
@@ -2194,7 +2199,7 @@ export function Answer() {
     props: [
       {
         name: "state",
-        type: '"thinking" | "researching" | "analyzing" | "writing" | "done" | "error" | string',
+        type: '"thinking" | "researching" | "analyzing" | "executing" | "waiting" | "writing" | "done" | "error" | string',
         default: '"thinking"',
       },
       {
@@ -2306,6 +2311,8 @@ export function Status({ step }: { step: string }) {
         type: "ReactNode",
         default: '"Hold to think harder"',
       },
+      { name: "attachments", type: "ReactNode" },
+      { name: "onVoice", type: "() => void" },
       {
         name: "actions",
         type: "ReactNode",
@@ -2627,7 +2634,7 @@ printInfo("user", user)`,
   },
   {
     href: "/components/glass-slide-to-confirm",
-    category: "inputs",
+    category: "glass",
     isNew: true,
     registry: "glass-slide-to-confirm",
     preview: "/componentdemos/glass-slide-to-confirm.mp4",
@@ -2674,7 +2681,7 @@ export function StopSlider() {
   },
   {
     href: "/components/glass-lens",
-    category: "navigation",
+    category: "glass",
     isNew: true,
     registry: "glass-lens",
     preview: "/componentdemos/glass-lens.mp4",
@@ -2727,7 +2734,7 @@ export function RangePicker() {
   },
   {
     href: "/components/glass-action-button",
-    category: "feedback",
+    category: "glass",
     isNew: true,
     registry: "glass-action-button",
     preview: "/componentdemos/glass-action-button.mp4",
@@ -2764,7 +2771,7 @@ export function CopyAction() {
   },
   {
     href: "/components/glass-card",
-    category: "display",
+    category: "glass",
     isNew: true,
     registry: "glass-card",
     preview: "/componentdemos/glass-card.mp4",
@@ -2793,7 +2800,7 @@ export function FocusCard() {
   },
   {
     href: "/components/glass-sweep",
-    category: "navigation",
+    category: "glass",
     isNew: true,
     registry: "glass-sweep",
     preview: "/componentdemos/glass-sweep.mp4",
@@ -2884,7 +2891,7 @@ export function Example() {
   },
   {
     href: "/components/morph-popover",
-    category: "display",
+    category: "overlays",
     isNew: true,
     registry: "morph-popover",
     preview: "/componentdemos/morph-popover.mp4",
@@ -2897,40 +2904,32 @@ export function Example() {
     ],
     usage: `"use client"
 
-import { useState } from "react"
 import { MorphPopover } from "@/components/ui/morph-popover"
 
 export function Example() {
-  const [size, setSize] = useState(16)
   return (
-    <div className="space-y-4">
-      <p style={{ fontSize: size }}>Preview text</p>
-      <MorphPopover label="Text size" trigger="Text size">
-        {(close) => [14, 16, 20].map((option) => (
-          <button
-            key={option}
-            type="button"
-            aria-pressed={size === option}
-            className="block w-full rounded-lg px-2 py-1 text-left aria-pressed:bg-accent"
-            onClick={() => { setSize(option); close() }}
-          >
-            {option} px
-          </button>
-        ))}
-      </MorphPopover>
-    </div>
+    <MorphPopover label="Keyboard shortcuts" trigger="Shortcuts">
+      {(close) => (
+        <div className="space-y-3 text-sm">
+          <p>Press ⌘K or Ctrl+K to open search.</p>
+          <button type="button" onClick={close}>Done</button>
+        </div>
+      )}
+    </MorphPopover>
   )
 }`,
   },
   {
     href: "/components/glass-tab-bar",
-    category: "navigation",
+    category: "glass",
     isNew: true,
     registry: "glass-tab-bar",
     preview: "/componentdemos/glass-tabs.mp4",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/glass-tab-bar.tsx`,
     props: [
       { name: "aria-label", type: "string", required: true },
+      { name: "role", type: '"radiogroup" | "tablist"', default: '"radiogroup"' },
+      { name: "sound", type: "boolean", default: "true" },
       { name: "options", type: "readonly GlassTabOption<T>[]", required: true },
       { name: "value", type: "T | null", required: true },
       { name: "onValueChange", type: "(value: T) => void", required: true },
@@ -2960,11 +2959,12 @@ export function Example() {
   },
   {
     href: "/components/glass-slider",
-    category: "inputs",
+    category: "glass",
     isNew: true,
     registry: "glass-slider",
     preview: "/componentdemos/glass-slider.mp4",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/glass-slider.tsx`,
+    dependencies: [{ name: "motion" }],
     props: [
       { name: "value", type: "number", required: true },
       { name: "onValueChange", type: "(value: number) => void", required: true },
@@ -2985,12 +2985,17 @@ import { GlassSlider } from "@/components/ui/glass-slider"
 
 export function Example() {
   const [brightness, setBrightness] = useState(40)
+  const [volume, setVolume] = useState(45)
   return (
-    <GlassSlider
-      label="Brightness"
-      value={brightness}
-      onValueChange={setBrightness}
-    />
+    <div className="grid gap-6">
+      <GlassSlider label="Brightness" value={brightness} onValueChange={setBrightness} />
+      <GlassSlider
+        label="Volume"
+        variant="thumbless"
+        value={volume}
+        onValueChange={setVolume}
+      />
+    </div>
   )
 }`,
   },
@@ -3040,75 +3045,6 @@ export function Example() {
       onCompact={() => {
         // shrink conversation tokens
       }}
-    />
-  )
-}`,
-  },
-  {
-    href: "/components/liquidtoggle",
-    category: "inputs",
-    isNew: true,
-    registry: "liquid-toggle",
-    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/liquid-toggle.tsx`,
-    dependencies: [
-      {
-        name: "motion",
-        icon: createElement(MotionIcon, { className: "h-4 w-4" }),
-      },
-    ],
-    props: [
-      { name: "checked", type: "boolean" },
-      { name: "defaultChecked", type: "boolean", default: "false" },
-      { name: "onCheckedChange", type: "(checked: boolean) => void" },
-      {
-        name: "size",
-        type: '"sm" | "md" | "lg"',
-        default: '"md"',
-        options: ["sm", "md", "lg"],
-      },
-      { name: "stretch", type: "number", default: "45" },
-      { name: "sound", type: "boolean", default: "false" },
-      { name: "disabled", type: "boolean", default: "false" },
-      { name: "className", type: "string" },
-    ],
-    usage: `import { LiquidToggle } from "@/components/ui/liquid-toggle"
-
-export function Example() {
-  return <LiquidToggle defaultChecked sound aria-label="Enable notifications" />
-}`,
-  },
-  {
-    href: "/components/glass-switch",
-    category: "inputs",
-    isNew: true,
-    registry: "glass-switch",
-    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/glass-switch.tsx`,
-    dependencies: [
-      {
-        name: "motion",
-        icon: createElement(MotionIcon, { className: "h-4 w-4" }),
-      },
-    ],
-    props: [
-      { name: "checked", type: "boolean" },
-      { name: "defaultChecked", type: "boolean", default: "false" },
-      { name: "onCheckedChange", type: "(checked: boolean) => void" },
-      { name: "size", type: '"sm" | "md" | "lg"', default: '"md"' },
-      { name: "onTintColor", type: "string" },
-      { name: "disabled", type: "boolean", default: "false" },
-    ],
-    usage: `"use client"
-
-import { useState } from "react"
-import { GlassSwitch } from "@/components/ui/glass-switch"
-
-export function Example() {
-  const [enabled, setEnabled] = useState(true)
-  return (
-    <GlassSwitch
-      aria-label="Enable notifications"
-      checked={enabled}
-      onCheckedChange={setEnabled}
     />
   )
 }`,
@@ -3183,7 +3119,7 @@ export function Example() {
   },
   {
     href: "/components/swipe-actions",
-    category: "feedback",
+    category: "actions",
     isNew: true,
     registry: "swipe-actions",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/swipe-actions.tsx`,
@@ -3262,11 +3198,13 @@ export function Example() {
   },
 ];
 
-const EN_TEXT: Record<string, ComponentTranslation> = enComponents;
+const EN_TEXT: Record<string, ComponentTranslation> = { ...enComponents, ...showcaseText("en") };
 
 export const components: ComponentItem[] = [
   ...baseComponentSources,
   ...sources,
+  ...agentComponentSources,
+  ...showcaseSources,
 ].map((item) => withText(item, EN_TEXT[componentSlug(item.href)]));
 
 export type PackageManager = "npm" | "pnpm" | "yarn" | "bun";
@@ -3281,7 +3219,7 @@ const PM_EXECUTORS: Record<PackageManager, string> = {
 export const PACKAGE_MANAGERS = Object.keys(PM_EXECUTORS) as PackageManager[];
 
 export function installCommand(
-  item: ComponentItem,
+  item: Pick<ComponentItem, "registry">,
   pm: PackageManager = "npm",
 ): string | null {
   if (!item.registry) return null;
@@ -3290,28 +3228,21 @@ export function installCommand(
 }
 
 export type ComponentSection = {
-  id: ComponentCategory | "new";
+  id: ComponentCategory;
   items: ComponentItem[];
 };
 
-// gallery sections: New repeats its members so they still appear under their own category
-export const gallerySections: ComponentSection[] = [
-  {
-    id: "new" as const,
-    items: components
-      .filter((c) => c.isNew)
-      .reverse()
-      .sort(
-        (a, b) =>
-          Number(b.href === "/components/toast") -
-          Number(a.href === "/components/toast"),
-      ),
-  },
-  ...CATEGORY_ORDER.map((id) => ({
+export const gallerySections: ComponentSection[] = CATEGORY_ORDER.map((id) => ({
+  id,
+  items: components.filter((item) => item.category === id),
+})).filter((section) => section.items.length > 0);
+
+export function localizeSections(translations: Record<string, ComponentTranslation>) {
+  return gallerySections.map(({ id, items }) => ({
     id,
-    items: components.filter((c) => c.category === id),
-  })),
-].filter((section) => section.items.length > 0);
+    items: items.map((item) => localizeComponent(item, translations)),
+  }));
+}
 
 export function registryComponent(name: string): ComponentItem | undefined {
   return components.find((c) => c.registry === name);

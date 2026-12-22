@@ -65,10 +65,10 @@ export default function GuidePage({ page, lang }: { page: GuidePageKey; lang: Lo
       <main className="mx-auto w-full max-w-3xl px-1 py-12 sm:px-6">
         <article className="min-w-0">
           <header className="border-b border-border pb-6">
-            <h1 className="font-runde text-4xl font-bold tracking-tight sm:text-5xl">
+            <h1 className="page-title">
               {content.title}
             </h1>
-            <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted-foreground">
+            <p className="page-intro mt-3 max-w-2xl text-muted-foreground">
               {content.description}
             </p>
           </header>
@@ -77,12 +77,12 @@ export default function GuidePage({ page, lang }: { page: GuidePageKey; lang: Lo
               const example = page === "installation" ? installationExamples[section.id] : undefined;
               return (
                 <section key={section.id} id={section.id} className="scroll-mt-6">
-                  <h2 className="font-runde text-xl font-semibold tracking-tight">
+                  <h2 className="section-title">
                     {page === "changelog" ? (
                       <time dateTime={section.id}>{section.heading}</time>
                     ) : section.heading}
                   </h2>
-                  <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-muted-foreground">
+                  <p className="body-copy mt-2 max-w-2xl text-foreground/75">
                     {rich(section.body, links)}
                   </p>
                   {example && (

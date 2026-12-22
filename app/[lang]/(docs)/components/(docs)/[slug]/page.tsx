@@ -1,13 +1,17 @@
 import { notFound } from "next/navigation";
-import { BaseComponentDemo } from "@/components/demos/base";
+import { BaseComponentPreview } from "@/components/demos/base";
+import Showcase from "@/components/demos/Showcase";
+import { hasShowcase, showcaseSources } from "@/lib/showcase";
+import { AgentDemo } from "@/components/demos/agent";
 import JsonLd from "@/components/JsonLd";
+import { agentComponentSources, isAgentSlug } from "@/lib/agent-components";
 import { baseComponentSources } from "@/lib/base-components";
 import { componentSlug } from "@/lib/components";
-import { resolveLocale, type LocaleParams } from "@/lib/i18n/params";
+import { resolveLocale } from "@/lib/i18n/params";
 import { componentJsonLd, componentPageMetadata } from "@/lib/seo";
 
-const BASE_SLUGS = new Set(
-  baseComponentSources.map((item) => componentSlug(item.href)),
+const DEMO_SLUGS = new Set(
+  [...baseComponentSources, ...agentComponentSources, ...showcaseSources].map((item) => componentSlug(item.href)),
 );
 
 type SlugParams = {
@@ -15,29 +19,35 @@ type SlugParams = {
 };
 
 export function generateStaticParams() {
-  return [...BASE_SLUGS].map((slug) => ({ slug }));
+  return [...DEMO_SLUGS].map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: SlugParams) {
   const resolved = await params;
-  if (!BASE_SLUGS.has(resolved.slug)) return {};
-  const lang = await resolveLocale(params as LocaleParams["params"]);
+  if (!DEMO_SLUGS.has(resolved.slug)) return {};
+  const lang = await resolveLocale(params);
   return componentPageMetadata(`/components/${resolved.slug}`, lang);
 }
 
 export default async function ComponentSlugPage({ params }: SlugParams) {
   const resolved = await params;
-  if (!BASE_SLUGS.has(resolved.slug)) {
+  const lang = await resolveLocale(params);
+  if (!DEMO_SLUGS.has(resolved.slug)) {
     notFound();
   }
 
-  const lang = await resolveLocale(params as LocaleParams["params"]);
   const href = `/components/${resolved.slug}`;
 
   return (
     <>
       <JsonLd data={componentJsonLd(href, lang)} />
-      <BaseComponentDemo slug={resolved.slug} />
+      {hasShowcase(resolved.slug) ? (
+        <Showcase slug={resolved.slug} />
+      ) : isAgentSlug(resolved.slug) ? (
+        <AgentDemo slug={resolved.slug} />
+      ) : (
+        <BaseComponentPreview slug={resolved.slug} />
+      )}
     </>
   );
 }

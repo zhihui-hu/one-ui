@@ -51,10 +51,10 @@ export default function GlobalError({
       <body style={{ margin: 0, fontFamily: "system-ui, sans-serif" }}>
         <main className="grid min-h-screen place-items-center bg-background px-6 text-foreground">
           <div className="w-full max-w-sm">
-            <h1 className="text-2xl font-semibold tracking-tight">
+            <h1 className="page-title">
               {isChinese ? "页面暂时无法加载" : "This page couldn’t load"}
             </h1>
-            <p className="mt-3 text-sm text-muted-foreground">
+            <p className="body-copy mt-3 text-muted-foreground">
               {isChinese
                 ? "刷新重试，或返回上一页。"
                 : "Reload to try again, or go back."}
@@ -79,7 +79,7 @@ export default function GlobalError({
               </button>
             </div>
             {error.digest && (
-              <p className="mt-4 text-xs text-muted-foreground">
+              <p className="mt-4 font-mono text-xs text-muted-foreground">
                 Error {error.digest}
               </p>
             )}

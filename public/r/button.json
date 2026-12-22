@@ -8,8 +8,8 @@
   ],
   "registryDependencies": [
     "utils",
-    "separator",
-    "slot"
+    "https://ui.huzhihui.com/r/separator.json",
+    "https://ui.huzhihui.com/r/slot.json"
   ],
   "files": [
     {

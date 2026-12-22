@@ -215,7 +215,8 @@
       "position": "通知堆叠的位置。Toaster 也接受 Sonner 的 expand、visibleToasts、offset、duration 和 hotkey 等属性。",
       "ripple": "在支持 WebGL2 时为新通知播放玻璃波纹。设为 false 或开启系统的减少动态效果即可关闭波纹。",
       "gap": "用于 Toaster，展开后各 toast 之间的间距（像素）。",
-      "labels": "在 Toaster 上设置，覆盖所有 toast 关闭按钮的无障碍标签。"
+      "labels": "在 Toaster 上设置，覆盖所有 toast 关闭按钮的无障碍标签。",
+      "swipeDirections": "可滑动关闭的方向。默认支持左右和靠近通知的上下边缘方向。"
     },
     "credits": [
       "基于 Emil Kowalski 的 Sonner 构建",
@@ -334,12 +335,14 @@
   "deletebutton": {
     "name": "删除按钮",
     "description": "一个就地确认的删除按钮，无需弹出对话框。",
-    "interaction": "点击垃圾桶，桶盖会掀开。随后滑出一个面板，带有用于确认的对勾和用于取消的叉号。按 Escape 也会取消。确认后，垃圾桶的位置会绘制出一个对勾；取消则垃圾桶回到原位。",
+    "interaction": "打开垃圾桶后确认或取消。执行时显示进度，失败后可重试。支持恢复时，删除成功后可撤销。",
     "props": {
-      "onConfirm": "按下对勾时调用。",
+      "onConfirm": "确认后执行，异步操作失败时显示重试。",
       "onCancel": "面板未执行删除就关闭时调用，无论是通过叉号、垃圾桶还是 Escape。",
       "className": "合并到根元素上的额外 class。",
-      "labels": "覆盖按钮标签，以及做出选择后播报的状态文本。"
+      "labels": "覆盖按钮标签，以及做出选择后播报的状态文本。",
+      "onUndo": "恢复已删除项。提供回调后显示撤销按钮。",
+      "undoDuration": "成功后可撤销的时间，单位为毫秒。"
     }
   },
   "animatedcounter": {
@@ -452,9 +455,9 @@
   "aistatus": {
     "name": "行内 AI 状态",
     "description": "一个行内状态组件，展示 AI 正在做什么，从思考、调研到撰写和完成。",
-    "interaction": "按 Replay 观看一条回复从思考到完成的过程。每种状态都有自己的动画图标和微光标签，完成后答案随即出现。",
+    "interaction": "重播可查看检索、等待授权、执行和完成状态的原位切换。",
     "props": {
-      "state": "内置状态或 states 中的任意键。",
+      "state": "当前状态，支持执行中和等待授权，也可自定义。",
       "states": "添加自定义状态或覆盖内置状态，每个包含 label、icon 和 active 标记。",
       "label": "替换当前状态的文字。",
       "icon": "替换当前状态的图标。",
@@ -469,7 +472,7 @@
   "promptbox": {
     "name": "AI 输入框",
     "description": "一个聊天输入框，按住发送键的时长决定 AI 思考的深度。",
-    "interaction": "输入提示词，点按发送或按 Enter 发送。改为按住其中任意一个即可蓄力：按钮逐渐填充颜色，指示条随之点亮，从 Quick 逐级升到 Think 再到 Think deeply。松开即按当前级别发送。按 Escape 或将指针拖离按钮可取消蓄力。发送时，文字会从输入框中升起。",
+    "interaction": "直接输入提示词，或打开「自动化指令」把写好的句子追加到草稿。点击发送或按 Enter 发送。长按可从快速切换到思考、深度思考，松开即发送。按 Escape 或将指针拖离按钮可取消蓄力。",
     "props": {
       "onSubmit": "发送时调用，参数为去除首尾空白后的提示词和蓄力达到的 effort 级别。点按会以第一个 effort 级别发送。",
       "efforts": "按住时依次升级的级别，每个包含 id、label 和可选的 hex 颜色。每个级别耗时 650ms；只传一个级别即可关闭蓄力。",
@@ -485,7 +488,9 @@
       "inputRef": "指向 textarea 的 ref，用于在发送后或页面加载时聚焦。",
       "inputProps": "textarea 的额外属性，例如 name、id、autoFocus 或 maxLength。它的键盘和失焦处理函数会先于输入框自身的处理函数运行；在 onKeyDown 中调用 preventDefault 可阻止 Enter 发送。",
       "className": "合并到根元素（data-slot=\"prompt-box\"，带有 data-status）上的额外 class。宽度默认为 560px，文字区域增高到 192px 后开始滚动。",
-      "labels": "覆盖发送按钮在空闲和生成中两种状态下的无障碍名称。"
+      "labels": "覆盖发送按钮在空闲和生成中两种状态下的无障碍名称。",
+      "attachments": "输入区上方的附件内容，可显示已选文件。",
+      "onVoice": "输入为空时显示麦克风按钮，点击后调用。"
     }
   },
   "streamingresponse": {
@@ -664,11 +669,13 @@
     "interaction": "点击选项、拖动透镜或按方向键即可切换选项。",
     "props": {
       "aria-label": "控件的无障碍名称。",
-      "options": "包含值、标签和可选图标的选项。",
+      "role": "切换内容面板时使用 tablist，其他单选场景使用 radiogroup。",
+      "options": "每项包含值和标签。可加图标，通过 id 和 aria-controls 关联对应面板。",
       "value": "当前选中的值。可以传入 null 清除选中状态。",
       "onValueChange": "接收新选中的值。",
       "name": "表单提交选中值时使用的字段名。",
-      "size": "分段选项的高度和间距。"
+      "size": "分段选项的高度和间距。",
+      "sound": "切换选项时播放一次提示音。由外层提供反馈时可关闭。"
     },
     "credits": [
       "玻璃选中透镜来自 Bilal Abdullah Gürşen 的 Liquid Glass UI，采用 MIT 许可证。"
@@ -677,7 +684,7 @@
   "glass-slider": {
     "name": "玻璃滑块",
     "description": "带玻璃手柄的数值滑块。",
-    "interaction": "按住手柄时，它会展开成透明透镜。拖动手柄、点击轨道或按方向键即可调整数值。",
+    "interaction": "拖动玻璃手柄调节亮度，或按住无手柄轨道调节音量。也可点击轨道或用方向键微调。",
     "props": {
       "value": "当前数值。",
       "onValueChange": "接收更新后的数值。",
@@ -720,7 +727,8 @@
     "interaction": "图片加载成功时显示头像，否则显示缩写占位，支持多尺寸、状态角标和堆叠分组。",
     "props": {
       "size": "头像的尺寸预设。",
-      "className": "合并到根元素上的额外 class。"
+      "className": "合并到根元素上的额外 class。",
+      "hint": "悬停或聚焦头像时显示的名称。"
     }
   },
   "badge": {
@@ -817,21 +825,21 @@
   },
   "field": {
     "name": "表单字段",
-    "description": "可组合的表单字段布局原语，内置 Label 标签、说明、分组与错误提示。",
-    "interaction": "支持垂直、水平和响应式排版，可配合 FieldGroup 或 FieldSet 组织完整表单。",
+    "description": "支持普通输入框、组合搜索框和 React Hook Form 与 Zod 表单校验。",
+    "interaction": "在「表单校验」中使用测试数据填写注册表单，离开字段后查看错误提示。切换到「基础输入」可体验邮箱输入和一键清空搜索框。",
     "props": {
-      "orientation": "标签与表单控件的排列方向。",
-      "errors": "传递给 FieldError 展示的错误信息列表。"
-    }
-  },
-  "input": {
-    "name": "输入框",
-    "description": "基础文本输入框，内置 InputGroup 支持前后缀图标、文本与按钮组合。",
-    "interaction": "支持文本输入与文件选择，键盘聚焦时显示焦点环，设置 aria-invalid 时切换错误边框。",
-    "props": {
-      "type": "原生 HTML input 的 type 属性。",
-      "placeholder": "为空时显示的占位文本。",
-      "disabled": "禁用输入并降低透明度。"
+      "control": "传入 useForm 返回的 control，也可将 FormField 放在 FormProvider 内。",
+      "name": "FormField 绑定的字段路径，支持嵌套字段。",
+      "label": "与控件关联的标签。",
+      "description": "可选的辅助说明，读屏时与控件关联。",
+      "render": "接收 field 和 fieldState。文本框可直接展开 field，复选框需将 value 和 onChange 分别映射到 checked 和 onCheckedChange。",
+      "rules": "React Hook Form 的注册选项。可用 deps 联动校验其他字段，校验规则由 Zod 定义。",
+      "id": "控件的可选标识。省略时 FormField 会自动生成唯一标识。",
+      "disabled": "禁用受控字段。",
+      "orientation": "Field 和 FormField 的排列方向。复选框可选 horizontal，在 FieldGroup 内可选 responsive。",
+      "errors": "FieldError 会去除空消息和重复项。使用 FormField 时自动传入校验错误。",
+      "type": "Input 的原生输入类型，例如 text 或 email。",
+      "placeholder": "Input 为空时显示的占位提示。"
     }
   },
   "item": {
@@ -924,22 +932,12 @@
   "skeleton": {
     "name": "骨架屏",
     "description": "内容加载期间用于占位的脉动动画区块。",
-    "interaction": "通过宽高和圆角 class 自由匹配目标内容的布局形态。",
+    "interaction": "按内容布局设置占位尺寸，加载完成后在原位显示内容。",
     "props": {
-      "className": "控制占位块的宽高与圆角样式。"
-    }
-  },
-  "slider": {
-    "name": "滑块",
-    "description": "沿轨道拖动以选择单个数值或数值区间的滑块控件。",
-    "interaction": "点击或沿轨道拖动滑块，也可聚焦后用方向键、Home、End 或翻页键微调。",
-    "props": {
-      "value": "受控的滑块数值数组。",
-      "defaultValue": "非受控模式下的初始数值数组。",
-      "onValueChange": "滑块数值变化时触发。",
-      "min": "允许的最小值。",
-      "max": "允许的最大值。",
-      "step": "每次调整的步进值。"
+      "className": "控制占位块的宽高与圆角样式。",
+      "loading": "加载期间显示占位，完成后过渡到内容。",
+      "fallback": "与实际内容占用相同空间的占位元素。",
+      "children": "加载完成后显示的实际内容。"
     }
   },
   "spinner": {
@@ -952,14 +950,30 @@
   },
   "switch": {
     "name": "开关",
-    "description": "用于在开启与关闭两种状态之间切换的开关控件。",
-    "interaction": "点击或按空格键在开启和关闭之间切换。",
+    "description": "带磨砂玻璃滑钮的双态开关。",
+    "interaction": "点击或按空格键切换。按住时滑钮放大为透明透镜，可左右拖动或轻扫切换。",
     "props": {
-      "checked": "受控的开关状态。",
+      "checked": "受控模式下的开关状态。",
       "defaultChecked": "非受控模式下的初始状态。",
-      "onCheckedChange": "开关状态变化时触发。",
-      "size": "轨道与滑块的尺寸预设。"
-    }
+      "onCheckedChange": "状态变化时接收新的布尔值。",
+      "onChange": "兼容 Liquid Glass 的回调。传入 onCheckedChange 时优先使用后者。",
+      "size": "控制轨道和滑钮的尺寸。原有的 default 等同于 md。",
+      "label": "与开关关联的可点击标签。",
+      "description": "标签下方的说明文字。",
+      "labelSide": "标签在开关的左侧或右侧。",
+      "color": "开启时的轨道颜色。支持十六进制、RGB 或颜色名称，默认为蓝色。",
+      "theme": "指定明暗主题，默认跟随页面。",
+      "name": "开启时随表单提交的字段名。",
+      "value": "随字段提交的值。",
+      "disabled": "禁止交互和表单提交。",
+      "lensScale": "按住时透镜相对于滑钮的放大倍数。",
+      "refraction": "透镜的折射强度。",
+      "knobBounce": "滑钮到达端点时的回弹幅度。",
+      "sound": "使用默认、机械、玻璃或气泡音色，传入 false 可单独静音。"
+    },
+    "credits": [
+      "开关的玻璃渲染与交互来自 Bilal Abdullah Gürşen 的 Liquid Glass UI，采用 MIT 许可证。"
+    ]
   },
   "table": {
     "name": "表格",
@@ -967,17 +981,6 @@
     "interaction": "悬停行时柔和强调，在窄视口下自动支持横向滚动。",
     "props": {
       "className": "合并到 table 元素上的额外 class。"
-    }
-  },
-  "tabs": {
-    "name": "选项卡",
-    "description": "通过选项卡标签页在多个内容面板之间切换的组件。",
-    "interaction": "点击标签或使用左右方向键、Home 和 End 键在面板间切换。",
-    "props": {
-      "value": "受控的当前激活选项卡值。",
-      "defaultValue": "非受控模式下的初始激活值。",
-      "onValueChange": "激活选项卡变化时触发。",
-      "variant": "TabsList 的外观样式。"
     }
   },
   "textarea": {
@@ -1004,23 +1007,11 @@
   "tooltip": {
     "name": "文字提示",
     "description": "鼠标悬停或聚焦元素时显示的紧凑文字提示浮层。",
-    "interaction": "悬停或聚焦触发元素后显示提示文本，支持上下左右四个方向。",
+    "interaction": "悬停或聚焦可显示提示，在同组按钮间移动时提示跟随，按 Escape 关闭。",
     "props": {
       "delayDuration": "显示提示前的延迟毫秒数。",
-      "side": "TooltipContent 相对触发元素的位置。"
-    }
-  },
-  "glass-switch": {
-    "name": "玻璃开关",
-    "description": "带有折射玻璃滑块的开关，支持按压抬升与水平拖拽切换。",
-    "interaction": "点击即可切换状态，按住滑块会膨胀成透明玻璃并可左右拖动切换。",
-    "props": {
-      "checked": "受控的开启状态。",
-      "defaultChecked": "非受控模式下的初始状态。",
-      "onCheckedChange": "开关状态变化时触发。",
-      "size": "开关轨道与滑块的尺寸预设。",
-      "onTintColor": "自定义开启状态的轨道颜色。",
-      "disabled": "禁用指针与键盘交互。"
+      "side": "TooltipContent 相对触发元素的位置。",
+      "skipDelayDuration": "在此毫秒数内切换同组触发器时直接过渡。设为 0 关闭联动。"
     }
   },
   "page-control": {
@@ -1095,23 +1086,203 @@
       "defaultVariant": "非受控时的初始展示模式。默认为 field。",
       "tone": "使用分类配色或单色阶梯透明度。默认为 color。",
       "onCompact": "传入后显示压缩按钮，并在点击时触发回调。",
-      "sound": "开启悬停、切换视图与压缩时的 Web Audio 轻音效反馈。默认为 false。",
+      "sound": "切换视图和压缩时播放提示音，悬停保持安静。",
       "className": "合并到根元素（data-slot=\"context-meter\"）上的额外 class。"
     }
   },
-  "liquidtoggle": {
-    "name": "液态开关",
-    "description": "滑块在轨道间移动时会像水滴一样拉伸并回弹的开关组件。",
-    "interaction": "点击或按空格键切换状态。圆点跨越轨道时会拉长成液滴形态，到达另一端后回弹成圆形。",
+  "automation-sentence": {
+    "name": "自动化指令",
+    "description": "支持行内补全和标签编辑的自然语言自动化指令输入框。",
+    "interaction": "输入「当收到」或「When a r」，按 Tab 或右方向键接受补全。用上下方向键选择，按 Escape 取消。点击标签可替换或移除。补齐触发条件和动作后可以启用演示开关，在 AI 输入框中可以将整句填入草稿。",
     "props": {
-      "checked": "受控选中状态。",
-      "defaultChecked": "非受控时的初始选中状态。默认为 false。",
-      "onCheckedChange": "状态切换时触发，参数为新的布尔值。",
-      "size": "轨道与滑块尺寸：sm、md 或 lg。默认为 md。",
-      "stretch": "尾随液滴拉伸程度，范围 0 到 100。默认为 45。",
-      "sound": "开启切换时的 Web Audio 轻音效反馈。默认为 false。",
-      "disabled": "禁用交互并降低开关透明度。默认为 false。",
-      "className": "合并到根按钮元素（data-slot=\"liquid-toggle\"）上的额外 class。"
-    }
+      "value": "受控的指令对象。保留 sentence 字段可还原标签之间的自由文本。",
+      "defaultValue": "初始触发条件和动作，也可指定筛选条件、频道和时间。默认留空。",
+      "autoPlay": "循环演示内置词表，用户操作后停止。使用自定义数据、填入模式或减弱动态效果时不播放。",
+      "onValueChange": "用户输入文字或编辑标签时接收更新后的指令。",
+      "suggestions": "可分别配置 triggers、filters、actions、channels 和 schedules。空数组会关闭对应类别的补全。",
+      "onApply": "显示「填入指令」按钮，点击后接收完整句子和结构化指令。",
+      "onCancel": "显示关闭按钮并处理关闭操作。",
+      "onEnabledChange": "接收启用状态和指令对象。演示不会执行外部任务。",
+      "lang": "控制补全词表、界面和演示文本的语言。",
+      "className": "合并到根元素的样式类。"
+    },
+    "credits": [
+      "改编自 Shane Levine 的 Beautiful UI 自动化指令组件，采用 MIT 许可证。"
+    ]
+  },
+  "agent-trace": {
+    "name": "执行轨迹",
+    "description": "展示智能体执行步骤、状态和耗时的可折叠时间线。",
+    "interaction": "展开时间线查看每一步的详情，收起后保留进度摘要。",
+    "props": {
+      "steps": "步骤包含唯一标识、名称、状态、详情和可选耗时。",
+      "open": "控制时间线是否展开。",
+      "defaultOpen": "非受控模式下的初始展开状态。",
+      "onOpenChange": "切换展开状态时触发。",
+      "lang": "界面语言，支持中文和英文。",
+      "className": "合并到根元素的样式类。"
+    },
+    "credits": [
+      "交互参考 Beautiful UI（beautifului.dev）"
+    ]
+  },
+  "tool-chips": {
+    "name": "工具调用",
+    "description": "带有状态和可展开输出的工具调用标签。",
+    "interaction": "点击工具查看执行结果，再次点击收起。",
+    "props": {
+      "tools": "工具调用的标识、名称、状态、详情和可选耗时。",
+      "activeId": "选中的调用标识。传入 null 收起详情。",
+      "onActiveChange": "选中的工具调用变化时触发。",
+      "lang": "界面语言，支持中文和英文。",
+      "className": "合并到根元素的样式类。"
+    },
+    "credits": [
+      "交互参考 Beautiful UI（beautifului.dev）"
+    ]
+  },
+  "agent-question": {
+    "name": "交互式提问",
+    "description": "用于在智能体继续执行前收集用户选择的多步骤问答卡片。",
+    "interaction": "选择一个或多个答案，可按需补充自定义回答并提交。",
+    "props": {
+      "questions": "问题及选项，可分别设置多选和自定义输入。",
+      "answers": "以问题标识为键的受控答案。",
+      "onAnswersChange": "接收更新后的答案。",
+      "onComplete": "收到最终提交的答案。",
+      "lang": "界面语言，支持中文和英文。",
+      "className": "合并到根元素的样式类。"
+    },
+    "credits": [
+      "交互参考 Beautiful UI（beautifului.dev）"
+    ]
+  },
+  "action-approval": {
+    "name": "操作审批",
+    "description": "带有截止时间和处理状态的操作审批卡片。",
+    "interaction": "查看操作内容后批准或拒绝。过期或失败后可请求重试。",
+    "props": {
+      "heading": "请求执行的操作。",
+      "description": "影响范围与预期结果。",
+      "status": "受控审批状态，包含过期和失败。",
+      "expiresAt": "截止时间，使用毫秒级 Unix 时间戳。",
+      "onDecision": "处理批准、拒绝和重试请求。",
+      "onExpire": "到达截止时间时触发。",
+      "lang": "界面语言，支持中文和英文。",
+      "className": "合并到根元素的样式类。"
+    },
+    "credits": [
+      "交互参考 Beautiful UI（beautifului.dev）"
+    ]
+  },
+  "task-plan": {
+    "name": "任务计划",
+    "description": "可编辑的分步计划，支持进度展示和中途审批。",
+    "interaction": "编辑待执行步骤，启动或暂停任务，在审批节点选择批准或跳过。",
+    "props": {
+      "heading": "计划标题。",
+      "steps": "受控步骤，执行进度由调用方更新。",
+      "onStepsChange": "接收修改后的计划。",
+      "onAction": "接收操作类型和步骤标识。",
+      "lang": "界面语言，支持中文和英文。",
+      "className": "合并到根元素的样式类。"
+    },
+    "credits": [
+      "交互参考 Beautiful UI（beautifului.dev）"
+    ]
+  },
+  "flowchart": {
+    "name": "流程图",
+    "description": "在点阵画布上展示触发器和条件分支的工作流编辑器。",
+    "interaction": "拖动任一卡片，连线会随之移动。聚焦触发器或「条件分支」标签后，用方向键移动卡片，按 Home 恢复原位。点击条件中的字段和值即可修改规则。",
+    "props": {
+      "trigger": "设置标题、可选的说明和图标，以及每条规则中的数据来源名称。",
+      "fields": "每个字段包含唯一的 id、显示名称和候选值列表。切换字段时自动选中首个候选值。",
+      "value": "受控条件列表。每条规则包含字段 id 和该字段的一个候选值。",
+      "defaultValue": "非受控模式下的初始条件。默认给每个有候选值的字段生成一条规则。",
+      "onValueChange": "修改条件后返回完整的规则列表。",
+      "labels": "自定义步骤名称、条件连接词及两个下拉菜单的无障碍标签。",
+      "lang": "控制默认步骤名称、连接词和菜单标签的语言。",
+      "className": "添加到画布根元素的样式类。"
+    },
+    "credits": [
+      "设计灵感来自 Beautiful UI 的 Flowchart 组件（beautifului.dev）。"
+    ]
+  },
+  "context-cards": {
+    "name": "知识片段",
+    "description": "带有来源信息的知识检索片段列表。",
+    "interaction": "展开片段阅读内容，有来源链接时可跳转查看原文。",
+    "props": {
+      "chunks": "包含标题、正文、来源和可选链接的片段。",
+      "activeId": "已展开的片段标识，传入 null 全部收起。",
+      "onActiveChange": "展开的片段变化时触发。",
+      "lang": "界面语言，支持中文和英文。",
+      "className": "合并到根元素的样式类。"
+    },
+    "credits": [
+      "交互参考 Beautiful UI（beautifului.dev）"
+    ]
+  },
+  "diff-table": {
+    "name": "变更对比表",
+    "description": "对比当前值与建议值的可选择表格。",
+    "interaction": "逐条对比变更，勾选需要保留的修改后统一应用。",
+    "props": {
+      "rows": "每行包含标识、名称、原值和建议值。",
+      "selectedIds": "受控的选中行标识列表。",
+      "onSelectionChange": "接收更新后的选中项。",
+      "onApply": "仅接收确认应用的变更。",
+      "lang": "界面语言，支持中文和英文。",
+      "className": "合并到根元素的样式类。"
+    },
+    "credits": [
+      "交互参考 Beautiful UI（beautifului.dev）"
+    ]
+  },
+  "agent-ask": {
+    "name": "服务授权请求",
+    "description": "依次展示申请理由和权限范围的服务授权请求队列。",
+    "interaction": "查看本次申请的权限范围，允许或拒绝后处理下一项。",
+    "props": {
+      "requests": "请求包含标识、服务、申请理由和权限范围。",
+      "onRespond": "接收请求标识和决定，实际授权由调用方处理。",
+      "lang": "界面语言，支持中文和英文。",
+      "className": "合并到根元素的样式类。"
+    },
+    "credits": [
+      "交互参考 Beautiful UI（beautifului.dev）"
+    ]
+  },
+  "recommendation-card": {
+    "name": "建议卡片",
+    "description": "展示置信度和备选方案的智能建议卡片。",
+    "interaction": "比较各方案的推荐理由，选择并采纳合适的建议。",
+    "props": {
+      "options": "备选方案，包含理由和 0 到 100 的置信度。",
+      "selectedId": "受控的方案标识。",
+      "onSelectedChange": "接收选中的方案标识。",
+      "onAccept": "接收已采纳的建议。",
+      "lang": "界面语言，支持中文和英文。",
+      "className": "合并到根元素的样式类。"
+    },
+    "credits": [
+      "交互参考 Beautiful UI（beautifului.dev）"
+    ]
+  },
+  "selection-actions": {
+    "name": "划词操作",
+    "description": "仅处理选中文字的轻量编辑器。",
+    "interaction": "选中文字并选择处理方式，预览后再替换原文。",
+    "props": {
+      "text": "受控编辑器文本。",
+      "actions": "可应用于所选文字的处理函数及名称。",
+      "onTextChange": "编辑后接收完整文本。",
+      "lang": "界面语言，支持中文和英文。",
+      "className": "合并到根元素的样式类。"
+    },
+    "credits": [
+      "交互参考 Beautiful UI（beautifului.dev）"
+    ]
   }
 }

@@ -8,6 +8,11 @@
     "3d": "Last 3 days",
     "30d": "Last 30 days"
   },
+  "shortRanges": {
+    "24h": "24h",
+    "3d": "3d",
+    "30d": "30d"
+  },
   "updated": "Updated {time}",
   "peak": "Peak {value}",
   "loading": "Loading",

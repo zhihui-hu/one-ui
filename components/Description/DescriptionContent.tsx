@@ -23,20 +23,6 @@ type DescriptionContentProps = {
   className?: string;
 };
 
-function SectionLabel({
-  as: Tag = "p",
-  children,
-}: {
-  as?: "p" | "h1" | "h2";
-  children: React.ReactNode;
-}) {
-  return (
-    <Tag className="text-xs font-medium uppercase tracking-normal text-foreground/40">
-      {children}
-    </Tag>
-  );
-}
-
 export default function DescriptionContent({
   item,
   showSourceHint = true,
@@ -46,15 +32,15 @@ export default function DescriptionContent({
   return (
     <div className={cn("flex flex-col gap-12 text-left", className)}>
       <div className="flex flex-col gap-4">
-        <SectionLabel as="h1">{item?.name ?? m.docs.component}</SectionLabel>
-        <p className="text-2xl font-semibold leading-relaxed font-sans text-foreground/90">
+        <h1 className="page-title">{item?.name ?? m.docs.component}</h1>
+        <p className="page-intro text-foreground/80">
           {item?.description ?? m.docs.unavailable}
         </p>
       </div>
 
       {item?.dependencies && item.dependencies.length > 0 && (
         <div className="flex flex-col gap-3">
-          <SectionLabel as="h2">{m.docs.sections.dependencies}</SectionLabel>
+          <h2 className="card-title">{m.docs.sections.dependencies}</h2>
           <div className="flex flex-wrap gap-2">
             {item.dependencies.map((dep) => (
               <DependencyPill key={dep.name} name={dep.name} icon={dep.icon} />
@@ -65,8 +51,8 @@ export default function DescriptionContent({
 
       {item?.interaction && (
         <div className="flex flex-col gap-3">
-          <SectionLabel as="h2">{m.docs.sections.interaction}</SectionLabel>
-          <p className="text-sm leading-relaxed text-foreground/70">
+          <h2 className="card-title">{m.docs.sections.interaction}</h2>
+          <p className="body-copy text-foreground/75">
             {item.interaction}
           </p>
         </div>
@@ -74,8 +60,8 @@ export default function DescriptionContent({
 
       {item?.props && item.props.length > 0 && (
         <div className="flex flex-col gap-3">
-          <SectionLabel as="h2">{m.docs.sections.props}</SectionLabel>
-          <p className="-mt-1 text-sm leading-relaxed text-foreground/70">
+          <h2 className="card-title">{m.docs.sections.props}</h2>
+          <p className="body-copy -mt-1 text-foreground/75">
             {m.docs.propsHint}
           </p>
           <PropsTable props={item.props} />
@@ -84,39 +70,39 @@ export default function DescriptionContent({
 
       {item?.registry && (
         <div className="flex flex-col gap-3">
-          <SectionLabel as="h2">{m.docs.sections.installation}</SectionLabel>
+          <h2 className="card-title">{m.docs.sections.installation}</h2>
           <InstallCommand item={item} />
         </div>
       )}
 
       {item?.usage && (
         <div className="flex flex-col gap-3">
-          <SectionLabel as="h2">{m.docs.sections.usage}</SectionLabel>
+          <h2 className="card-title">{m.docs.sections.usage}</h2>
           <PanelCode code={item.usage} className="rounded-lg p-4" />
         </div>
       )}
 
       {item?.registry && showSourceHint && (
         <div className="flex flex-col gap-3">
-          <SectionLabel as="h2">{m.docs.sections.source}</SectionLabel>
-          <p className="text-sm leading-relaxed text-foreground/70">
+          <h2 className="card-title">{m.docs.sections.source}</h2>
+          <p className="body-copy text-foreground/75">
             {m.docs.panel.sourceHint}
           </p>
         </div>
       )}
 
       <div className="flex flex-col gap-3">
-        <SectionLabel as="h2">{m.docs.sections.keepInMind}</SectionLabel>
-        <p className="text-sm leading-relaxed text-foreground/70">
+        <h2 className="card-title">{m.docs.sections.keepInMind}</h2>
+        <p className="body-copy text-foreground/75">
           {m.docs.panel.keepInMind}
         </p>
       </div>
 
       {item?.credits && item.credits.length > 0 && (
         <div className="flex flex-col gap-3">
-          <SectionLabel as="h2">{m.docs.sections.credits}</SectionLabel>
+          <h2 className="card-title">{m.docs.sections.credits}</h2>
 
-          <ul className="flex flex-col gap-2 text-sm leading-relaxed text-foreground/70">
+          <ul className="body-copy flex flex-col gap-2 text-foreground/75">
             {item.credits.map((credit) => (
               <li key={credit} className="flex gap-2">
                 <span className="text-foreground/40">•</span>
@@ -128,8 +114,8 @@ export default function DescriptionContent({
       )}
 
       <div className="flex flex-col gap-3">
-        <SectionLabel as="h2">{m.docs.sections.contact}</SectionLabel>
-        <p className="text-sm leading-relaxed text-foreground/70">
+        <h2 className="card-title">{m.docs.sections.contact}</h2>
+        <p className="body-copy text-foreground/75">
           {m.docs.panel.contactNote}
         </p>
         <div className="flex flex-wrap items-center gap-2">
@@ -167,8 +153,8 @@ export default function DescriptionContent({
       </div>
 
       <div className="flex flex-col gap-3">
-        <SectionLabel as="h2">{m.docs.sections.license}</SectionLabel>
-        <ul className="flex flex-col gap-2 text-sm leading-relaxed text-foreground/70">
+        <h2 className="card-title">{m.docs.sections.license}</h2>
+        <ul className="body-copy flex flex-col gap-2 text-foreground/75">
           {m.docs.panel.license.map((line) => (
             <li key={line} className="flex gap-2">
               <span className="text-foreground/40">•</span>

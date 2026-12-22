@@ -18,7 +18,6 @@ import gridreveal from "./gridreveal.json";
 import hooksidebar from "./hooksidebar.json";
 import interactionkit from "./interactionkit.json";
 import liquidglass from "./liquidglass.json";
-import liquidtoggle from "./liquidtoggle.json";
 import matrixorb from "./matrixorb.json";
 import modelpicker from "./modelpicker.json";
 import notificationbell from "./notificationbell.json";
@@ -58,7 +57,6 @@ const demos = {
   hooksidebar,
   interactionkit,
   liquidglass,
-  liquidtoggle,
   matrixorb,
   modelpicker,
   notificationbell,

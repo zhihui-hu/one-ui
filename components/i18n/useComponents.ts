@@ -6,6 +6,7 @@ import { useI18n } from "@/components/i18n/I18nProvider";
 import {
   components,
   localizeComponent,
+  localizeSections,
   type ComponentItem,
 } from "@/lib/components";
 import { splitLocale } from "@/lib/i18n/config";
@@ -16,6 +17,11 @@ export function useComponents(): ComponentItem[] {
     () => components.map((item) => localizeComponent(item, m.components)),
     [m.components],
   );
+}
+
+export function useComponentSections() {
+  const { m } = useI18n();
+  return useMemo(() => localizeSections(m.components), [m.components]);
 }
 
 export function useActiveComponent(): ComponentItem | undefined {

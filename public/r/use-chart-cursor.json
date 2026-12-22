@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "use-chart-cursor",
+  "title": "Chart Cursor",
+  "description": "A shared cursor for hover, touch, pinned values and keyboard navigation.",
+  "registryDependencies": [
+    "https://ui.huzhihui.com/r/sounds.json"
+  ],
+  "files": [
+    {
+      "path": "lib/use-chart-cursor.ts",
+      "content": "\"use client\";\n\nimport { useRef, useState, type HTMLAttributes, type PointerEvent } from \"react\";\nimport { playSound } from \"@/lib/sounds\";\n\nexport function useChartCursor(labels: readonly string[], name: string, sound = true) {\n  const [pinned, setPinned] = useState<number | null>(null);\n  const [hover, setHover] = useState<number | null>(null);\n  const pointer = useRef<number | null>(null);\n  const last = labels.length - 1;\n  const clamp = (n: number) => Math.max(0, Math.min(n, last));\n  const active = last < 0 || (hover === null && pinned === null) ? null : clamp(hover ?? pinned ?? last);\n  const index = active ?? Math.max(last, 0);\n\n  function at(event: PointerEvent<HTMLDivElement>) {\n    const rect = event.currentTarget.getBoundingClientRect();\n    return clamp(Math.floor(((event.clientX - rect.left) / Math.max(rect.width, 1)) * labels.length));\n  }\n\n  function select(next: number | null) {\n    if (sound && next !== pinned && next !== null) playSound(\"softTap\", { volume: 0.38 });\n    setHover(null);\n    setPinned(next);\n  }\n\n  const cursor: HTMLAttributes<HTMLDivElement> = {\n    dir: \"ltr\",\n    role: \"slider\",\n    tabIndex: last < 0 ? -1 : 0,\n    \"aria-label\": name,\n    \"aria-valuemin\": 1,\n    \"aria-valuemax\": Math.max(1, labels.length),\n    \"aria-valuenow\": index + 1,\n    \"aria-valuetext\": labels[index],\n    \"aria-disabled\": last < 0,\n    onPointerDown(event) {\n      if (last < 0 || event.button !== 0 || !event.isPrimary) return;\n      pointer.current = event.pointerId;\n      event.currentTarget.setPointerCapture(event.pointerId);\n      setHover(at(event));\n    },\n    onPointerMove(event) {\n      if (last >= 0 && (event.pointerType === \"mouse\" || pointer.current === event.pointerId)) setHover(at(event));\n    },\n    onPointerLeave() {\n      if (pointer.current === null) setHover(null);\n    },\n    onPointerUp(event) {\n      if (pointer.current !== event.pointerId) return;\n      pointer.current = null;\n      const next = at(event);\n      select(next === pinned ? null : next);\n    },\n    onLostPointerCapture(event) {\n      if (event.pointerId !== pointer.current) return;\n      pointer.current = null;\n      setHover(null);\n    },\n    onKeyDown(event) {\n      if (last < 0) return;\n      let next: number | null;\n      switch (event.key) {\n        case \"Home\": next = 0; break;\n        case \"End\": next = last; break;\n        case \"ArrowLeft\":\n        case \"ArrowDown\": next = clamp(index - 1); break;\n        case \"ArrowRight\":\n        case \"ArrowUp\": next = clamp(index + 1); break;\n        case \"Escape\": next = null; break;\n        default: return;\n      }\n      event.preventDefault();\n      select(next);\n    },\n  };\n\n  function reset() {\n    setPinned(null);\n    setHover(null);\n  }\n\n  return { active, index, cursor, reset };\n}\n",
+      "type": "registry:lib"
+    }
+  ],
+  "type": "registry:lib"
+}

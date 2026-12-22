@@ -4,6 +4,13 @@
     "confirm": "确认删除",
     "cancel": "取消",
     "deleted": "已删除",
-    "kept": "已保留"
+    "kept": "已保留",
+    "deleting": "删除中…",
+    "restoring": "恢复中…",
+    "restored": "已恢复",
+    "failed": "删除失败",
+    "undoFailed": "恢复失败",
+    "undo": "撤销",
+    "retry": "重试"
   }
 }

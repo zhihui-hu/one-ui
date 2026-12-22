@@ -4,49 +4,31 @@ import {
     AnimatePresence,
     animate,
     motion,
-    useMotionValue,
-    useMotionValueEvent,
     useReducedMotion,
-    useSpring,
-    useTransform,
-    type AnimationPlaybackControls,
     type Transition,
     type Variants,
 } from 'motion/react'
 import React, { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react'
 
+import { DEFAULT_EFFORTS, NEUTRAL, rgba, toRgb, usePromptEffort, type PromptEffort } from '@/lib/use-prompt-effort'
 import { cn } from '@/lib/utils'
 
-export type PromptEffort = {
-    id: string
-    label: string
-    color?: string
-}
+export type { PromptEffort } from '@/lib/use-prompt-effort'
 
 export type PromptBoxStatus = 'idle' | 'streaming'
 
 export type PromptBoxLabels = {
     send: string
     stop: string
+    voice?: string
 }
 
 const DEFAULT_LABELS: PromptBoxLabels = {
     send: 'Send, hold to think harder',
     stop: 'Stop',
+    voice: 'Record voice',
 }
 
-type RGB = [number, number, number]
-
-const DEFAULT_EFFORTS: PromptEffort[] = [
-    { id: 'quick', label: 'Quick' },
-    { id: 'think', label: 'Think', color: '#F5A524' },
-    { id: 'deep', label: 'Think deeply', color: '#F2552C' },
-]
-
-const NEUTRAL: RGB = [134, 133, 147]
-// a press shorter than this is a tap, so it sends at the first effort
-const HOLD_DELAY = 180
-const LEVEL_MS = 650
 const LINE = 24
 const MAX_HEIGHT = 192
 const PLACEHOLDER_MS = 3200
@@ -55,7 +37,6 @@ const MAX_WORDS = 80
 
 const SWAP: Transition = { type: 'spring', duration: 0.45, bounce: 0.15 }
 const GROW: Transition = { type: 'spring', duration: 0.4, bounce: 0.1 }
-const SETTLE: Transition = { type: 'spring', duration: 0.7, bounce: 0 }
 const INSTANT: Transition = { duration: 0 }
 const LIFT = [0.32, 0.72, 0, 1] as const
 // the words rise toward the thread above the box, where the sent message lands
@@ -73,18 +54,6 @@ const iconVariants: Variants = {
     exit: { scale: 0.4, opacity: 0, filter: 'blur(4px)' },
 }
 
-const toRgb = (color: string | undefined): RGB => {
-    const hex = color?.trim().replace(/^#/, '') ?? ''
-    const full = hex.length === 3 ? [...hex].map((c) => c + c).join('') : hex
-    if (!/^[0-9a-f]{6}$/i.test(full)) {
-        return NEUTRAL
-    }
-    const n = Number.parseInt(full, 16)
-    return [(n >> 16) & 255, (n >> 8) & 255, n & 255]
-}
-
-const rgba = ([r, g, b]: RGB, alpha: number) => `rgba(${r}, ${g}, ${b}, ${alpha})`
-
 export type PromptBoxProps = Omit<React.ComponentProps<'div'>, 'onSubmit' | 'children' | 'defaultValue'> & {
     value?: string
     defaultValue?: string
@@ -95,6 +64,8 @@ export type PromptBoxProps = Omit<React.ComponentProps<'div'>, 'onSubmit' | 'chi
     efforts?: PromptEffort[]
     placeholder?: string | string[]
     hint?: React.ReactNode
+    attachments?: React.ReactNode
+    onVoice?: () => void
     actions?: React.ReactNode
     disabled?: boolean
     inputRef?: React.Ref<HTMLTextAreaElement>
@@ -104,8 +75,17 @@ export type PromptBoxProps = Omit<React.ComponentProps<'div'>, 'onSubmit' | 'chi
 
 type Ghost = { id: number; text: string; scroll: number; width: number; height: number }
 
-// a release this far outside the button still counts, since the button shrinks while charging
-const SLOP = 8
+function usePlaceholderIndex(rotating: boolean) {
+    const [index, setIndex] = useState(0)
+    useEffect(() => {
+        if (!rotating) return
+        const id = window.setInterval(() => {
+            if (!document.hidden) setIndex((current) => current + 1)
+        }, PLACEHOLDER_MS)
+        return () => window.clearInterval(id)
+    }, [rotating])
+    return index
+}
 
 function PromptBox({
     value: valueProp,
@@ -118,6 +98,8 @@ function PromptBox({
     placeholder = 'Ask anything',
     hint = 'Hold to think harder',
     actions,
+    attachments,
+    onVoice,
     disabled = false,
     inputRef,
     inputProps,
@@ -128,9 +110,7 @@ function PromptBox({
     const reduced = !!useReducedMotion()
     const labels = { ...DEFAULT_LABELS, ...labelsProp }
     const efforts = effortsProp.length ? effortsProp : DEFAULT_EFFORTS
-    const top = efforts.length - 1
-    const stops = efforts.map((effort) => toRgb(effort.color))
-    const placeholders = Array.isArray(placeholder) ? placeholder : [placeholder]
+    const placeholders = Array.isArray(placeholder) ? (placeholder.length ? placeholder : ['']) : [placeholder]
 
     const [inner, setInner] = useState(defaultValue)
     const value = valueProp ?? inner
@@ -141,31 +121,11 @@ function PromptBox({
     const textareaRef = useRef<HTMLTextAreaElement>(null)
     const ghostRef = useRef<HTMLDivElement>(null)
     const iconRef = useRef<HTMLSpanElement>(null)
-    const press = useRef<'key' | 'pointer' | null>(null)
-    const holdTimer = useRef<number | undefined>(undefined)
-    const charge = useRef<AnimationPlaybackControls | null>(null)
-    const levelRef = useRef(0)
     const ghostCount = useRef(0)
-    const stopPress = useRef(false)
-    const pointered = useRef(false)
-    const unlisten = useRef<(() => void) | null>(null)
-
-    const [charging, setCharging] = useState(false)
-    const [level, setLevel] = useState(0)
     const [ghost, setGhost] = useState<Ghost | null>(null)
-    const [sent, setSent] = useState<RGB>(NEUTRAL)
-    const [placeholderIndex, setPlaceholderIndex] = useState(0)
+    const [sent, setSent] = useState(NEUTRAL)
+    const placeholderIndex = usePlaceholderIndex(placeholders.length > 1 && !value && !reduced)
     const [fieldWidth, setFieldWidth] = useState(0)
-
-    const progress = useMotionValue(0)
-    // steps per level rather than blending, so the button never shows a color the label hasn't reached
-    const tint = useMotionValue(rgba(stops[0], 1))
-    const squeeze = useSpring(useTransform(progress, [0, top || 1], [1, 0.92]), { stiffness: 300, damping: 30 })
-    const surface = useTransform(progress, (p) => {
-        const t = top ? Math.min(Math.max(p / top, 0), 1) : 0
-        return `${(1 - t) * 100}%`
-    })
-    const liquid = useTransform(progress, (p) => (p > 0.01 ? 1 : 0))
 
     const setValue = (next: string) => {
         if (valueProp === undefined) {
@@ -173,24 +133,6 @@ function PromptBox({
         }
         onValueChange?.(next)
     }
-
-    useMotionValueEvent(progress, 'change', (p) => {
-        const next = Math.max(0, Math.min(Math.floor(p + 0.001), top))
-        if (next === levelRef.current) {
-            return
-        }
-        if (next > levelRef.current && press.current && !reduced) {
-            if (iconRef.current) {
-                animate(iconRef.current, { scale: [1, 1.12, 1] }, { duration: 0.45, ease: 'easeInOut' })
-            }
-            navigator.vibrate?.(8)
-        }
-        if (next > levelRef.current) {
-            animate(tint, rgba(stops[next], 1), reduced ? INSTANT : { duration: 0.35, ease: 'easeOut' })
-        }
-        levelRef.current = next
-        setLevel(next)
-    })
 
     // the height stays put while words rise out, so the box doesn't shrink under them
     useLayoutEffect(() => {
@@ -214,24 +156,6 @@ function PromptBox({
         observer.observe(field)
         return () => observer.disconnect()
     }, [])
-
-    const rotating = placeholders.length > 1 && !value
-    useEffect(() => {
-        if (!rotating) {
-            return
-        }
-        const id = window.setInterval(() => setPlaceholderIndex((i) => i + 1), PLACEHOLDER_MS)
-        return () => window.clearInterval(id)
-    }, [rotating])
-
-    useEffect(
-        () => () => {
-            window.clearTimeout(holdTimer.current)
-            charge.current?.stop()
-            unlisten.current?.()
-        },
-        [],
-    )
 
     useLayoutEffect(() => {
         const layer = ghostRef.current
@@ -296,76 +220,15 @@ function PromptBox({
         onSubmit?.(prompt, effort)
     }
 
-    const begin = (source: 'key' | 'pointer') => {
-        if (!canSend || press.current) {
-            return
-        }
-        press.current = source
-        // window-wide, so escape cancels a mouse hold even when the textarea isn't focused
-        const onKey = (event: KeyboardEvent) => {
-            if (event.key === 'Escape') {
-                event.preventDefault()
-                cancel()
-            }
-        }
-        window.addEventListener('keydown', onKey)
-        unlisten.current = () => window.removeEventListener('keydown', onKey)
-        // a press during the drain after escape would otherwise start from, and tap-send at, the leftover level
-        progress.jump(0)
-        levelRef.current = 0
-        setLevel(0)
-        tint.set(rgba(stops[0], 1))
-        if (!top) {
-            return
-        }
-        holdTimer.current = window.setTimeout(() => {
-            setCharging(true)
-            charge.current = animate(progress, top, { duration: (top * LEVEL_MS) / 1000, ease: 'linear' })
-        }, HOLD_DELAY)
-    }
-
-    const settle = () => {
-        press.current = null
-        unlisten.current?.()
-        unlisten.current = null
-        window.clearTimeout(holdTimer.current)
-        charge.current?.stop()
-        setCharging(false)
-        animate(progress, 0, reduced ? INSTANT : SETTLE)
-    }
-
-    const release = () => {
-        if (!press.current) {
-            return
-        }
-        const effort = efforts[Math.min(levelRef.current, top)]
-        settle()
-        submit(effort)
-    }
-
-    const cancel = () => {
-        if (press.current) {
-            settle()
-        }
-    }
-
-    const handleKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
-        inputProps?.onKeyDown?.(event)
-        if (event.defaultPrevented || event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) {
-            return
-        }
-        event.preventDefault()
-        if (!event.repeat) {
-            begin('key')
-        }
-    }
-
     useImperativeHandle(inputRef, () => textareaRef.current as HTMLTextAreaElement, [])
 
     const tokens = ghost?.text.split(/(\s+)/) ?? []
     const flyWords = tokens.filter((token) => token.trim()).length <= MAX_WORDS
-    const effort = efforts[Math.min(level, top)]
-    const ready = canSend || streaming
+    const voice = !streaming && !value.trim() && !!onVoice
+    const ready = !disabled && (canSend || streaming || voice)
+    const { inputHandlers, buttonHandlers, effort, charging, level, top, tint, squeeze, surface, liquid } = usePromptEffort({
+        efforts, iconRef, canSend, streaming, voice, reduced, submit, inputProps, onStop, onVoice,
+    })
 
     return (
         <div
@@ -380,6 +243,22 @@ function PromptBox({
             )}
             {...props}
         >
+            <AnimatePresence initial={false}>
+                {attachments && (
+                    <motion.div
+                        data-slot="prompt-box-attachments"
+                        className="overflow-hidden"
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={reduced ? INSTANT : GROW}
+                    >
+                        <div className="flex max-h-36 flex-wrap items-center gap-2 overflow-y-auto px-4 pt-4">
+                            {attachments}
+                        </div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
             <div className="relative px-4 pt-4">
                 <motion.div ref={fieldRef} className="relative overflow-hidden" style={{ height: LINE }}>
                     <AnimatePresence initial={false}>
@@ -418,19 +297,7 @@ function PromptBox({
                         value={value}
                         disabled={disabled}
                         onChange={(event) => setValue(event.target.value)}
-                        onKeyDown={handleKeyDown}
-                        onKeyUp={(event) => {
-                            inputProps?.onKeyUp?.(event)
-                            if (event.key === 'Enter') {
-                                release()
-                            }
-                        }}
-                        onBlur={(event) => {
-                            inputProps?.onBlur?.(event)
-                            if (press.current === 'key') {
-                                cancel()
-                            }
-                        }}
+                        {...inputHandlers}
                         style={{ ...inputProps?.style, height: LINE }}
                         className={cn(
                             'relative block w-full resize-none break-words bg-transparent text-[15px] leading-6 outline-none [scrollbar-width:thin] disabled:cursor-not-allowed',
@@ -574,60 +441,12 @@ function PromptBox({
                         type="button"
                         data-slot="prompt-box-button"
                         disabled={!ready}
-                        aria-label={streaming ? labels.stop : labels.send}
-                        style={{ scale: squeeze }}
+                        aria-label={streaming ? labels.stop : voice ? labels.voice : labels.send}
+                        style={{ scale: reduced ? 1 : squeeze }}
                         // keeps focus in the textarea, so a press doesn't blur it and drop the charge
                         onMouseDown={(event) => event.preventDefault()}
                         onContextMenu={(event) => event.preventDefault()}
-                        onPointerDown={(event) => {
-                            if (event.button !== 0) {
-                                return
-                            }
-                            pointered.current = true
-                            stopPress.current = streaming
-                            if (streaming) {
-                                return
-                            }
-                            event.currentTarget.setPointerCapture(event.pointerId)
-                            begin('pointer')
-                        }}
-                        onPointerUp={(event) => {
-                            if (press.current !== 'pointer') {
-                                return
-                            }
-                            const box = event.currentTarget.getBoundingClientRect()
-                            const inside =
-                                event.clientX >= box.left - SLOP &&
-                                event.clientX <= box.right + SLOP &&
-                                event.clientY >= box.top - SLOP &&
-                                event.clientY <= box.bottom + SLOP
-                            if (inside) {
-                                release()
-                            } else {
-                                cancel()
-                            }
-                        }}
-                        onPointerCancel={cancel}
-                        // a mouse press can end with the button disabled and no click to clear the flag
-                        onKeyDown={() => {
-                            pointered.current = false
-                        }}
-                        onClick={() => {
-                            const fromPointer = pointered.current
-                            pointered.current = false
-                            // keyboard, screen readers and synthetic clicks arrive without a pointer press
-                            if (!fromPointer) {
-                                if (streaming) {
-                                    onStop?.()
-                                } else {
-                                    submit(efforts[0])
-                                }
-                            } else if (stopPress.current && streaming) {
-                                // the click after a send lands on the stop button, so only a press that began while streaming stops
-                                stopPress.current = false
-                                onStop?.()
-                            }
-                        }}
+                        {...buttonHandlers}
                         className={cn(
                             'relative flex size-9 touch-none items-center justify-center overflow-hidden rounded-full transition-colors outline-none select-none focus-visible:ring-2 focus-visible:ring-black/20 dark:focus-visible:ring-white/30',
                             ready
@@ -660,7 +479,7 @@ function PromptBox({
                             {/* both icons share one cell; popLayout mismeasures svgs and drops the square low */}
                             <AnimatePresence initial={false}>
                                 <motion.svg
-                                    key={streaming ? 'stop' : 'send'}
+                                    key={streaming ? 'stop' : voice ? 'voice' : 'send'}
                                     viewBox="0 0 24 24"
                                     width={18}
                                     height={18}
@@ -683,6 +502,11 @@ function PromptBox({
                                             animate={reduced ? undefined : { scale: [1, 0.8, 1] }}
                                             transition={{ duration: 1.8, ease: 'easeInOut', repeat: Infinity }}
                                         />
+                                    ) : voice ? (
+                                        <g fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round">
+                                            <rect x="9" y="2" width="6" height="12" rx="3" />
+                                            <path d="M5 10a7 7 0 0014 0M12 17v5M9 22h6" />
+                                        </g>
                                     ) : (
                                         <path
                                             d="M12 19V5M5.5 11.5L12 5l6.5 6.5"

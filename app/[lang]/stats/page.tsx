@@ -38,10 +38,10 @@ export default async function StatsPage({ params }: LocaleParams) {
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-5 pb-24 pt-32 sm:px-6 md:pt-40">
         <header className="mb-8 flex flex-col gap-3">
-          <h1 className="font-runde text-3xl font-bold tracking-tight sm:text-4xl">
+          <h1 className="page-title">
             {stats.title}
           </h1>
-          <p className="max-w-2xl font-medium text-muted-foreground">
+          <p className="page-intro max-w-2xl text-muted-foreground">
             {stats.description}
           </p>
         </header>

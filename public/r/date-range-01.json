@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "date-range-01",
+  "title": "Date range",
+  "description": "Pick two dates and preview the days in between.",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://ui.huzhihui.com/r/date-range-picker.json",
+    "https://ui.huzhihui.com/r/button.json"
+  ],
+  "files": [
+    {
+      "path": "components/blocks/examples/date-range-01.tsx",
+      "content": "\"use client\";\n\nimport { useState } from \"react\";\nimport { CalendarDays } from \"lucide-react\";\nimport { DateRangePicker, type DateRange } from \"@/components/ui/date-range-picker\";\nimport { Button } from \"@/components/ui/button\";\n\nexport default function DateRangeBlock({ isZh = false }: { isZh?: boolean }) {\n  const [value, setValue] = useState<DateRange | null>({ start: \"2027-05-12\", end: \"2027-05-16\" });\n  const [confirmed, setConfirmed] = useState(false);\n  const nights = value?.end ? (Date.parse(value.end) - Date.parse(value.start)) / 86400000 : 0;\n  return (\n    <section className=\"mx-auto w-full max-w-sm rounded-3xl border border-border bg-background p-4 text-foreground shadow-sm\">\n      <header className=\"flex items-center gap-2 text-sm font-semibold\">\n        <CalendarDays aria-hidden className=\"size-4 text-primary\" />\n        {isZh ? \"入住和退房\" : \"Check-in and check-out\"}\n      </header>\n      <DateRangePicker lang={isZh ? \"zh\" : \"en\"} value={value}\n        min=\"2027-01-01\" max=\"2027-12-31\" className=\"mt-3 rounded-none border-0 p-0 shadow-none\"\n        onValueChange={(next) => { setValue(next); setConfirmed(false); }} />\n      <footer className=\"mt-3 flex items-center justify-between gap-3 rounded-2xl bg-muted/60 p-3\">\n        <div role=\"status\">\n          {nights > 0 ? <>\n            <div className=\"text-xs text-muted-foreground\">{nights}{isZh ? \" 晚\" : nights === 1 ? \" night\" : \" nights\"} × ¥680</div>\n            <strong className=\"text-lg font-semibold tracking-tight tabular-nums\">¥{(nights * 680).toLocaleString(isZh ? \"zh-CN\" : \"en-US\")}</strong>\n          </> : <span className=\"text-xs text-muted-foreground\">{isZh ? \"至少选择一晚\" : \"Select at least one night\"}</span>}\n        </div>\n        <Button type=\"button\" disabled={!nights || confirmed} onClick={() => setConfirmed(true)}>\n          {confirmed ? (isZh ? \"已选定\" : \"Selected\") : (isZh ? \"选定日期\" : \"Use dates\")}\n        </Button>\n      </footer>\n    </section>\n  );\n}\n",
+      "type": "registry:component",
+      "target": "@components/blocks/date-range-01.tsx"
+    }
+  ],
+  "type": "registry:block"
+}

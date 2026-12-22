@@ -24,7 +24,7 @@ export default function PropsTable({ props }: PropsTableProps) {
         (label) => (
           <div
             key={label}
-            className="hidden border-b border-border/50 px-1 pb-2.5 pr-4 text-[10px] font-medium uppercase tracking-wider text-foreground/45 md:block"
+            className="group-label hidden border-b border-border/50 px-1 pb-2.5 pr-4 uppercase text-foreground/65 md:block"
           >
             {label}
           </div>
@@ -44,7 +44,7 @@ export default function PropsTable({ props }: PropsTableProps) {
             {typeLines(prop).map((value) => (
               <code
                 key={value}
-                className="font-mono text-xs leading-relaxed text-foreground/55"
+                className="font-mono text-xs leading-relaxed text-foreground/70"
               >
                 {value}
               </code>

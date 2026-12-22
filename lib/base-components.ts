@@ -5,7 +5,7 @@ const REGISTRY_HOMEPAGE = "https://github.com/zhihui-hu/one-ui";
 export const baseComponentSources: ComponentSource[] = [
   {
     href: "/components/accordion",
-    category: "base",
+    category: "layout",
     registry: "accordion",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/accordion.tsx`,
     dependencies: [{ name: "lucide-react" }],
@@ -18,7 +18,7 @@ export const baseComponentSources: ComponentSource[] = [
   },
   {
     href: "/components/alert",
-    category: "base",
+    category: "feedback",
     registry: "alert",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/alert.tsx`,
     dependencies: [{ name: "class-variance-authority" }],
@@ -30,10 +30,11 @@ export const baseComponentSources: ComponentSource[] = [
   },
   {
     href: "/components/avatar",
-    category: "base",
+    category: "display",
     registry: "avatar",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/avatar.tsx`,
     props: [
+      { name: "hint", type: "string" },
       { name: "size", type: "\"sm\" | \"default\" | \"lg\"", default: "\"default\"" },
       { name: "className", type: "string" },
     ],
@@ -41,7 +42,7 @@ export const baseComponentSources: ComponentSource[] = [
   },
   {
     href: "/components/badge",
-    category: "base",
+    category: "display",
     registry: "badge",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/badge.tsx`,
     dependencies: [{ name: "class-variance-authority" }],
@@ -53,7 +54,7 @@ export const baseComponentSources: ComponentSource[] = [
   },
   {
     href: "/components/breadcrumb",
-    category: "base",
+    category: "navigation",
     registry: "breadcrumb",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/breadcrumb.tsx`,
     dependencies: [{ name: "lucide-react" }],
@@ -65,7 +66,7 @@ export const baseComponentSources: ComponentSource[] = [
   },
   {
     href: "/components/button",
-    category: "base",
+    category: "actions",
     registry: "button",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/button.tsx`,
     dependencies: [{ name: "class-variance-authority" }],
@@ -78,7 +79,7 @@ export const baseComponentSources: ComponentSource[] = [
   },
   {
     href: "/components/card",
-    category: "base",
+    category: "layout",
     registry: "card",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/card.tsx`,
     dependencies: [{ name: "@squircle-js/react" }],
@@ -92,7 +93,7 @@ export const baseComponentSources: ComponentSource[] = [
   },
   {
     href: "/components/checkbox",
-    category: "base",
+    category: "inputs",
     registry: "checkbox",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/checkbox.tsx`,
     dependencies: [{ name: "lucide-react" }],
@@ -106,7 +107,7 @@ export const baseComponentSources: ComponentSource[] = [
   },
   {
     href: "/components/dialog",
-    category: "base",
+    category: "overlays",
     registry: "dialog",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/dialog.tsx`,
     dependencies: [{ name: "lucide-react" }],
@@ -122,7 +123,7 @@ export const baseComponentSources: ComponentSource[] = [
   },
   {
     href: "/components/drawer",
-    category: "base",
+    category: "overlays",
     registry: "drawer",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/drawer.tsx`,
     dependencies: [{ name: "vaul" }],
@@ -135,7 +136,7 @@ export const baseComponentSources: ComponentSource[] = [
   },
   {
     href: "/components/dropdown-menu",
-    category: "base",
+    category: "overlays",
     registry: "dropdown-menu",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/dropdown-menu.tsx`,
     dependencies: [{ name: "lucide-react" }],
@@ -148,7 +149,7 @@ export const baseComponentSources: ComponentSource[] = [
   },
   {
     href: "/components/empty",
-    category: "base",
+    category: "layout",
     registry: "empty",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/empty.tsx`,
     dependencies: [{ name: "class-variance-authority" }],
@@ -160,31 +161,74 @@ export const baseComponentSources: ComponentSource[] = [
   },
   {
     href: "/components/field",
-    category: "base",
+    category: "inputs",
     registry: "field",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/field.tsx`,
-    dependencies: [{ name: "class-variance-authority" }],
-    props: [
-      { name: "orientation", type: "\"vertical\" | \"horizontal\" | \"responsive\"", default: "\"vertical\"" },
-      { name: "errors", type: "Array<{ message?: string } | undefined>" },
+    dependencies: [
+      { name: "react-hook-form" },
+      { name: "zod" },
+      { name: "@hookform/resolvers" },
+      { name: "class-variance-authority" },
     ],
-    usage: "import { Field, FieldDescription, FieldLabel } from \"@/components/ui/field\"\nimport { Input } from \"@/components/ui/input\"\n\nexport function Example() {\n  return (\n    <Field>\n      <FieldLabel htmlFor=\"email\">Email</FieldLabel>\n      <Input id=\"email\" type=\"email\" placeholder=\"you@example.com\" />\n      <FieldDescription>We never share your email.</FieldDescription>\n    </Field>\n  )\n}",
-  },
-  {
-    href: "/components/input",
-    category: "base",
-    registry: "input",
-    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/input.tsx`,
     props: [
+      { name: "control", type: "Control<TValues>" },
+      { name: "name", type: "FieldPath<TValues>", required: true },
+      { name: "label", type: "ReactNode", required: true },
+      { name: "description", type: "ReactNode" },
+      { name: "render", type: "FormFieldProps<TValues, TName>[\"render\"]", required: true },
+      { name: "rules", type: "UseControllerProps<TValues, TName>[\"rules\"]" },
+      { name: "id", type: "string" },
+      { name: "disabled", type: "boolean" },
+      { name: "orientation", type: "\"vertical\" | \"horizontal\" | \"responsive\"", default: "\"vertical\"" },
+      { name: "errors", type: "ReadonlyArray<{ message?: string } | undefined>" },
       { name: "type", type: "string", default: "\"text\"" },
       { name: "placeholder", type: "string" },
-      { name: "disabled", type: "boolean", default: "false" },
     ],
-    usage: "import { Input } from \"@/components/ui/input\"\n\nexport function Example() {\n  return <Input type=\"email\" placeholder=\"Email\" />\n}",
+    usage: `"use client"
+
+import { useState } from "react"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { useForm } from "react-hook-form"
+import { z } from "zod"
+import { Button } from "@/components/ui/button"
+import { FormField } from "@/components/ui/field"
+import { Input } from "@/components/ui/input"
+
+const schema = z.object({
+  email: z.string().trim().pipe(z.email("Enter a valid email address.")),
+})
+
+export function Example() {
+  const [submitted, setSubmitted] = useState("")
+  const form = useForm<z.infer<typeof schema>>({
+    resolver: zodResolver(schema),
+    defaultValues: { email: "" },
+    mode: "onTouched",
+  })
+
+  return (
+    <form
+      noValidate
+      className="grid gap-4"
+      onSubmit={form.handleSubmit(({ email }) => setSubmitted(email))}
+      onChange={() => setSubmitted("")}
+    >
+      <FormField
+        control={form.control}
+        name="email"
+        label="Email address"
+        description="Used for account notifications."
+        render={({ field }) => <Input {...field} type="email" required />}
+      />
+      <Button type="submit">Continue</Button>
+      {submitted && <p role="status">Valid email: {submitted}</p>}
+    </form>
+  )
+}`,
   },
   {
     href: "/components/item",
-    category: "base",
+    category: "layout",
     registry: "item",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/item.tsx`,
     dependencies: [{ name: "class-variance-authority" }],
@@ -197,7 +241,7 @@ export const baseComponentSources: ComponentSource[] = [
   },
   {
     href: "/components/kbd",
-    category: "base",
+    category: "actions",
     registry: "kbd",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/kbd.tsx`,
     props: [
@@ -207,7 +251,7 @@ export const baseComponentSources: ComponentSource[] = [
   },
   {
     href: "/components/pagination",
-    category: "base",
+    category: "navigation",
     registry: "pagination",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/pagination.tsx`,
     dependencies: [{ name: "lucide-react" }],
@@ -219,7 +263,7 @@ export const baseComponentSources: ComponentSource[] = [
   },
   {
     href: "/components/popover",
-    category: "base",
+    category: "overlays",
     registry: "popover",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/popover.tsx`,
     props: [
@@ -232,7 +276,7 @@ export const baseComponentSources: ComponentSource[] = [
   },
   {
     href: "/components/progress",
-    category: "base",
+    category: "feedback",
     registry: "progress",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/progress.tsx`,
     props: [
@@ -243,7 +287,7 @@ export const baseComponentSources: ComponentSource[] = [
   },
   {
     href: "/components/radio-group",
-    category: "base",
+    category: "inputs",
     registry: "radio-group",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/radio-group.tsx`,
     dependencies: [{ name: "lucide-react" }],
@@ -257,7 +301,7 @@ export const baseComponentSources: ComponentSource[] = [
   },
   {
     href: "/components/scroll-area",
-    category: "base",
+    category: "layout",
     registry: "scroll-area",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/scroll-area.tsx`,
     props: [
@@ -268,7 +312,7 @@ export const baseComponentSources: ComponentSource[] = [
   },
   {
     href: "/components/select",
-    category: "base",
+    category: "inputs",
     registry: "select",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/select.tsx`,
     dependencies: [{ name: "lucide-react" }],
@@ -282,7 +326,7 @@ export const baseComponentSources: ComponentSource[] = [
   },
   {
     href: "/components/separator",
-    category: "base",
+    category: "layout",
     registry: "separator",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/separator.tsx`,
     props: [
@@ -293,32 +337,20 @@ export const baseComponentSources: ComponentSource[] = [
   },
   {
     href: "/components/skeleton",
-    category: "base",
+    category: "feedback",
     registry: "skeleton",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/skeleton.tsx`,
     props: [
+      { name: "loading", type: "boolean" },
+      { name: "fallback", type: "ReactNode" },
+      { name: "children", type: "ReactNode" },
       { name: "className", type: "string" },
     ],
     usage: "import { Skeleton } from \"@/components/ui/skeleton\"\n\nexport function Example() {\n  return <Skeleton className=\"h-4 w-48\" />\n}",
   },
   {
-    href: "/components/slider",
-    category: "base",
-    registry: "slider",
-    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/slider.tsx`,
-    props: [
-      { name: "value", type: "number[]" },
-      { name: "defaultValue", type: "number[]", default: "[0]" },
-      { name: "onValueChange", type: "(value: number[]) => void" },
-      { name: "min", type: "number", default: "0" },
-      { name: "max", type: "number", default: "100" },
-      { name: "step", type: "number", default: "1" },
-    ],
-    usage: "import { Slider } from \"@/components/ui/slider\"\n\nexport function Example() {\n  return <Slider defaultValue={[50]} max={100} step={1} />\n}",
-  },
-  {
     href: "/components/spinner",
-    category: "base",
+    category: "feedback",
     registry: "spinner",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/spinner.tsx`,
     dependencies: [{ name: "lucide-react" }],
@@ -329,20 +361,38 @@ export const baseComponentSources: ComponentSource[] = [
   },
   {
     href: "/components/switch",
-    category: "base",
+    category: "glass",
+    isNew: true,
     registry: "switch",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/switch.tsx`,
     props: [
       { name: "checked", type: "boolean" },
       { name: "defaultChecked", type: "boolean", default: "false" },
       { name: "onCheckedChange", type: "(checked: boolean) => void" },
-      { name: "size", type: "\"default\" | \"sm\"", default: "\"default\"" },
+      { name: "onChange", type: "(checked: boolean) => void" },
+      { name: "size", type: '"sm" | "md" | "lg" | "default"', default: '"md"' },
+      { name: "label", type: "string" },
+      { name: "description", type: "string" },
+      { name: "labelSide", type: '"left" | "right"', default: '"right"' },
+      { name: "color", type: "string" },
+      { name: "theme", type: '"light" | "dark"' },
+      { name: "name", type: "string" },
+      { name: "value", type: "string", default: '"on"' },
+      { name: "disabled", type: "boolean", default: "false" },
+      { name: "lensScale", type: "number", default: "1.55" },
+      { name: "refraction", type: "number", default: "26" },
+      { name: "knobBounce", type: "number", default: "0.3" },
+      { name: "sound", type: 'boolean | "mechanical" | "glass" | "bubble"', default: "true" },
     ],
-    usage: "import { Label } from \"@/components/ui/label\"\nimport { Switch } from \"@/components/ui/switch\"\n\nexport function Example() {\n  return (\n    <div className=\"flex items-center gap-2\">\n      <Switch id=\"airplane-mode\" />\n      <Label htmlFor=\"airplane-mode\">Airplane Mode</Label>\n    </div>\n  )\n}",
+    usage: `import { Switch } from "@/components/ui/switch"
+
+export function Example() {
+  return <Switch label="Notifications" description="Banners and sounds" defaultChecked />
+}`,
   },
   {
     href: "/components/table",
-    category: "base",
+    category: "display",
     registry: "table",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/table.tsx`,
     props: [
@@ -351,22 +401,8 @@ export const baseComponentSources: ComponentSource[] = [
     usage: "import {\n  Table,\n  TableBody,\n  TableCell,\n  TableHead,\n  TableHeader,\n  TableRow,\n} from \"@/components/ui/table\"\n\nexport function Example() {\n  return (\n    <Table>\n      <TableHeader>\n        <TableRow>\n          <TableHead>Invoice</TableHead>\n          <TableHead>Status</TableHead>\n        </TableRow>\n      </TableHeader>\n      <TableBody>\n        <TableRow>\n          <TableCell>INV-001</TableCell>\n          <TableCell>Paid</TableCell>\n        </TableRow>\n      </TableBody>\n    </Table>\n  )\n}",
   },
   {
-    href: "/components/tabs",
-    category: "base",
-    registry: "tabs",
-    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/tabs.tsx`,
-    dependencies: [{ name: "class-variance-authority" }],
-    props: [
-      { name: "value", type: "string" },
-      { name: "defaultValue", type: "string" },
-      { name: "onValueChange", type: "(value: string) => void" },
-      { name: "variant", type: "\"default\" | \"line\"", default: "\"default\"" },
-    ],
-    usage: "import { Tabs, TabsContent, TabsList, TabsTrigger } from \"@/components/ui/tabs\"\n\nexport function Example() {\n  return (\n    <Tabs defaultValue=\"account\">\n      <TabsList>\n        <TabsTrigger value=\"account\">Account</TabsTrigger>\n        <TabsTrigger value=\"password\">Password</TabsTrigger>\n      </TabsList>\n      <TabsContent value=\"account\">Account settings.</TabsContent>\n      <TabsContent value=\"password\">Password settings.</TabsContent>\n    </Tabs>\n  )\n}",
-  },
-  {
     href: "/components/textarea",
-    category: "base",
+    category: "inputs",
     registry: "textarea",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/textarea.tsx`,
     props: [
@@ -377,7 +413,7 @@ export const baseComponentSources: ComponentSource[] = [
   },
   {
     href: "/components/toggle",
-    category: "base",
+    category: "actions",
     registry: "toggle",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/toggle.tsx`,
     dependencies: [{ name: "class-variance-authority" }],
@@ -392,11 +428,12 @@ export const baseComponentSources: ComponentSource[] = [
   },
   {
     href: "/components/tooltip",
-    category: "base",
+    category: "overlays",
     registry: "tooltip",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/tooltip.tsx`,
     props: [
       { name: "delayDuration", type: "number", default: "150" },
+      { name: "skipDelayDuration", type: "number", default: "300" },
       { name: "side", type: "\"top\" | \"bottom\" | \"left\" | \"right\"", default: "\"top\"" },
     ],
     usage: "import {\n  Tooltip,\n  TooltipContent,\n  TooltipProvider,\n  TooltipTrigger,\n} from \"@/components/ui/tooltip\"\nimport { Button } from \"@/components/ui/button\"\n\nexport function Example() {\n  return (\n    <TooltipProvider>\n      <Tooltip>\n        <TooltipTrigger asChild>\n          <Button variant=\"outline\">Hover</Button>\n        </TooltipTrigger>\n        <TooltipContent>Add to library</TooltipContent>\n      </Tooltip>\n    </TooltipProvider>\n  )\n}",

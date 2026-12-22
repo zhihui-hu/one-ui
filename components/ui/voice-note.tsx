@@ -9,7 +9,6 @@ import {
   useId,
   useMemo,
   useRef,
-  useState,
   type ComponentProps,
   type ReactNode,
   type KeyboardEvent as ReactKeyboardEvent,
@@ -23,6 +22,7 @@ import {
   useTransform,
   type Transition,
 } from "motion/react";
+import { useVoicePlayback } from "@/lib/voice-playback";
 import { cn } from "@/lib/utils";
 
 const GLOW: Transition = { duration: 0.5, ease: [0.22, 1, 0.36, 1] };
@@ -151,7 +151,7 @@ const buildWaveform = (count: number, seed: number) => {
   });
 };
 
-type GroupContext = { claim: (id: string, pause: () => void) => void };
+type GroupContext = { claim: (id: string, pause: () => void) => () => void };
 
 const VoiceNoteGroupContext = createContext<GroupContext | null>(null);
 
@@ -162,6 +162,9 @@ function VoiceNoteGroup({ children }: { children: ReactNode }) {
   const claim = useCallback((id: string, pause: () => void) => {
     notes.current.set(id, pause);
     notes.current.forEach((stop, other) => other !== id && stop());
+    return () => {
+      notes.current.delete(id);
+    };
   }, []);
 
   const value = useMemo(() => ({ claim }), [claim]);
@@ -207,7 +210,11 @@ export type VoiceNoteProps = Omit<ComponentProps<"div">, "onEnded"> & {
   labels?: Partial<VoiceNoteLabels>;
 };
 
-function VoiceNote({
+function VoiceNote(props: VoiceNoteProps) {
+  return <VoiceNotePlayer key={props.src} {...props} />;
+}
+
+function VoiceNotePlayer({
   src,
   duration = 53,
   waveform,
@@ -239,103 +246,23 @@ function VoiceNote({
     [waveform, bars, seed],
   );
 
-  const audioRef = useRef<HTMLAudioElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const scrubbing = useRef(false);
-  // performance.now() baseline for the clip that has no audio file behind it
-  const startedAt = useRef(0);
-
-  const [metaDuration, setMetaDuration] = useState<number | null>(null);
-  const [playingState, setPlayingState] = useState(defaultPlaying);
-  const [elapsed, setElapsed] = useState(0);
-  const [failed, setFailed] = useState(false);
-  const [speed, setSpeed] = useState(speeds[0] ?? 1);
-
   const id = useId();
   const group = useContext(VoiceNoteGroupContext);
-
-  // a file has to report its length before the bar can be trusted, or pressed
-  const loading = !!src && metaDuration === null && !failed;
-  const blocked = loading || failed;
-
-  const total = metaDuration ?? duration;
-  const isControlled = playing !== undefined;
-  const isPlaying = isControlled ? playing : playingState;
-
-  const progress = useMotionValue(0);
-  const clipPath = useTransform(
-    progress,
-    (p) => `inset(0 ${(1 - p) * 100}% 0 0)`,
-  );
-
-  // a new callback identity would otherwise restart the running clip
-  const callbacks = useRef({ onEnded, onPlayingChange });
-  useEffect(() => {
-    callbacks.current = { onEnded, onPlayingChange };
-  }, [onEnded, onPlayingChange]);
-
-  const commitPlaying = useCallback(
-    (next: boolean) => {
-      if (!isControlled) setPlayingState(next);
-      callbacks.current.onPlayingChange?.(next);
-    },
-    [isControlled],
-  );
-
-  const seekTo = useCallback(
-    (ratio: number) => {
-      const next = clamp(ratio);
-      progress.set(next);
-      setElapsed(Math.floor(next * total));
-      startedAt.current = performance.now() - (next * total * 1000) / speed;
-      const audio = audioRef.current;
-      if (audio && Number.isFinite(total)) audio.currentTime = next * total;
-    },
-    [progress, total, speed],
-  );
-
-  const reset = useCallback(() => {
-    // the frame loop and the audio element can both report the end of the same clip
-    if (progress.get() === 0) return;
-    progress.set(0);
-    setElapsed(0);
-    const audio = audioRef.current;
-    if (audio) audio.currentTime = 0;
-    commitPlaying(false);
-    callbacks.current.onEnded?.();
-  }, [progress, commitPlaying]);
+  const rates = speeds.filter((rate) => Number.isFinite(rate) && rate > 0);
+  const {
+    audioRef, progress, elapsed, total, isPlaying, loading, failed, blocked, speed,
+    commitPlaying, seekTo, cycleSpeed, reset, setMetaDuration, setFailed,
+  } = useVoicePlayback({
+    src, duration: Number.isFinite(duration) ? Math.max(0, duration) : 0,
+    playing, defaultPlaying, speeds: rates, onPlayingChange, onEnded, onSpeedChange,
+  });
+  const clipPath = useTransform(progress, (value) => `inset(0 ${(1 - value) * 100}% 0 0)`);
 
   useEffect(() => {
-    if (!isPlaying || total <= 0) return;
-
-    const audio = audioRef.current;
-    if (audio) audio.playbackRate = speed;
-    audio?.play().catch(() => commitPlaying(false));
-    startedAt.current =
-      performance.now() - (progress.get() * total * 1000) / speed;
-
-    let frame = 0;
-    const tick = (now: number) => {
-      const seconds = audio
-        ? audio.currentTime
-        : ((now - startedAt.current) / 1000) * speed;
-      const ratio = clamp(seconds / total);
-      progress.set(ratio);
-      // whole seconds only, so the label is the one thing that re-renders
-      setElapsed(Math.floor(seconds));
-      if (ratio < 1) {
-        frame = requestAnimationFrame(tick);
-        return;
-      }
-      reset();
-    };
-
-    frame = requestAnimationFrame(tick);
-    return () => {
-      cancelAnimationFrame(frame);
-      audio?.pause();
-    };
-  }, [isPlaying, total, speed, progress, commitPlaying, reset]);
+    if (isPlaying) return group?.claim(id, () => commitPlaying(false));
+  }, [id, group, isPlaying, commitPlaying]);
 
   const scrub = (event: ReactPointerEvent<HTMLDivElement>) => {
     const rect = trackRef.current?.getBoundingClientRect();
@@ -343,7 +270,7 @@ function VoiceNote({
   };
 
   const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (!seekable || blocked) return;
+    if (!seekable || blocked || !event.isPrimary || event.button !== 0) return;
     event.currentTarget.setPointerCapture(event.pointerId);
     scrubbing.current = true;
     scrub(event);
@@ -367,7 +294,8 @@ function VoiceNote({
   const slider = seekable
     ? {
         role: "slider" as const,
-        tabIndex: 0,
+        tabIndex: blocked ? -1 : 0,
+        "aria-disabled": blocked,
         "aria-label": text.seek,
         "aria-valuemin": 0,
         "aria-valuemax": Math.round(total),
@@ -383,16 +311,6 @@ function VoiceNote({
       return;
     }
     commitPlaying(true);
-    // taking a turn stops whatever else is playing in the same group
-    group?.claim(id, () => commitPlaying(false));
-  };
-
-  const cycleSpeed = () => {
-    const next = speeds[(speeds.indexOf(speed) + 1) % speeds.length];
-    setSpeed(next);
-    onSpeedChange?.(next);
-    const audio = audioRef.current;
-    if (audio) audio.playbackRate = next;
   };
 
   return (
@@ -478,7 +396,7 @@ function VoiceNote({
         speed={speed}
         text={metrics.text}
         label={text.speed(speed)}
-        onCycle={speeds.length > 1 ? cycleSpeed : undefined}
+        onCycle={rates.length > 1 ? cycleSpeed : undefined}
       >
         {formatTime(remaining)}
       </TimeLabel>
@@ -493,7 +411,10 @@ function VoiceNote({
             const value = event.currentTarget.duration;
             setMetaDuration(Number.isFinite(value) ? value : duration);
           }}
-          onError={() => setFailed(true)}
+          onError={() => {
+            setFailed(true);
+            if (isPlaying) commitPlaying(false);
+          }}
           // a file can stop just short of its own duration, so the frame loop may never reach the end
           onEnded={reset}
         />

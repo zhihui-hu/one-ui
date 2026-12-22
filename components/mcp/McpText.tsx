@@ -2,7 +2,7 @@ import { Fragment } from "react";
 
 export default function McpText({ children }: { children: string }) {
   return (
-    <p className="text-[15px] leading-relaxed text-muted-foreground">
+    <p className="body-copy text-foreground/75">
       {children.split(/`([^`]+)`/).map((part, index) =>
         index % 2 ? (
           <code

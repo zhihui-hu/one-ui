@@ -4,23 +4,37 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { galleries, type GalleryId } from "@/components/galleries/catalog";
+import GalleryNavigation from "@/components/galleries/Navigation";
 import ComponentNavigation from "@/components/ComponentNavigation";
 import DocumentationNavigation from "@/components/DocumentationNavigation";
 import GitHubLink, { GithubIcon } from "@/components/GitHubLink";
 import NavLogo from "@/components/NavLogo";
+import SoundToggle from "@/components/SoundToggle";
 import ThemeToggle from "@/components/ThemeToggle";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import LanguageSelect from "@/components/i18n/LanguageSelect";
 import { useLocalPath } from "@/components/i18n/useComponents";
 import { GUIDE_PATHS } from "@/lib/guide-pages";
 import { SITE_REPO } from "@/lib/site";
+import { playSound } from "@/lib/sounds";
 import { cn } from "@/lib/utils";
 
-type Group = "docs" | "components";
+type Group = "docs" | "components" | GalleryId;
 type NavigationLink = { path: string; label: string };
 
 const pill =
   "rounded-full border border-black/[0.06] bg-white shadow-sm dark:border-transparent dark:border-apple dark:bg-neutral-900";
+
+function NavigationPanel({ group, ...props }: {
+  group: Group;
+  className?: string;
+  onNavigate: () => void;
+}) {
+  if (group === "docs") return <DocumentationNavigation {...props} />;
+  if (group === "components") return <ComponentNavigation {...props} />;
+  return <GalleryNavigation group={group} {...props} />;
+}
 
 export default function GooeyNavbar() {
   const pathname = useLocalPath();
@@ -28,6 +42,7 @@ export default function GooeyNavbar() {
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [mobileGroup, setMobileGroup] = useState<Group | null>(null);
   const [openGroup, setOpenGroup] = useState<Group | null>(null);
   const [highlightPath, setHighlightPath] = useState<string | null>(null);
   const desktopMenu = useRef<HTMLDivElement>(null);
@@ -40,6 +55,7 @@ export default function GooeyNavbar() {
     { path: "/components", label: nav.components, group: "components" },
     { path: "/blocks", label: nav.blocks },
     { path: "/icons", label: nav.icons },
+    ...galleries.map(({ id, path }) => ({ path, label: nav[id], group: id })),
     { path: GUIDE_PATHS.changelog, label: nav.changelog },
     { path: "/mcp", label: nav.ai },
     { path: GUIDE_PATHS.sponsors, label: nav.sponsors },
@@ -98,7 +114,7 @@ export default function GooeyNavbar() {
 
   useEffect(() => {
     if (!menuOpen) return;
-    const desktop = window.matchMedia("(min-width: 64rem)");
+    const desktop = window.matchMedia("(min-width: 80rem)");
     const onResize = () => {
       if (desktop.matches) setMenuOpen(false);
     };
@@ -116,9 +132,11 @@ export default function GooeyNavbar() {
     };
   }, [menuOpen]);
 
+  useEffect(() => () => window.clearTimeout(hoverTimer.current), []);
+
   const spring = { type: "spring", stiffness: 300, damping: 30 } as const;
   const animateLayout = !reduceMotion;
-  const navHidden = hidden && !menuOpen;
+  const navHidden = hidden && !menuOpen && !openGroup;
   const scheduleGroup = (group: Group | null) => {
     window.clearTimeout(hoverTimer.current);
     hoverTimer.current = window.setTimeout(() => setOpenGroup(group), group ? 80 : 150);
@@ -126,6 +144,7 @@ export default function GooeyNavbar() {
   const closeGroup = () => {
     window.clearTimeout(hoverTimer.current);
     setOpenGroup(null);
+    setHighlightPath(null);
   };
   const itemLink = (
     item: NavigationLink,
@@ -136,8 +155,11 @@ export default function GooeyNavbar() {
     <Link
       key={item.path}
       href={href(item.path)}
-      onClick={onClick}
-      aria-current={pathname === item.path ? "page" : undefined}
+      onClick={() => {
+        if (pathname !== item.path) playSound("softTap", { volume: 0.5 });
+        onClick();
+      }}
+      aria-current={pathname === item.path ? "page" : pathname.startsWith(`${item.path}/`) ? "location" : undefined}
       className={className}
     >
       {indicator}
@@ -162,21 +184,22 @@ export default function GooeyNavbar() {
         className={cn(
           "relative z-10 flex items-center",
           scrolled
-            ? "w-full max-w-5xl justify-between lg:w-auto lg:gap-1.5"
-            : "w-full max-w-5xl justify-between",
+            ? "w-full max-w-6xl justify-between gap-3 xl:w-auto xl:gap-1.5"
+            : "w-full max-w-6xl justify-between gap-3",
         )}
       >
         <motion.div
           layout={animateLayout}
           transition={spring}
-          className={cn("flex [&>*]:pointer-events-auto", !scrolled && "lg:flex-1")}
+          className={cn("flex [&>*]:pointer-events-auto", !scrolled && "xl:flex-1")}
         >
           <Link
             href={href("/")}
-            className={cn(pill, "flex h-11 items-center gap-1.5 px-3 lg:h-10 [&_img]:size-5")}
+            onClick={() => { closeGroup(); setMenuOpen(false); }}
+            className={cn(pill, "flex h-11 items-center gap-1.5 px-3 xl:h-10 [&_img]:size-5")}
           >
             <NavLogo />
-            <span className="font-runde text-sm leading-tight font-semibold text-neutral-900 lg:font-medium lg:tracking-[-0.01em] dark:text-white">
+            <span className="font-runde text-sm leading-tight font-semibold text-neutral-900 xl:font-medium xl:tracking-[-0.01em] dark:text-white">
               One UI
             </span>
           </Link>
@@ -199,17 +222,17 @@ export default function GooeyNavbar() {
           }}
           className={cn(
             pill,
-            "pointer-events-auto relative hidden h-10 items-center gap-0.5 p-[3px] lg:flex",
+            "pointer-events-auto relative hidden h-10 items-center gap-0.5 p-[3px] xl:flex",
           )}
         >
           {links.map((item) => {
             const active = pathname === item.path || pathname.startsWith(`${item.path}/`);
             const className = cn(
-              "relative flex h-8 items-center gap-1 whitespace-nowrap rounded-full px-2.5 text-[13px] leading-5 tracking-[-0.01em] transition-colors hover:text-foreground",
+              "nav-text relative flex h-8 items-center gap-1 whitespace-nowrap rounded-full px-2.5 transition-colors hover:text-foreground",
               active ? "font-medium text-accent-foreground" : "font-normal text-foreground",
             );
             const group = item.group;
-            const splitTrigger = group === "components";
+            const splitTrigger = group !== undefined && group !== "docs";
             const expanded = Boolean(group && openGroup === group);
             const indicator = highlighted === item.path ? (
               <motion.span
@@ -232,7 +255,7 @@ export default function GooeyNavbar() {
                 onFocus={() => setHighlightPath(item.path)}
               >
                 {splitTrigger && indicator}
-                {splitTrigger && itemLink(item, cn(className, "pr-1"), closeGroup)}
+                {splitTrigger && itemLink(item, cn(className, "pr-0"), closeGroup)}
                 {group ? (
                   <button
                     type="button"
@@ -256,7 +279,7 @@ export default function GooeyNavbar() {
                       className,
                       "cursor-pointer",
                       expanded && "text-foreground",
-                      splitTrigger && "w-7 justify-center px-0",
+                      splitTrigger && "pl-1",
                     )}
                   >
                     {!splitTrigger && indicator}
@@ -287,23 +310,14 @@ export default function GooeyNavbar() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -4, pointerEvents: "none" }}
                 transition={{ duration: reduceMotion ? 0 : 0.16 }}
-                className="absolute left-1/2 top-full z-20 -translate-x-1/2 pt-1.5"
+                className="absolute -inset-x-px top-full z-20 pt-1.5"
               >
                 <motion.div
                   layout={animateLayout}
                   transition={{ duration: reduceMotion ? 0 : 0.2, ease: "easeOut" }}
-                  className={cn(
-                    "overflow-hidden rounded-2xl border border-border/70 bg-popover shadow-lg",
-                    openGroup === "docs"
-                      ? "w-[min(30rem,calc(100vw-3rem))]"
-                      : "w-[min(36rem,calc(100vw-3rem))]",
-                  )}
+                  className="overflow-hidden rounded-2xl border border-border/70 bg-popover shadow-lg"
                 >
-                  {openGroup === "components" ? (
-                    <ComponentNavigation className="max-h-[min(32rem,60svh)]" onNavigate={closeGroup} />
-                  ) : (
-                    <DocumentationNavigation className="max-h-[min(32rem,60svh)]" onNavigate={closeGroup} />
-                  )}
+                  <NavigationPanel group={openGroup} className="max-h-[min(26rem,60svh)]" onNavigate={closeGroup} />
                 </motion.div>
               </motion.div>
             )}
@@ -314,8 +328,8 @@ export default function GooeyNavbar() {
           layout={animateLayout}
           transition={spring}
           className={cn(
-            "hidden items-center gap-1.5 lg:flex [&>*]:pointer-events-auto",
-            !scrolled && "lg:flex-1 lg:justify-end",
+            "hidden items-center gap-1.5 xl:flex [&>*]:pointer-events-auto",
+            !scrolled && "xl:flex-1 xl:justify-end",
           )}
         >
           <GitHubLink
@@ -332,6 +346,13 @@ export default function GooeyNavbar() {
             )}
           />
 
+          <SoundToggle
+            className={cn(
+              pill,
+              "flex size-10 items-center justify-center p-0 text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 dark:text-white/80 dark:hover:bg-neutral-800 dark:hover:text-white [&_svg]:size-4.5",
+            )}
+          />
+
           <ThemeToggle
             className={cn(
               pill,
@@ -344,12 +365,12 @@ export default function GooeyNavbar() {
           layout={animateLayout}
           transition={spring}
           type="button"
-          onClick={() => setMenuOpen((open) => !open)}
+          onClick={() => { setMobileGroup(null); setMenuOpen((open) => !open); }}
           aria-label={menuOpen ? m.common.nav.closeMenu : m.common.nav.openMenu}
           aria-expanded={menuOpen}
           className={cn(
             pill,
-            "pointer-events-auto flex size-11 items-center justify-center lg:hidden",
+            "pointer-events-auto flex size-11 items-center justify-center xl:hidden",
           )}
         >
           <span className="flex h-4 w-5 flex-col justify-between">
@@ -377,7 +398,7 @@ export default function GooeyNavbar() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: reduceMotion ? 0 : 0.25, ease: "easeOut" }}
-            className="pointer-events-auto fixed inset-0 z-0 overflow-y-auto overscroll-contain bg-[#F5F5F7]/95 backdrop-blur-2xl lg:hidden dark:bg-neutral-950/95"
+            className="pointer-events-auto fixed inset-0 z-0 overflow-y-auto overscroll-contain bg-[#F5F5F7]/95 backdrop-blur-2xl xl:hidden dark:bg-neutral-950/95"
           >
             <div className="mx-auto flex min-h-full max-w-lg flex-col justify-center gap-2 px-6 pb-8 pt-28">
               {links.map((item, i) => (
@@ -392,19 +413,34 @@ export default function GooeyNavbar() {
                       : { ...popSpring, delay: 0.06 + i * 0.06 }
                   }
                 >
-                  {item.group ? (
+                  {item.group === "sounds" || item.group === "effects" ? (
+                    <div className="rounded-2xl bg-background/65">
+                      <div className="flex items-center">
+                        {itemLink(item, "flex-1 py-3 pl-4 text-base font-medium aria-[current]:text-accent-foreground", () => setMenuOpen(false))}
+                        <button
+                          type="button"
+                          className="grid size-12 place-items-center rounded-2xl"
+                          aria-label={`${nav.openMenu} · ${item.label}`}
+                          aria-expanded={mobileGroup === item.group}
+                          aria-controls={`${menuId}-mobile-${item.group}`}
+                          onClick={() => setMobileGroup(mobileGroup === item.group ? null : (item.group ?? null))}
+                        >
+                          <ChevronDown aria-hidden className={cn("size-4 text-muted-foreground", mobileGroup === item.group && "rotate-180")} />
+                        </button>
+                      </div>
+                      <div id={`${menuId}-mobile-${item.group}`} hidden={mobileGroup !== item.group}>
+                        {mobileGroup === item.group && <NavigationPanel group={item.group} className="border-t border-border/70" onNavigate={() => setMenuOpen(false)} />}
+                      </div>
+                    </div>
+                  ) : item.group ? (
                     <details className="group rounded-2xl bg-background/65">
-                      <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 font-runde text-lg font-semibold [&::-webkit-details-marker]:hidden">
+                      <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-base font-medium [&::-webkit-details-marker]:hidden">
                         {item.label}
                         <ChevronDown aria-hidden className="size-4 text-muted-foreground group-open:rotate-180" />
                       </summary>
-                      {item.group === "components" ? (
-                        <ComponentNavigation className="border-t border-border/70" onNavigate={() => setMenuOpen(false)} />
-                      ) : (
-                        <DocumentationNavigation onNavigate={() => setMenuOpen(false)} />
-                      )}
+                      <NavigationPanel group={item.group} className="border-t border-border/70" onNavigate={() => setMenuOpen(false)} />
                     </details>
-                  ) : itemLink(item, "block rounded-2xl bg-background/65 px-4 py-3 font-runde text-lg font-semibold aria-[current=page]:text-accent-foreground", () => setMenuOpen(false))}
+                  ) : itemLink(item, "block rounded-2xl bg-background/65 px-4 py-3 text-base font-medium aria-[current=page]:text-accent-foreground", () => setMenuOpen(false))}
                 </motion.div>
               ))}
 
@@ -436,6 +472,12 @@ export default function GooeyNavbar() {
                   className={cn(
                     pill,
                     "h-12 px-3.5 text-neutral-600 dark:text-white/80",
+                  )}
+                />
+                <SoundToggle
+                  className={cn(
+                    pill,
+                    "flex h-12 w-12 items-center justify-center p-0 text-neutral-600 dark:text-white/80 [&_svg]:h-5 [&_svg]:w-5",
                   )}
                 />
                 <ThemeToggle

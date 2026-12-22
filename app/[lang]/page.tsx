@@ -70,10 +70,10 @@ export default async function Home({ params }: LocaleParams) {
               headline={
                 lang === "zh" ? (
                   <>
-                    <span className="block whitespace-nowrap sm:inline">
+                    <span className="block sm:inline">
                       {home.headline.split(" ")[0]}
                     </span>
-                    <span className="mt-1 block whitespace-nowrap text-[1.2em] leading-[1.12] text-primary sm:mt-0 sm:ml-3 sm:inline sm:text-[1em] sm:text-inherit">
+                    <span className="mt-1 block text-[1.2em] text-primary sm:mt-0 sm:ml-3 sm:inline sm:text-[1em] sm:text-inherit">
                       {home.headline.split(" ").slice(1).join(" ")}
                     </span>
                   </>

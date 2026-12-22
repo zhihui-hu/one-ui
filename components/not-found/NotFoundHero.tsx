@@ -31,13 +31,13 @@ export default function NotFoundHero() {
           </Rise>
 
           <Rise index={1}>
-            <p className="font-runde text-2xl font-bold tracking-tight text-black dark:text-white sm:text-3xl">
+            <p className="page-title text-black dark:text-white">
               {m.common.notFound.headline}
             </p>
           </Rise>
 
           <Rise index={2}>
-            <p className="max-w-md font-medium text-black/60 dark:text-white/60 sm:text-lg">
+            <p className="page-intro max-w-md text-balance text-black/65 sm:text-[1.125rem] dark:text-white/65">
               {m.common.notFound.body}
             </p>
           </Rise>

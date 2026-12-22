@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "faq-01",
+  "title": "Interactive FAQ",
+  "description": "Collapsible Accordion with four common product questions and a support footer.",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://ui.huzhihui.com/r/accordion.json",
+    "https://ui.huzhihui.com/r/button.json",
+    "https://ui.huzhihui.com/r/card.json"
+  ],
+  "files": [
+    {
+      "path": "components/blocks/examples/faq-01.tsx",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { Check, Mail } from \"lucide-react\";\nimport {\n  Accordion,\n  AccordionContent,\n  AccordionItem,\n  AccordionTrigger,\n} from \"@/components/ui/accordion\";\nimport { Button } from \"@/components/ui/button\";\nimport {\n  Card,\n  CardContent,\n  CardDescription,\n  CardFooter,\n  CardHeader,\n  CardTitle,\n} from \"@/components/ui/card\";\n\nexport default function FaqBlock({ isZh = false }: { isZh?: boolean }) {\n  const [contacted, setContacted] = React.useState(false);\n\n  const items = [\n    {\n      id: \"faq-1\",\n      q: isZh\n        ? \"One UI 的代码块可以用于商业项目吗？\"\n        : \"Can I use One UI blocks in commercial projects?\",\n      a: isZh\n        ? \"可以。所有组件与代码块均采用宽松开源许可，支持个人与商业产品自由定制和发布。\"\n        : \"Yes. Every component and block is open source and safe to customize for personal or commercial products.\",\n    },\n    {\n      id: \"faq-2\",\n      q: isZh\n        ? \"支持随时升级套餐或增加团队席位吗？\"\n        : \"Can I upgrade my plan or add seats anytime?\",\n      a: isZh\n        ? \"可以。升级与席位调整会按剩余周期自动折算，新配额即时生效。\"\n        : \"Yes. Plan changes and extra seats prorate automatically for the remainder of your billing cycle.\",\n    },\n    {\n      id: \"faq-3\",\n      q: isZh\n        ? \"是否内置深色模式与减少动态效果支持？\"\n        : \"Do the components support dark mode and reduced motion?\",\n      a: isZh\n        ? \"全部组件均适配 Tailwind 深色变量，并在动画中遵循系统的 prefers-reduced-motion 偏好。\"\n        : \"All components adapt to dark mode tokens and respect the system prefers-reduced-motion preference.\",\n    },\n    {\n      id: \"faq-4\",\n      q: isZh\n        ? \"需要安装额外的运行时主题框架吗？\"\n        : \"Do I need a runtime theme provider to use these blocks?\",\n      a: isZh\n        ? \"不需要。你只需复制代码并使用标准的 Tailwind CSS 变量即可直接运行。\"\n        : \"No. Copy the source files directly into your project and style them with standard Tailwind CSS tokens.\",\n    },\n  ];\n\n  return (\n    <div className=\"mx-auto w-full max-w-2xl\">\n      <Card>\n        <CardHeader>\n          <CardTitle className=\"text-lg\">\n            {isZh ? \"常见问题\" : \"Frequently Asked Questions\"}\n          </CardTitle>\n          <CardDescription>\n            {isZh\n              ? \"关于授权、计费与组件集成的常见说明。\"\n              : \"Quick answers about licensing, billing, and integration.\"}\n          </CardDescription>\n        </CardHeader>\n\n        <CardContent>\n          <Accordion type=\"single\" collapsible defaultValue=\"faq-1\">\n            {items.map((item) => (\n              <AccordionItem key={item.id} value={item.id}>\n                <AccordionTrigger>{item.q}</AccordionTrigger>\n                <AccordionContent className=\"text-muted-foreground\">\n                  {item.a}\n                </AccordionContent>\n              </AccordionItem>\n            ))}\n          </Accordion>\n        </CardContent>\n\n        <CardFooter className=\"justify-between gap-3 border-t border-foreground/8 pt-4\">\n          <div className=\"text-xs text-muted-foreground\">\n            {contacted\n              ? isZh\n                ? \"已收到你的咨询，我们将在 24 小时内回复。\"\n                : \"Support request noted. We will reply within 24 hours.\"\n              : isZh\n                ? \"没有找到想要的答案？\"\n                : \"Still have questions about enterprise plans?\"}\n          </div>\n          <Button\n            type=\"button\"\n            variant={contacted ? \"secondary\" : \"outline\"}\n            size=\"sm\"\n            onClick={() => setContacted((prev) => !prev)}\n          >\n            {contacted ? (\n              <>\n                <Check className=\"size-3.5\" />\n                {isZh ? \"已联系\" : \"Sent\"}\n              </>\n            ) : (\n              <>\n                <Mail className=\"size-3.5\" />\n                {isZh ? \"联系支持\" : \"Contact support\"}\n              </>\n            )}\n          </Button>\n        </CardFooter>\n      </Card>\n    </div>\n  );\n}\n",
+      "type": "registry:component",
+      "target": "@components/blocks/faq-01.tsx"
+    }
+  ],
+  "type": "registry:block"
+}

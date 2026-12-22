@@ -10,9 +10,9 @@ import { useI18n } from "@/components/i18n/I18nProvider";
 const COMMAND = [
   "npx shadcn@latest",
   "add",
-  "zhihui-hu",
-  "/one-ui",
-  "/ai-status",
+  "https://ui.huzhihui.com",
+  "/r",
+  "/ai-status.json",
 ];
 
 const STEPS: {
@@ -29,8 +29,10 @@ const STEPS: {
     favicon: "/logos/oneui-stack.svg",
   },
   { at: 4600, state: "analyzing" },
-  { at: 6800, state: "writing" },
-  { at: 9000, state: "done" },
+  { at: 5700, state: "waiting" },
+  { at: 7000, state: "executing" },
+  { at: 8300, state: "writing" },
+  { at: 9900, state: "done" },
 ];
 
 export default function AiStatusPage() {
@@ -59,6 +61,8 @@ export default function AiStatusPage() {
     researching: { label: t.states.researching },
     analyzing: { label: t.states.analyzing },
     writing: { label: t.states.writing },
+    waiting: { label: t.states.waiting },
+    executing: { label: t.states.executing },
     done: {
       label: (elapsed?: string) =>
         elapsed ? t.states.workedFor.replace("{time}", elapsed) : t.states.done,

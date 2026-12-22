@@ -1,30 +1,21 @@
 "use client";
 
 import { useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ChevronDown } from "lucide-react";
-import PanelCode from "./PanelCode";
-import { fetchSource, SOURCE_LOADING } from "./fetchSource";
+import SourceBrowser from "./SourceBrowser";
 import { useI18n } from "@/components/i18n/I18nProvider";
 
 export default function SourceSection({ registry }: { registry: string }) {
   const { m } = useI18n();
+  const reduced = useReducedMotion();
   const [open, setOpen] = useState(false);
-  const [code, setCode] = useState<string | null>(null);
-
-  const toggle = async () => {
-    const next = !open;
-    setOpen(next);
-    if (!next || code) return;
-    setCode(SOURCE_LOADING);
-    setCode(await fetchSource(registry));
-  };
 
   return (
     <div className="flex flex-col">
       <button
         type="button"
-        onClick={toggle}
+        onClick={() => setOpen(!open)}
         aria-expanded={open}
         className="flex items-center justify-between gap-3 text-left"
       >
@@ -34,7 +25,7 @@ export default function SourceSection({ registry }: { registry: string }) {
         <motion.span
           initial={false}
           animate={{ rotate: open ? 180 : 0 }}
-          transition={{ type: "spring", stiffness: 300, damping: 30 }}
+          transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 300, damping: 30 }}
           className="text-foreground/60"
         >
           <ChevronDown className="h-5 w-5" />
@@ -47,14 +38,10 @@ export default function SourceSection({ registry }: { registry: string }) {
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.25, ease: "easeOut" }}
+            transition={{ duration: reduced ? 0 : 0.25, ease: "easeOut" }}
             className="overflow-hidden"
           >
-            <PanelCode
-              code={code ?? SOURCE_LOADING}
-              showLineNumbers
-              className="mt-4 max-h-[70svh]"
-            />
+            <SourceBrowser registry={registry} className="mt-4 max-h-[70svh]" />
           </motion.div>
         )}
       </AnimatePresence>

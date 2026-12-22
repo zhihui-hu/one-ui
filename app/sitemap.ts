@@ -1,5 +1,7 @@
 import type { MetadataRoute } from "next";
+import { galleries, galleryPages } from "@/components/galleries/catalog";
 import { components } from "@/lib/components";
+import { BLOCKS } from "@/lib/blocks";
 import { GUIDE_PATHS } from "@/lib/guide-pages";
 import { LOCALES, localizePath } from "@/lib/i18n/config";
 import { SITE_URL } from "@/lib/site";
@@ -15,6 +17,17 @@ const ENTRIES: Entry[] = [
     changeFrequency: "weekly",
     priority: 0.9,
   },
+  ...galleries.map(({ path }) => ({ path, changeFrequency: "weekly" as const, priority: 0.8 })),
+  ...galleryPages.map(({ path }) => ({
+    path,
+    changeFrequency: "monthly" as const,
+    priority: 0.6,
+  })),
+  ...BLOCKS.map((block) => ({
+    path: block.href,
+    changeFrequency: "weekly" as const,
+    priority: 0.8,
+  })),
   {
     path: "/mcp",
     changeFrequency: "monthly",

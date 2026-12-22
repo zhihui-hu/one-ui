@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Minus, Plus } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
+import { playSound } from "@/lib/sounds";
 import { cn } from "@/lib/utils";
 
 type StepperVariant = "default" | "glass";
@@ -144,6 +145,7 @@ function Stepper({
       }
 
       if (next === current) return false;
+      playSound(direction > 0 ? "stepUp" : "stepDown", { volume: 0.65 });
       valueRef.current = next;
       if (!isControlled) setUncontrolled(next);
       onValueChange?.(next);

@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "signature-pad-01",
+  "title": "Signature Pad",
+  "description": "A pressure-sensitive drawing surface with undo, ink colors and transparent PNG export.",
+  "registryDependencies": [
+    "https://ui.huzhihui.com/r/card.json",
+    "https://ui.huzhihui.com/r/signature-pad.json"
+  ],
+  "files": [
+    {
+      "path": "components/blocks/examples/signature-pad-01.tsx",
+      "content": "\"use client\";\n\nimport { motion, useReducedMotion } from \"motion/react\";\nimport { SignaturePad } from \"@/components/ui/signature-pad\";\n\nconst SPRING = { type: \"spring\", stiffness: 320, damping: 28, mass: 0.9 } as const;\n\nfunction exportSignature(png: Blob) {\n  const url = URL.createObjectURL(png);\n  const link = document.createElement(\"a\");\n  link.href = url;\n  link.download = \"signature.png\";\n  link.click();\n  window.setTimeout(() => URL.revokeObjectURL(url), 1000);\n}\n\nexport default function SignaturePadBlock({ isZh = false }: { isZh?: boolean }) {\n  const reduced = useReducedMotion() ?? false;\n  return (\n    <motion.div\n      initial={reduced ? false : { opacity: 0, y: 10 }}\n      animate={{ opacity: 1, y: 0 }}\n      transition={reduced ? { duration: 0 } : SPRING}\n      className=\"mx-auto w-full max-w-[420px] rounded-3xl border border-border/70 bg-background p-4 shadow-xs\"\n    >\n      <SignaturePad\n        onSave={exportSignature}\n        labels={\n          isZh\n            ? {\n                canvas: \"手写签名区域\",\n                placeholder: \"在此手写签名\",\n                color: \"墨色\",\n                clear: \"清空\",\n                undo: \"撤销\",\n                save: \"导出 PNG\",\n                saving: \"导出中\",\n                saved: \"已生成 PNG\",\n                error: \"导出失败，请重试。\",\n              }\n            : { save: \"Export PNG\", saving: \"Exporting\", saved: \"PNG ready\" }\n        }\n      />\n    </motion.div>\n  );\n}\n",
+      "type": "registry:component",
+      "target": "@components/blocks/signature-pad-01.tsx"
+    }
+  ],
+  "type": "registry:block"
+}

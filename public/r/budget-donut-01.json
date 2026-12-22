@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "budget-donut-01",
+  "title": "Budget Donut",
+  "description": "Isometric 3D and flat donut chart with category isolation and rolling digit counter.",
+  "registryDependencies": [
+    "https://ui.huzhihui.com/r/donut-chart.json",
+    "https://ui.huzhihui.com/r/card.json",
+    "https://ui.huzhihui.com/r/glass-tab-bar.json"
+  ],
+  "files": [
+    {
+      "path": "components/blocks/examples/budget-donut-01.tsx",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { DonutChart } from \"@/components/ui/donut-chart\";\nimport { Card } from \"@/components/ui/card\";\nimport { GlassTabs } from \"@/components/ui/glass-tab-bar\";\n\nconst CATEGORIES = [\n  {\n    id: \"housing\",\n    label: { en: \"Housing\", zh: \"住房\" },\n    amount: 144,\n    color: \"#3374FF\",\n    sideColor: \"#2455C8\",\n  },\n  {\n    id: \"food\",\n    label: { en: \"Food\", zh: \"餐饮\" },\n    amount: 61,\n    color: \"#C463F2\",\n    sideColor: \"#9841C2\",\n  },\n  {\n    id: \"transport\",\n    label: { en: \"Transport\", zh: \"出行\" },\n    amount: 29,\n    color: \"#F9A81E\",\n    sideColor: \"#C97D0C\",\n  },\n  {\n    id: \"fun\",\n    label: { en: \"Fun\", zh: \"娱乐\" },\n    amount: 32,\n    color: \"#29C759\",\n    sideColor: \"#1D9943\",\n  },\n  {\n    id: \"savings\",\n    label: { en: \"Savings\", zh: \"储蓄\" },\n    amount: 93,\n    color: \"#2CB8F5\",\n    sideColor: \"#1D89BA\",\n  },\n];\n\nexport default function BudgetDonutBlock({ isZh = false }: { isZh?: boolean }) {\n  const [mode, setMode] = React.useState<\"3d\" | \"flat\">(\"3d\");\n\n  return (\n    <Card cornerRadius={28} className=\"mx-auto w-full max-w-[420px]\" style={{ padding: \"1.5rem\" }}>\n      <div className=\"flex items-center justify-between gap-3\">\n        <h3 className=\"text-[17px] font-semibold tracking-tight\">{isZh ? \"预算\" : \"Budget\"}</h3>\n        <GlassTabs<\"3d\" | \"flat\">\n          size=\"sm\"\n          aria-label={isZh ? \"视图模式\" : \"Chart style\"}\n          value={mode}\n          onValueChange={setMode}\n          options={[\n            { value: \"3d\", label: \"3D\" },\n            { value: \"flat\", label: isZh ? \"平面\" : \"Flat\" },\n          ]}\n        />\n      </div>\n      <DonutChart\n        mode={mode}\n        aria-label={isZh ? \"预算环形图\" : \"Budget breakdown\"}\n        resetLabel={isZh ? \"显示全部预算\" : \"Show total budget\"}\n        valuePrefix=\"$\"\n        data={CATEGORIES.map(({ label, amount, ...item }) => ({\n          ...item, label: isZh ? label.zh : label.en, value: amount,\n        }))}\n      />\n    </Card>\n  );\n}\n",
+      "type": "registry:component",
+      "target": "@components/blocks/budget-donut-01.tsx"
+    }
+  ],
+  "type": "registry:block"
+}

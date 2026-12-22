@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { GlassTabs } from "@/components/ui/glass-tab-bar";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import { MorphPopover } from "@/components/ui/morph-popover";
 
@@ -28,20 +29,17 @@ export default function Demo() {
           {(close) => (
             <div className="space-y-1">
               <p className="px-2 pb-1 text-xs font-semibold text-muted-foreground">{t.label}</p>
-              {options.map((option) => (
-                <button
-                  key={option}
-                  type="button"
-                  aria-pressed={option === size}
-                  className="flex w-full rounded-lg px-2 py-2 text-left text-sm outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring aria-pressed:bg-accent aria-pressed:text-accent-foreground"
-                  onClick={() => {
-                    setSize(option);
-                    close();
-                  }}
-                >
-                  {t.options[option]}
-                </button>
-              ))}
+              <GlassTabs<(typeof options)[number]>
+                aria-label={t.label}
+                size="sm"
+                value={size}
+                options={options.map((value) => ({ value, label: t.options[value] }))}
+                onValueChange={setSize}
+                onClick={(event) => {
+                  if (event.target instanceof Element && event.target.closest("button")) close();
+                }}
+                className="grid w-full grid-cols-3 [&>button]:px-2"
+              />
             </div>
           )}
         </MorphPopover>

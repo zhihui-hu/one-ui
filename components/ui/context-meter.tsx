@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState, type ComponentProps } from "react";
+import { GlassTabs } from "@/components/ui/glass-tab-bar";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
 import { playSound } from "@/lib/sounds";
@@ -21,6 +22,7 @@ export type ContextMeterLabels = {
   compact: string;
   bar: string;
   field: string;
+  viewMode?: string;
 };
 
 const DEFAULT_LABELS: ContextMeterLabels = {
@@ -274,12 +276,12 @@ export function ContextMeter({
       )}
       {...props}
     >
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
           <p className="text-[12px] font-medium text-neutral-500 dark:text-neutral-400">
             {activeSegment ? activeSegment.label : copy.title}
           </p>
-          <div className="mt-0.5 flex items-baseline gap-1.5">
+          <div className="mt-0.5 flex flex-wrap items-baseline gap-1.5">
             <span className="sr-only">
               {formattedValue} {copy.of} {safeTotal}
               {unit} ({displayedPercent}%)
@@ -300,30 +302,18 @@ export function ContextMeter({
 
         <div className="flex shrink-0 items-center gap-1.5">
           {showViewToggle && (
-            <div
-              role="group"
-              aria-label="View mode"
-              className="inline-flex rounded-lg bg-neutral-100 p-0.5 dark:bg-neutral-800/90"
-            >
-              {(["field", "bar"] as const).map((mode) => {
-                const active = view === mode;
-                return (
-                  <button
-                    key={mode}
-                    type="button"
-                    onClick={() => setView(mode)}
-                    className={cn(
-                      "cursor-pointer rounded-md px-2 py-1 text-[11px] font-medium transition-colors",
-                      active
-                        ? "bg-white text-neutral-900 shadow-xs dark:bg-neutral-700 dark:text-white"
-                        : "text-neutral-500 hover:text-neutral-800 dark:text-neutral-400 dark:hover:text-neutral-200",
-                    )}
-                  >
-                    {mode === "field" ? copy.field : copy.bar}
-                  </button>
-                );
-              })}
-            </div>
+            <GlassTabs<ContextMeterVariant>
+              aria-label={copy.viewMode ?? "View mode"}
+              size="sm"
+              value={view}
+              sound={false}
+              onValueChange={setView}
+              options={[
+                { value: "field", label: copy.field },
+                { value: "bar", label: copy.bar },
+              ]}
+              className="[&>button]:px-2 [&>button]:text-[11px]"
+            />
           )}
 
           {onCompact && (
@@ -357,7 +347,6 @@ export function ContextMeter({
                   onMouseEnter={() => {
                     if (ownerId && ownerId !== hoveredId) {
                       setHoveredId(ownerId);
-                      if (sound) playSound("wisp", { volume: 0.25 });
                     }
                   }}
                   className={cn(
@@ -397,10 +386,7 @@ export function ContextMeter({
                   key={seg.id}
                   type="button"
                   aria-label={`${seg.label}: ${seg.tokens.toFixed(1)}${unit}`}
-                  onMouseEnter={() => {
-                    setHoveredId(seg.id);
-                    if (sound) playSound("wisp", { volume: 0.25 });
-                  }}
+                  onMouseEnter={() => setHoveredId(seg.id)}
                   onFocus={() => setHoveredId(seg.id)}
                   onBlur={() => setHoveredId(null)}
                   className="h-full cursor-pointer border-0 p-0 outline-none"
@@ -438,10 +424,7 @@ export function ContextMeter({
             <button
               key={seg.id}
               type="button"
-              onMouseEnter={() => {
-                setHoveredId(seg.id);
-                if (sound) playSound("wisp", { volume: 0.25 });
-              }}
+              onMouseEnter={() => setHoveredId(seg.id)}
               onFocus={() => setHoveredId(seg.id)}
               onBlur={() => setHoveredId(null)}
               className={cn(

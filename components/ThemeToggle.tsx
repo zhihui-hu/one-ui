@@ -5,6 +5,7 @@ import { useTheme } from "@/components/theme-provider";
 import { MoonIcon, SunIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/components/i18n/I18nProvider";
+import { playSound } from "@/lib/sounds";
 
 type ThemeName = "light" | "dark";
 
@@ -35,6 +36,10 @@ export default function ThemeToggle({
         ? resolvedTheme
         : getDomTheme();
     const nextTheme: ThemeName = currentTheme === "dark" ? "light" : "dark";
+    playSound(nextTheme === "light" ? "themeLight" : "themeDark", {
+      volume: 0.75,
+      echo: 0.25,
+    });
     const update = () => {
       applyThemeToRoot(nextTheme);
       setTheme(nextTheme);

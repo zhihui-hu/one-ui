@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Squircle } from "@squircle-js/react";
 import {
@@ -21,29 +21,24 @@ import {
 import { CommandMenuTrigger } from "@/components/CommandMenuTrigger";
 import GitHubLink from "@/components/GitHubLink";
 import NavLogo from "@/components/NavLogo";
+import SoundToggle from "@/components/SoundToggle";
 import ThemeToggle from "@/components/ThemeToggle";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import LanguageSelect from "@/components/i18n/LanguageSelect";
-import { useComponents, useLocalPath } from "@/components/i18n/useComponents";
+import { useComponentSections, useLocalPath } from "@/components/i18n/useComponents";
 import { IconSidebarControls } from "@/components/icons/IconSidebarControls";
 import { GlassTabs, type GlassTabOption } from "@/components/ui/glass-tab-bar";
 import { buildVersion } from "@/components/ui/app-info";
 import {
   BLOCK_CATEGORIES,
-  BLOCK_NAV_ITEMS,
   ICON_CATEGORIES,
   resolveDocsModule,
   type DocsModule,
 } from "@/lib/catalog-modules";
-import {
-  CATEGORY_ORDER,
-  componentSlug,
-  type ComponentCategory,
-  type ComponentItem,
-} from "@/lib/components";
+import { componentSlug } from "@/lib/components";
 import { DOC_TOPICS, GUIDE_PATHS } from "@/lib/guide-pages";
 import { cn } from "@/lib/utils";
-import { componentIcons } from "./icons";
+import { blockIcons, componentIcons } from "./icons";
 
 const version = buildVersion(
   process.env.NEXT_PUBLIC_BUILD_TIME,
@@ -57,23 +52,6 @@ const DOC_ICONS: Record<(typeof DOC_TOPICS)[number], LucideIcon> = {
   theming: Palette,
 };
 
-const rank = (category: ComponentCategory) => {
-  const index = CATEGORY_ORDER.indexOf(category);
-  return index === -1 ? CATEGORY_ORDER.length : index;
-};
-
-function groupByCategory(components: ComponentItem[]) {
-  const buckets = new Map<ComponentCategory, ComponentItem[]>();
-  for (const component of components) {
-    const bucket = buckets.get(component.category);
-    if (bucket) bucket.push(component);
-    else buckets.set(component.category, [component]);
-  }
-  return [...buckets.entries()]
-    .sort(([a], [b]) => rank(a) - rank(b))
-    .map(([category, items]) => ({ category, items }));
-}
-
 type CatalogRow = {
   path: string;
   label: string;
@@ -84,11 +62,13 @@ type CatalogRow = {
 function InsetGroup({
   label,
   rows,
+  showCount = false,
   activeHref,
   onSelect,
 }: {
   label: string;
   rows: CatalogRow[];
+  showCount?: boolean;
   activeHref: string;
   onSelect?: (path: string) => void;
 }) {
@@ -97,8 +77,9 @@ function InsetGroup({
 
   return (
     <section className="flex flex-col gap-1.5">
-      <h2 className="px-3.5 text-[13px] font-semibold text-foreground/45">
+      <h2 className="nav-text flex items-center justify-between px-3.5 font-medium text-foreground/65">
         {label}
+        {showCount && <span className="font-mono text-xs tracking-normal tabular-nums">{rows.length}</span>}
       </h2>
       <Squircle asChild cornerRadius={20} cornerSmoothing={1}>
         <ul className="overflow-hidden bg-white dark:bg-[#1C1C1E]">
@@ -131,7 +112,7 @@ function InsetGroup({
                   }
                   aria-current={isActive ? "page" : undefined}
                   className={cn(
-                    "flex min-h-11 items-center gap-3 px-3.5 py-2 text-[15px] leading-snug text-foreground transition-colors active:bg-black/[0.04] focus-visible:bg-black/[0.04] focus-visible:outline-none dark:active:bg-white/[0.06] dark:focus-visible:bg-white/[0.06]",
+                    "flex min-h-11 items-center gap-3 px-3.5 py-2 text-base text-foreground transition-colors active:bg-black/[0.04] focus-visible:bg-black/[0.04] focus-visible:outline-none dark:active:bg-white/[0.06] dark:focus-visible:bg-white/[0.06]",
                     isActive && "font-medium",
                   )}
                 >
@@ -172,28 +153,32 @@ export default function MobileSidebar({
   const [selectedModule, setSelectedModule] = useState<DocsModule>(() =>
     resolveDocsModule(pathname),
   );
-  const components = useComponents();
-  const groups = useMemo(() => groupByCategory(components), [components]);
+  const catalogRef = useRef<HTMLDivElement>(null);
+  const groups = useComponentSections();
+
+  useEffect(() => {
+    const catalog = catalogRef.current;
+    if (!catalog || selectedModule === "icons") return;
+    const row = catalog.querySelector('nav [aria-current="page"]');
+    if (!row) {
+      catalog.scrollTop = 0;
+      return;
+    }
+    const bounds = catalog.getBoundingClientRect();
+    const top = catalog.querySelector("header")?.getBoundingClientRect().bottom ?? bounds.top;
+    const item = row.getBoundingClientRect();
+    if (item.top < top || item.bottom > bounds.bottom) {
+      catalog.scrollTop += (item.top + item.bottom - top - bounds.bottom) / 2;
+    }
+  }, [pathname, selectedModule]);
 
   const moduleOptions = useMemo<readonly GlassTabOption<DocsModule>[]>(
     () => [
-      {
-        value: "components",
-        label: m.common.nav.components,
-        icon: <LayoutGrid className="size-3.5" />,
-      },
-      {
-        value: "blocks",
-        label: m.common.nav.blocks,
-        icon: <LayoutTemplate className="size-3.5" />,
-      },
-      {
-        value: "icons",
-        label: m.common.nav.icons,
-        icon: <Shapes className="size-3.5" />,
-      },
+      { value: "components", label: m.common.nav.components, icon: <LayoutGrid /> },
+      { value: "blocks", label: m.common.nav.blocks, icon: <LayoutTemplate /> },
+      { value: "icons", label: m.common.nav.icons, icon: <Shapes /> },
     ],
-    [m.common.nav.components, m.common.nav.blocks, m.common.nav.icons],
+    [m.common.nav],
   );
 
   const getStartedRows: CatalogRow[] = [
@@ -226,26 +211,6 @@ export default function MobileSidebar({
     },
   ];
 
-  const blockOverviewRows: CatalogRow[] = [
-    {
-      path: "/blocks",
-      label: isZh ? "全部代码块" : "All Blocks",
-      Icon: LayoutTemplate,
-    },
-  ];
-
-  const blockCategoryRows: CatalogRow[] = BLOCK_CATEGORIES.map((item) => ({
-    path: item.href,
-    label: isZh ? item.label.zh : item.label.en,
-    Icon: item.Icon,
-  }));
-
-  const blockItemRows: CatalogRow[] = BLOCK_NAV_ITEMS.map((item) => ({
-    path: item.href,
-    label: `${isZh ? item.label.zh : item.label.en} (${item.id})`,
-    Icon: LayoutTemplate,
-  }));
-
   const iconOverviewRows: CatalogRow[] = [
     {
       path: "/icons",
@@ -262,6 +227,7 @@ export default function MobileSidebar({
 
   return (
     <div
+      ref={catalogRef}
       data-slot="mobile-catalog"
       className="no-scrollbar flex h-full flex-col overflow-x-hidden overflow-y-auto overscroll-contain bg-[#F2F2F7] text-foreground dark:bg-black"
     >
@@ -279,7 +245,7 @@ export default function MobileSidebar({
               </span>
               {version !== "unknown" && (
                 <span
-                  className="truncate font-mono text-[10px] leading-tight text-foreground/45"
+                  className="truncate font-mono text-xs leading-tight text-foreground/65"
                   title={version}
                 >
                   {version}
@@ -297,6 +263,7 @@ export default function MobileSidebar({
               side="bottom"
               className="h-8 rounded-full bg-white/90 px-2.5 text-foreground/80 shadow-[0_1px_2px_rgba(0,0,0,0.04)] hover:bg-white hover:text-foreground dark:bg-[#1C1C1E] dark:hover:bg-[#2C2C2E] [&>svg]:size-3.5"
             />
+            <SoundToggle className="size-8 bg-transparent p-2 [&>svg]:size-4" />
             <ThemeToggle className="size-8 rounded-full bg-white/90 p-2 shadow-[0_1px_2px_rgba(0,0,0,0.04)] hover:bg-white dark:bg-[#1C1C1E] dark:hover:bg-[#2C2C2E] [&_svg]:size-4" />
           </div>
         </div>
@@ -318,26 +285,21 @@ export default function MobileSidebar({
         className="flex flex-col gap-5 px-4 pt-2 pb-10"
       >
         {selectedModule === "blocks" ? (
-          <>
+          BLOCK_CATEGORIES.map(({ slug, label, items }) => (
             <InsetGroup
-              label={isZh ? "概览" : "Overview"}
-              rows={blockOverviewRows}
+              key={slug}
+              showCount
+              label={label[lang]}
+              rows={items.map((item) => ({
+                path: item.href,
+                label: item.label[lang],
+                Icon: blockIcons[item.id],
+                prefetchOnIntent: true,
+              }))}
               activeHref={pathname}
               onSelect={onSelect}
             />
-            <InsetGroup
-              label={isZh ? "分类" : "Categories"}
-              rows={blockCategoryRows}
-              activeHref={pathname}
-              onSelect={onSelect}
-            />
-            <InsetGroup
-              label={isZh ? "全部示例" : "Featured"}
-              rows={blockItemRows}
-              activeHref={pathname}
-              onSelect={onSelect}
-            />
-          </>
+          ))
         ) : selectedModule === "icons" ? (
           <>
             <IconSidebarControls className="border-0 bg-white dark:bg-[#1C1C1E]" />
@@ -379,8 +341,9 @@ export default function MobileSidebar({
 
             {groups.map((group) => (
               <InsetGroup
-                key={group.category}
-                label={m.common.categories[group.category]}
+                key={group.id}
+                showCount
+                label={m.common.categories[group.id]}
                 rows={group.items.map((item) => ({
                   path: item.href,
                   label: item.name,

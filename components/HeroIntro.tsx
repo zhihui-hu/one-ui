@@ -44,7 +44,7 @@ export default function HeroIntro({
         initial={reduceMotion ? false : rise.hidden}
         animate={rise.shown}
         transition={step(badge ? 1 : 0)}
-        className="max-w-4xl text-balance font-runde text-4xl font-bold tracking-tight text-black dark:text-white sm:text-5xl md:text-6xl lg:text-7xl"
+        className="hero-title max-w-4xl text-black dark:text-white"
       >
         {headline}
       </motion.h1>
@@ -53,7 +53,7 @@ export default function HeroIntro({
         initial={reduceMotion ? false : rise.hidden}
         animate={rise.shown}
         transition={step(badge ? 2 : 1)}
-        className="max-w-xl font-medium text-black/60 dark:text-white/60 sm:text-lg"
+        className="page-intro max-w-xl text-balance text-black/65 sm:text-[1.125rem] dark:text-white/65"
       >
         {sub}
       </motion.p>

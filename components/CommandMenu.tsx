@@ -6,12 +6,21 @@ import { Squircle } from "@squircle-js/react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import PreviewFallback from "@/components/gallery/PreviewFallback";
 import PreviewVideo from "@/components/gallery/PreviewVideo";
+import Showcase from "@/components/demos/Showcase";
+import { hasShowcase } from "@/lib/showcase";
+import { AgentDemo } from "@/components/demos/agent";
+import { isAgentSlug } from "@/lib/agent-components";
 import { useI18n } from "@/components/i18n/I18nProvider";
-import { useComponents } from "@/components/i18n/useComponents";
+import { useLocalPath } from "@/components/i18n/useComponents";
+import { previews } from "@/components/blocks/previews";
+import type { BlockId } from "@/lib/blocks";
+import { galleries, galleryPages } from "@/components/galleries/catalog";
+import { BLOCK_CATEGORIES } from "@/lib/catalog-modules";
 import { rankCommandMatches } from "@/lib/command-search";
 import {
-  CATEGORY_ORDER,
-  components as sourceComponents,
+  componentSlug,
+  gallerySections,
+  localizeComponent,
   type ComponentItem,
 } from "@/lib/components";
 import { format } from "@/lib/i18n/format";
@@ -28,34 +37,11 @@ const VIDEO_DELAY = 150;
 
 const spring = { type: "spring", stiffness: 420, damping: 32 } as const;
 
-const rankCategory = (item: ComponentItem) => {
-  const index = CATEGORY_ORDER.indexOf(item.category);
-  return index === -1 ? CATEGORY_ORDER.length : index;
+type SearchItem = Pick<ComponentItem, "name" | "description" | "href" | "preview" | "previewScale" | "isNew"> & {
+  group: string;
+  keywords: string;
+  blockId?: BlockId;
 };
-
-type SearchIndex = {
-  browseOrder: ComponentItem[];
-  haystacks: Map<ComponentItem, string>;
-};
-
-// keeps the english name and description searchable in every locale
-const buildIndex = (
-  components: ComponentItem[],
-  categories: Record<ComponentItem["category"], string>,
-): SearchIndex => ({
-  browseOrder: [...components].sort(
-    (a, b) => rankCategory(a) - rankCategory(b),
-  ),
-  haystacks: new Map(
-    components.map((item, index) => {
-      const source = sourceComponents[index];
-      return [
-        item,
-        `${item.name} ${source.name} ${categories[item.category]} ${item.description ?? ""} ${source.description ?? ""}`.toLowerCase(),
-      ];
-    }),
-  ),
-});
 
 const Highlight = ({ text, query }: { text: string; query: string }) => {
   const q = query.trim().toLowerCase();
@@ -94,8 +80,10 @@ const ArrowIcon = () => (
   </svg>
 );
 
-const Preview = ({ item }: { item: ComponentItem }) => {
-  const { m } = useI18n();
+const Preview = ({ item }: { item: SearchItem }) => {
+  const { m, lang } = useI18n();
+  const Block = item.blockId && previews[item.blockId];
+  const slug = componentSlug(item.href);
   const [settled, setSettled] = useState(false);
 
   // skips fetching videos for rows the highlight only passes through
@@ -112,7 +100,19 @@ const Preview = ({ item }: { item: ComponentItem }) => {
       className="flex h-full flex-col"
     >
       <div className="relative min-h-0 w-full flex-1 overflow-hidden rounded-[18px] border border-black/[0.06] bg-white dark:border-neutral-500/15 dark:bg-neutral-950">
-        {!item.preview ? (
+        {Block ? (
+          settled && (
+            <div aria-hidden inert className="pointer-events-none flex size-full items-center justify-center bg-muted">
+              <div className="@container w-[230%] shrink-0 scale-[0.4]">
+                <Block isZh={lang === "zh"} />
+              </div>
+            </div>
+          )
+        ) : hasShowcase(slug) ? (
+          settled && <Showcase slug={slug} compact />
+        ) : isAgentSlug(slug) ? (
+          settled && <AgentDemo slug={slug} compact />
+        ) : !item.preview ? (
           <PreviewFallback />
         ) : (
           settled && (
@@ -126,7 +126,7 @@ const Preview = ({ item }: { item: ComponentItem }) => {
       </div>
 
       <div className="mt-3.5 shrink-0 px-1 pb-1">
-        <h3 className="flex items-center gap-2 text-[15px] font-semibold leading-5 tracking-[-0.01em] text-black dark:text-white">
+        <h3 className="card-title flex items-center gap-2 text-black dark:text-white">
           {item.name}
           {item.isNew && (
             <span className="rounded-full bg-brand/10 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-accent-foreground">
@@ -135,7 +135,7 @@ const Preview = ({ item }: { item: ComponentItem }) => {
           )}
         </h3>
         {item.description && (
-          <p className="mt-1 line-clamp-3 text-[13px] font-medium leading-[18px] text-[#868593]">
+          <p className="mt-1 line-clamp-3 text-sm leading-relaxed text-foreground/70">
             {item.description}
           </p>
         )}
@@ -163,20 +163,43 @@ export default function CommandMenu({
   const openRef = useRef(initialOpen);
   const [edges, setEdges] = useState({ top: false, bottom: false });
 
-  const { m, href } = useI18n();
-  const components = useComponents();
-  const index = useMemo(
-    () => buildIndex(components, m.common.categories),
-    [components, m.common.categories],
-  );
+  const { m, href, lang } = useI18n();
+  const blocksFirst = useLocalPath().startsWith("/blocks");
+  const index = useMemo<SearchItem[]>(() => {
+    const parts = gallerySections.flatMap(({ id, items }) => {
+      const group = m.common.categories[id];
+      return items.map((source) => {
+        const item = localizeComponent(source, m.components);
+        return {
+          ...item,
+          group,
+          keywords: `${item.name} ${source.name} ${item.registry ?? ""} ${id} ${group} ${item.description ?? ""} ${source.description ?? ""}`,
+        };
+      });
+    });
+    const blocks = BLOCK_CATEGORIES.flatMap(({ label, items }) =>
+      items.map((block) => ({
+        blockId: block.id,
+        group: `${m.common.nav.blocks} · ${label[lang]}`,
+        name: block.title[lang],
+        description: block.description[lang],
+        href: block.href,
+        keywords: `${block.id} blocks ${m.common.nav.blocks} ${label.en} ${label.zh} ${block.label[lang]} ${block.title.en} ${block.title.zh} ${block.description[lang]}`,
+      })),
+    );
+    const galleryLinks = [
+      ...galleries.map(({ id, path, keywords }) => ({
+        name: m.common.nav[id], group: "One UI", href: path, keywords,
+      })),
+      ...galleryPages.map(({ gallery, path, label }) => ({
+        name: label[lang], group: m.common.nav[gallery], href: path,
+        keywords: `${path} ${m.common.nav[gallery]} ${label.zh} ${label.en}`,
+      })),
+    ];
+    return blocksFirst ? [...blocks, ...parts, ...galleryLinks] : [...parts, ...blocks, ...galleryLinks];
+  }, [lang, m.common, m.components, blocksFirst]);
   const results = useMemo(
-    () =>
-      rankCommandMatches(
-        index.browseOrder,
-        query,
-        (item) => item.name,
-        (item) => index.haystacks.get(item) ?? "",
-      ),
+    () => rankCommandMatches(index, query, (item) => item.name, (item) => item.keywords),
     [index, query],
   );
   const browsing = !query.trim();
@@ -241,7 +264,7 @@ export default function CommandMenu({
     returnFocus.current?.focus();
   };
 
-  const go = (item: ComponentItem | undefined) => {
+  const go = (item: SearchItem | undefined) => {
     if (!item) return;
     setOpen(false);
     router.push(href(item.href));
@@ -264,7 +287,7 @@ export default function CommandMenu({
   return (
     <AnimatePresence>
       {open && (
-        <div className="fixed inset-0 z-100 flex items-start justify-center px-4 pt-[12vh] font-runde">
+        <div className="fixed inset-0 z-100 flex items-start justify-center px-4 pt-[12vh]">
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -330,7 +353,7 @@ export default function CommandMenu({
                               ? `command-item-${activeItem.href}`
                               : undefined
                           }
-                          className="h-full w-full bg-transparent text-[15px] font-medium text-black caret-brand outline-none placeholder:text-[#A1A0AB] dark:text-white dark:placeholder:text-[#6E6D78]"
+                          className="h-full w-full min-w-0 bg-transparent text-base text-foreground caret-brand outline-none placeholder:text-muted-foreground"
                         />
                         <button
                           type="button"
@@ -374,10 +397,10 @@ export default function CommandMenu({
                       >
                         {results.length === 0 ? (
                           <div className="flex h-full flex-col items-center justify-center gap-1 text-center">
-                            <p className="text-[13px] font-semibold text-black dark:text-white">
+                            <p className="text-sm font-medium text-foreground">
                               {m.common.search.emptyTitle}
                             </p>
-                            <p className="text-[13px] font-medium text-[#868593]">
+                            <p className="text-sm text-muted-foreground">
                               {format(m.common.search.emptyBody, {
                                 query: query.trim(),
                               })}
@@ -388,13 +411,13 @@ export default function CommandMenu({
                             const selected = index === active;
                             const header =
                               browsing &&
-                              item.category !== results[index - 1]?.category;
+                              item.group !== results[index - 1]?.group;
 
                             return (
                               <Fragment key={item.href}>
                                 {header && (
-                                  <p className="px-3 pb-1.5 pt-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#A1A0AB] first:pt-2 dark:text-[#6E6D78]">
-                                    {m.common.categories[item.category]}
+                                  <p className="group-label px-3 pb-1.5 pt-3 uppercase text-muted-foreground first:pt-2">
+                                    {item.group}
                                   </p>
                                 )}
                                 <div
@@ -405,18 +428,23 @@ export default function CommandMenu({
                                   onMouseMove={() => setActive(index)}
                                   onClick={() => go(item)}
                                   className={cn(
-                                    "flex h-10 cursor-pointer items-center gap-2 rounded-[14px] px-3 text-[14px] font-semibold",
+                                    "flex h-10 cursor-pointer items-center gap-2 rounded-[14px] px-3 text-sm",
                                     selected
-                                      ? "bg-accent text-foreground"
-                                      : "text-[#868593]",
+                                      ? "bg-accent font-medium text-foreground"
+                                      : "text-foreground/75",
                                   )}
                                 >
                                   <span className="min-w-0 flex-1 truncate">
                                     <Highlight text={item.name} query={query} />
                                   </span>
                                   {!browsing && (
-                                    <span className="shrink-0 text-[11px] font-medium text-[#A1A0AB] dark:text-[#6E6D78]">
-                                      {m.common.categories[item.category]}
+                                    <span
+                                      className={cn(
+                                        "shrink-0 text-xs font-normal text-muted-foreground",
+                                        item.blockId && "max-w-[48%] truncate",
+                                      )}
+                                    >
+                                      {item.group}
                                     </span>
                                   )}
                                   {selected && (
@@ -438,7 +466,7 @@ export default function CommandMenu({
                       </div>
                     </div>
 
-                    <div className="hidden shrink-0 items-center gap-4 px-3 pb-1 pt-2.5 text-[12px] font-medium text-[#868593] sm:flex">
+                    <div className="hidden shrink-0 items-center gap-4 px-3 pb-1 pt-2.5 text-xs text-muted-foreground sm:flex">
                       <span className="flex items-center gap-1.5">
                         <Key>↑</Key>
                         <Key>↓</Key>
@@ -457,7 +485,7 @@ export default function CommandMenu({
                         />
                         {format(m.common.search.count, {
                           shown: results.length,
-                          total: components.length,
+                          total: index.length,
                         })}
                       </span>
                     </div>

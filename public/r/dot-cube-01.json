@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "dot-cube-01",
+  "title": "Dot Matrix Wake",
+  "description": "3D projected dot field that morphs between cube and sphere with pointer ripple physics.",
+  "registryDependencies": [
+    "https://ui.huzhihui.com/r/card.json",
+    "https://ui.huzhihui.com/r/dot-field.json",
+    "https://ui.huzhihui.com/r/glass-tab-bar.json"
+  ],
+  "files": [
+    {
+      "path": "components/blocks/examples/dot-cube-01.tsx",
+      "content": "\"use client\";\n\nimport { useState } from \"react\";\nimport { Card } from \"@/components/ui/card\";\nimport { DotField } from \"@/components/ui/dot-field\";\nimport { GlassTabs } from \"@/components/ui/glass-tab-bar\";\n\nexport default function DotCubeBlock({ isZh = false }: { isZh?: boolean }) {\n  const [shape, setShape] = useState<\"cube\" | \"sphere\">(\"cube\");\n\n  return (\n    <Card cornerRadius={28} className=\"mx-auto w-full max-w-[420px]\" style={{ padding: \"1.25rem\", gap: \"0\" }}>\n      <div className=\"flex items-center justify-between\">\n        <div>\n          <h3 className=\"text-[15px] font-semibold tracking-tight text-foreground\">\n            {isZh ? \"点阵光标涟漪\" : \"Dot matrix wake\"}\n          </h3>\n          <p className=\"text-xs text-muted-foreground\">\n            {isZh ? \"划过点阵推动粒子形变\" : \"Move pointer across the 3D dot field\"}\n          </p>\n        </div>\n\n        <GlassTabs<\"cube\" | \"sphere\">\n          size=\"sm\"\n          aria-label={isZh ? \"点阵形状\" : \"Dot matrix shape\"}\n          value={shape}\n          onValueChange={setShape}\n          options={[\n            { value: \"cube\", label: isZh ? \"立方\" : \"Cube\" },\n            { value: \"sphere\", label: isZh ? \"球体\" : \"Sphere\" },\n          ]}\n        />\n      </div>\n\n      <DotField\n        className=\"mt-2\"\n        role=\"img\"\n        shape={shape}\n        aria-label={isZh ? \"3D 点阵交互画布\" : \"Interactive 3D dot matrix\"}\n      />\n    </Card>\n  );\n}\n",
+      "type": "registry:component",
+      "target": "@components/blocks/dot-cube-01.tsx"
+    }
+  ],
+  "type": "registry:block"
+}

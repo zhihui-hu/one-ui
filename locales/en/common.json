@@ -4,6 +4,8 @@
     "docs": "Docs",
     "components": "Components",
     "blocks": "Blocks",
+    "effects": "Effects",
+    "sounds": "Sounds",
     "icons": "Icons",
     "changelog": "Changelog",
     "ai": "For AI",
@@ -17,13 +19,18 @@
   },
   "categories": {
     "new": "New releases",
-    "base": "Base",
-    "display": "Display",
-    "ai": "AI kit",
+    "glass": "Liquid glass",
+    "actions": "Actions",
+    "inputs": "Forms & controls",
     "navigation": "Navigation",
-    "inputs": "Inputs",
-    "feedback": "Feedback",
-    "project": "Project"
+    "layout": "Layout",
+    "display": "Data & content",
+    "overlays": "Overlays",
+    "feedback": "Status & feedback",
+    "ai": "AI chat & search",
+    "agent": "Agent workflows",
+    "motion": "Visual effects",
+    "project": "Developer tools"
   },
   "language": {
     "label": "Language"
@@ -39,9 +46,9 @@
   "componentsCount": "{count}+ animated components",
   "recordingSoon": "Recording soon",
   "search": {
-    "label": "Search components",
-    "emptyTitle": "No matching components",
-    "emptyBody": "No components match “{query}”",
+    "label": "Search UI and blocks",
+    "emptyTitle": "No matches found",
+    "emptyBody": "Try a different name or block ID for “{query}”.",
     "navigate": "navigate",
     "open": "open",
     "count": "{shown} of {total}"

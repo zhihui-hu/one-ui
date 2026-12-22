@@ -1,3 +1,4 @@
+import { showcaseText } from "@/lib/showcase";
 import common from "./common.json";
 import components from "./components.json";
 import demos from "./demos";
@@ -11,7 +12,7 @@ import stats from "./stats.json";
 
 const messages = {
   common,
-  components,
+  components: { ...components, ...showcaseText("en") },
   demos,
   docs,
   guides,

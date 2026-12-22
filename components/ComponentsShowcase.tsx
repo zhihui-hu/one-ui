@@ -15,10 +15,10 @@ export default function ComponentsShowcase() {
   return (
     <section className="mx-auto w-full max-w-6xl px-5 py-24 sm:px-6 md:py-32">
       <header className="flex flex-col items-center gap-3 text-center">
-        <h2 className="max-w-2xl text-balance font-runde text-2xl font-bold tracking-tight sm:text-3xl md:text-4xl">
+        <h2 className="page-title max-w-2xl">
           {format(m.common.componentsCount, { count: components.length })}
         </h2>
-        <p className="max-w-lg text-balance text-sm font-medium text-muted-foreground sm:text-base">
+        <p className="page-intro max-w-lg text-balance text-muted-foreground">
           {m.home.showcaseSub}
         </p>
       </header>

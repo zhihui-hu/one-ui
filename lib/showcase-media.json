@@ -1,0 +1,48 @@
+[
+  {
+    "slug": "audio-level",
+    "component": "AudioLevel",
+    "category": "display",
+    "example": "level={0.7} aria-label=\"Microphone level\"",
+    "en": {
+      "name": "Audio Level",
+      "description": "A compact bar meter for microphone input and voice activity.",
+      "interaction": "Feed in live levels or pulse the bars while someone speaks. A label exposes the level as a percentage to screen readers.",
+      "props": {
+        "level": "Input strength between 0 and 1. Defaults to silence.",
+        "bars": "Number of bars, from 1 to 48.",
+        "pulse": "Loop a decorative speaking pattern. Reduced motion keeps the bars still."
+      }
+    },
+    "zh": {
+      "name": "音量指示器",
+      "description": "用一组短柱显示麦克风输入强度或发言状态。",
+      "interaction": "传入实时音量，或在有人发言时让短柱随节奏起伏。添加无障碍标签后，读屏器会以百分比读出音量。",
+      "props": {
+        "level": "输入强度，范围为 0 到 1，默认静音。",
+        "bars": "短柱数量，可选 1 到 48 根。",
+        "pulse": "循环演示发言节奏。开启减少动态效果后保持静止。"
+      }
+    },
+    "props": [
+      {
+        "name": "level",
+        "type": "number",
+        "default": "0"
+      },
+      {
+        "name": "bars",
+        "type": "number",
+        "default": "5"
+      },
+      {
+        "name": "pulse",
+        "type": "boolean",
+        "default": "false"
+      }
+    ],
+    "dependencies": [
+      "motion"
+    ]
+  }
+]

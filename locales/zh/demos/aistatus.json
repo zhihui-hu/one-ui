@@ -11,6 +11,8 @@
     "analyzing": "分析中",
     "writing": "撰写中",
     "done": "完成",
-    "workedFor": "用时 {time}"
+    "workedFor": "用时 {time}",
+    "executing": "执行中",
+    "waiting": "等待授权"
   }
 }

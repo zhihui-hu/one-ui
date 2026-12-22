@@ -1,10 +1,6 @@
 import type { Metadata } from "next";
 import ComponentCard from "@/components/gallery/ComponentCard";
-import {
-  components,
-  gallerySections,
-  localizeComponent,
-} from "@/lib/components";
+import { components, localizeSections } from "@/lib/components";
 import { localizePath } from "@/lib/i18n/config";
 import { format } from "@/lib/i18n/format";
 import { getMessages } from "@/lib/i18n/messages";
@@ -29,10 +25,7 @@ export async function generateMetadata({
 export default async function ComponentsIndexPage({ params }: LocaleParams) {
   const lang = await resolveLocale(params);
   const m = getMessages(lang);
-  const sections = gallerySections.map((section) => ({
-    ...section,
-    items: section.items.map((item) => localizeComponent(item, m.components)),
-  }));
+  const sections = localizeSections(m.components);
 
   return (
     <>
@@ -47,10 +40,10 @@ export default async function ComponentsIndexPage({ params }: LocaleParams) {
         className="mx-auto w-full max-w-6xl px-1 pb-16 pt-14 sm:px-6"
       >
         <header className="flex flex-col items-center gap-3 text-center">
-          <h1 className="max-w-2xl text-balance font-runde text-2xl font-bold tracking-tight sm:text-3xl md:text-4xl">
+          <h1 className="page-title max-w-2xl">
             {format(m.common.componentsCount, { count: components.length })}
           </h1>
-          <p className="max-w-lg text-balance text-sm font-medium text-muted-foreground sm:text-base">
+          <p className="page-intro max-w-lg text-balance text-muted-foreground">
             {rich(m.home.componentsSub, {
               mcp: (text) => (
                 <a
@@ -69,18 +62,31 @@ export default async function ComponentsIndexPage({ params }: LocaleParams) {
           </p>
         </header>
 
+        <nav
+          aria-label={lang === "zh" ? "组件分类" : "Component categories"}
+          className="no-scrollbar mt-6 flex gap-1.5 overflow-x-auto py-1 sm:flex-wrap sm:justify-center"
+        >
+          {sections.map(({ id }) => (
+            <a
+              key={id}
+              href={`#${id}`}
+              className="nav-text shrink-0 rounded-full bg-muted px-3 py-1.5 text-foreground/80 hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring motion-safe:transition-colors"
+            >
+              {m.common.categories[id]}
+            </a>
+          ))}
+        </nav>
+
         {sections.map((section) => (
           <section
             key={section.id}
             id={section.id}
             className="mt-10 scroll-mt-6"
           >
-            <h2 className="font-runde text-lg font-semibold tracking-tight sm:text-xl">
-              {m.common.categories[section.id]}{" "}
-              <span className="text-muted-foreground">
-                <span className="text-accent-foreground">[</span>
+            <h2 className="section-title flex items-center gap-2">
+              {m.common.categories[section.id]}
+              <span className="rounded-md bg-muted px-1.5 font-mono text-xs leading-5 font-medium tracking-normal text-muted-foreground">
                 {section.items.length}
-                <span className="text-accent-foreground">]</span>
               </span>
             </h2>
 

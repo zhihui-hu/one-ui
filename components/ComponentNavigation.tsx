@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Box, LayoutGrid } from "lucide-react";
+import { ArrowRight, Box, History, LayoutGrid } from "lucide-react";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import { useLocalPath } from "@/components/i18n/useComponents";
 import { componentIcons } from "@/components/Sidebar/icons";
@@ -12,8 +12,6 @@ import {
 import { GUIDE_PATHS } from "@/lib/guide-pages";
 import { format } from "@/lib/i18n/format";
 import { cn } from "@/lib/utils";
-
-const sections = gallerySections.filter(({ id }) => id !== "new");
 
 export default function ComponentNavigation({
   className,
@@ -28,29 +26,30 @@ export default function ComponentNavigation({
 
   return (
     <div className={cn("flex min-h-0 flex-col", className)}>
-      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border/70 px-2.5 py-1">
-        <span className="flex min-w-0 items-center gap-2 text-xs font-medium text-muted-foreground">
-          <LayoutGrid aria-hidden className="size-4 shrink-0" />
+      <div className="flex min-h-11 shrink-0 items-center justify-between gap-2 border-b border-border/70 px-2 lg:min-h-9 lg:px-1">
+        <span className="flex min-w-0 items-center gap-2 pl-2 text-xs font-medium text-muted-foreground">
+          <LayoutGrid aria-hidden className="size-4 shrink-0" strokeWidth={1.8} />
           {format(m.common.componentsTotal, { count: components.length })}
         </span>
         <Link
           href={href("/components")}
           onClick={onNavigate}
           aria-current={pathname === "/components" ? "page" : undefined}
-          className="flex shrink-0 items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-semibold hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
+          className="flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg px-2 text-xs font-medium hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring lg:min-h-8"
         >
           {m.common.viewAll}
           <ArrowRight aria-hidden className="size-3.5" />
         </Link>
       </div>
 
-      <div className="min-h-0 overflow-y-auto overscroll-contain p-1.5 [scrollbar-gutter:stable]">
-        {sections.map(({ id, items }) => (
-          <section key={id} className="py-1">
-            <h2 className="px-2 pb-0.5 text-xs font-semibold text-muted-foreground">
+      <div className="min-h-0 overflow-y-auto overscroll-contain px-2 pb-1 [scrollbar-width:thin] lg:px-1">
+        {gallerySections.map(({ id, items }) => (
+          <section key={id} className="not-first:mt-1 not-first:border-t not-first:border-border/60">
+            <h2 className="group-label flex h-6 items-center gap-1.5 px-2 text-muted-foreground">
               {m.common.categories[id]}
+              <span className="font-mono text-[11px] tracking-normal tabular-nums">{items.length}</span>
             </h2>
-            <ul className="grid gap-x-1.5 gap-y-0.5 lg:grid-cols-2">
+            <ul className="grid gap-x-1 lg:grid-cols-2">
               {items.map((source) => {
                 const item = localizeComponent(source, m.components);
                 const Icon = componentIcons[componentSlug(item.href)] ?? Box;
@@ -60,21 +59,22 @@ export default function ComponentNavigation({
                     <Link
                       href={href(item.href)}
                       prefetch={false}
+                      title={item.description}
                       onClick={onNavigate}
                       aria-current={pathname === item.href ? "page" : undefined}
-                      className="flex h-full items-start gap-2 rounded-lg px-2 py-1.5 text-foreground hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring aria-[current=page]:bg-muted"
+                      className="flex min-h-11 items-center gap-2 rounded-lg px-2 py-1 text-foreground hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring aria-[current=page]:bg-muted aria-[current=page]:font-medium lg:min-h-8"
                     >
                       <Icon
                         aria-hidden
-                        className="mt-0.5 size-4 shrink-0 text-sidebar-primary"
+                        className="size-4 shrink-0 text-sidebar-primary"
                         strokeWidth={1.8}
                       />
                       <span className="min-w-0">
-                        <span className="block text-[13px] font-medium leading-[18px]">
+                        <span className="nav-text block truncate">
                           {item.name}
                         </span>
                         {item.description && (
-                          <span className="line-clamp-1 text-xs leading-4 text-muted-foreground">
+                          <span className="block truncate text-xs leading-4 text-muted-foreground lg:[@media(hover:hover)]:sr-only">
                             {item.description}
                           </span>
                         )}
@@ -87,13 +87,14 @@ export default function ComponentNavigation({
           </section>
         ))}
       </div>
-      <div className="shrink-0 border-t border-border/70 px-1.5 py-1">
+      <div className="flex min-h-11 shrink-0 items-center border-t border-border/70 px-2 lg:min-h-9 lg:px-1">
         <Link
           href={href(GUIDE_PATHS.changelog)}
           onClick={onNavigate}
-          className="flex items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-[13px] hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+          className="nav-text flex min-h-10 w-full items-center gap-2 rounded-lg px-2 hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring lg:min-h-8"
         >
-          <span className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+          <History aria-hidden className="size-4 shrink-0 text-muted-foreground" strokeWidth={1.8} />
+          <span className="flex flex-1 flex-wrap items-baseline gap-x-2 gap-y-0.5">
             <span className="font-medium">{m.common.categories.new}</span>
             {latest && (
               <time dateTime={latest.id} className="text-xs text-muted-foreground">
@@ -101,7 +102,7 @@ export default function ComponentNavigation({
               </time>
             )}
           </span>
-          <ArrowRight aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+          <ArrowRight aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
         </Link>
       </div>
     </div>

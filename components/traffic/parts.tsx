@@ -28,7 +28,7 @@ export function Panel({
   return (
     <section className="flex min-w-0 flex-col gap-5 rounded-[28px] bg-[#F5F5F7] p-5 dark:bg-[#121212] sm:p-6">
       <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-        <h2 className="flex items-center gap-2.5 font-runde text-lg font-bold tracking-tight">
+        <h2 className="section-title flex items-center gap-2.5">
           {logo}
           {title}
         </h2>

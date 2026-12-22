@@ -7,6 +7,10 @@ import type { ComponentItem } from "@/lib/components";
 import { componentSlug } from "@/lib/components";
 import { cn } from "@/lib/utils";
 import { BaseComponentDemo, hasBaseDemo } from "@/components/demos/base";
+import Showcase from "@/components/demos/Showcase";
+import { hasShowcase } from "@/lib/showcase";
+import { AgentDemo } from "@/components/demos/agent";
+import { isAgentSlug } from "@/lib/agent-components";
 import PreviewFallback from "./PreviewFallback";
 import PreviewVideo from "./PreviewVideo";
 import { useI18n } from "@/components/i18n/I18nProvider";
@@ -74,13 +78,22 @@ export default function ComponentCard({
                   playing={active}
                   autoPlay={autoPlay}
                 />
+              ) : hasShowcase(slug) ? (
+                <Showcase slug={slug} compact />
+              ) : isAgentSlug(slug) ? (
+                <AgentDemo slug={slug} compact />
               ) : hasLivePreview ? (
                 <div
                   aria-hidden="true"
                   inert
                   className="pointer-events-none flex h-full w-full items-center justify-center overflow-hidden bg-white p-3 select-none dark:bg-neutral-950"
                 >
-                  <div className="flex h-[135%] w-[135%] shrink-0 scale-[0.74] items-center justify-center motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[0.78]">
+                  <div className={cn(
+                    "flex shrink-0 items-center justify-center motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]",
+                    slug === "field"
+                      ? "size-[245%] scale-[0.4] group-hover:scale-[0.42]"
+                      : "size-[135%] scale-[0.74] group-hover:scale-[0.78]",
+                  )}>
                     <BaseComponentDemo slug={slug} />
                   </div>
                 </div>
@@ -92,7 +105,7 @@ export default function ComponentCard({
 
           <div className="flex items-center justify-between gap-3 px-3 pb-1 pt-2">
             <div className="min-w-0">
-              <h3 className="flex items-center gap-2 font-runde text-base font-semibold tracking-tight">
+              <h3 className="card-title flex items-center gap-2">
                 <Link
                   href={href(item.href)}
                   prefetch={active ? null : false}

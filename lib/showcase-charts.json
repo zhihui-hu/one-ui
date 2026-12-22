@@ -1,0 +1,575 @@
+[
+  {
+    "slug": "image-compare",
+    "component": "ImageCompare",
+    "category": "display",
+    "example": "before={<div className=\"size-full bg-zinc-600\" />} after={<div className=\"size-full bg-indigo-500\" />}",
+    "en": {
+      "name": "Image Compare",
+      "description": "Two views share a frame with a draggable divider.",
+      "interaction": "Drag the handle or use the arrow keys to compare details. Home and End reveal each view in full.",
+      "props": {
+        "before": "Content to the left of the divider.",
+        "after": "Content to the right of the divider.",
+        "beforeLabel": "Caption on the left.",
+        "afterLabel": "Caption on the right.",
+        "value": "Controlled percentage of the frame covered by the left layer.",
+        "defaultValue": "Initial percentage when uncontrolled.",
+        "onValueChange": "Receives the new position from 0 to 100.",
+        "sound": "Enables interaction sounds when global sound is on."
+      }
+    },
+    "zh": {
+      "name": "图片对比",
+      "description": "用可拖动的分隔线在同一画面中对比两个版本。",
+      "interaction": "拖动手柄或按方向键对比细节。按 Home 或 End 完整显示其中一侧。",
+      "props": {
+        "before": "分隔线左侧的内容。",
+        "after": "分隔线右侧的内容。",
+        "beforeLabel": "左侧标签。",
+        "afterLabel": "右侧标签。",
+        "value": "受控的左侧图层占比，以百分数表示。",
+        "defaultValue": "非受控模式下的初始百分比。",
+        "onValueChange": "接收新的分隔位置，范围为 0 到 100。",
+        "sound": "全局音效开启时，允许播放操作音。"
+      }
+    },
+    "props": [
+      {
+        "name": "before",
+        "type": "ReactNode",
+        "required": true
+      },
+      {
+        "name": "after",
+        "type": "ReactNode",
+        "required": true
+      },
+      {
+        "name": "beforeLabel",
+        "type": "string",
+        "default": "Before"
+      },
+      {
+        "name": "afterLabel",
+        "type": "string",
+        "default": "After"
+      },
+      {
+        "name": "value",
+        "type": "number"
+      },
+      {
+        "name": "defaultValue",
+        "type": "number",
+        "default": "50"
+      },
+      {
+        "name": "onValueChange",
+        "type": "(percent: number) => void"
+      },
+      {
+        "name": "sound",
+        "type": "boolean",
+        "default": "true"
+      }
+    ],
+    "dependencies": [
+      "motion"
+    ]
+  },
+  {
+    "slug": "signature-pad",
+    "component": "SignaturePad",
+    "category": "inputs",
+    "example": "aria-label=\"Signature\"",
+    "en": {
+      "name": "Signature Pad",
+      "description": "A drawing surface for handwritten signatures.",
+      "interaction": "Press harder with a pen for a bolder line. Faster strokes become finer. Undo the last stroke or clear the whole drawing.",
+      "props": {
+        "value": "Controlled strokes with coordinates relative to the canvas.",
+        "defaultValue": "Initial strokes when uncontrolled.",
+        "onValueChange": "Receives the drawing after a stroke, undo or clear.",
+        "onSave": "Shows the save button and receives a transparent PNG. Reject the promise to report failure.",
+        "colors": "Ink colors available in the toolbar.",
+        "labels": "Overrides control labels and status messages.",
+        "disabled": "Locks the surface and controls.",
+        "sound": "Enables interaction sounds when global sound is on.",
+        "variableWidth": "Vary the stroke width with pen pressure and writing speed. Older points without a width keep their original line.",
+        "animateClear": "Erase strokes in reverse order. Reduced motion clears the drawing immediately."
+      }
+    },
+    "zh": {
+      "name": "签名板",
+      "description": "支持手写签名的画板。",
+      "interaction": "触控笔按得越重，笔迹越粗。快速书写时笔锋变细。可以撤销上一笔，也可以清空整幅签名。",
+      "props": {
+        "value": "受控笔画列表，坐标相对于画布宽高记录。",
+        "defaultValue": "非受控模式下的初始笔画。",
+        "onValueChange": "书写、撤销或清空后接收最新笔画。",
+        "onSave": "显示保存按钮并接收透明背景的 PNG。返回的 Promise 被拒绝时提示失败。",
+        "colors": "工具栏提供的墨色。",
+        "labels": "自定义操作标签和状态提示。",
+        "disabled": "禁用画布和操作按钮。",
+        "sound": "全局音效开启时，允许播放操作音。",
+        "variableWidth": "根据触控笔压力和书写速度调整粗细。旧笔画中未记录宽度的点仍使用原来的线宽。",
+        "animateClear": "按书写的逆序逐笔擦除。开启减少动态效果时立即清空。"
+      }
+    },
+    "props": [
+      {
+        "name": "value",
+        "type": "SignatureStroke[]"
+      },
+      {
+        "name": "defaultValue",
+        "type": "SignatureStroke[]",
+        "default": "[]"
+      },
+      {
+        "name": "onValueChange",
+        "type": "(strokes: SignatureStroke[]) => void"
+      },
+      {
+        "name": "onSave",
+        "type": "(png: Blob) => void | Promise<void>"
+      },
+      {
+        "name": "colors",
+        "type": "readonly string[]",
+        "default": "[\"#18181B\", \"#2563EB\", \"#E11D48\"]"
+      },
+      {
+        "name": "variableWidth",
+        "type": "boolean",
+        "default": "true"
+      },
+      {
+        "name": "animateClear",
+        "type": "boolean",
+        "default": "true"
+      },
+      {
+        "name": "labels",
+        "type": "Partial<SignaturePadLabels>"
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "default": "false"
+      },
+      {
+        "name": "sound",
+        "type": "boolean",
+        "default": "true"
+      }
+    ],
+    "dependencies": [
+      "lucide-react"
+    ]
+  },
+  {
+    "slug": "tick-slider",
+    "component": "TickSlider",
+    "category": "inputs",
+    "example": "defaultValue={70} aria-label=\"Intensity\"",
+    "en": {
+      "name": "Tick Slider",
+      "description": "A range input with a row of responsive tick marks.",
+      "interaction": "Sweep across the scale to lift the ticks. Faster movements leave a longer trail that settles behind the pointer. Drag or use the keyboard to adjust the value.",
+      "props": {
+        "value": "Controlled numeric value.",
+        "defaultValue": "Initial value when uncontrolled.",
+        "onValueChange": "Receives the new value.",
+        "min": "Lower bound.",
+        "max": "Upper bound.",
+        "step": "Distance between allowed values.",
+        "ticks": "Number of visible marks, independent of the step.",
+        "disabled": "Prevents changes.",
+        "name": "Field name for form submission.",
+        "sound": "Enables interaction sounds when global sound is on."
+      }
+    },
+    "zh": {
+      "name": "刻度滑块",
+      "description": "用一排起伏的刻度显示数值的滑块。",
+      "interaction": "划过刻度时，指针后方的刻度依次回落。滑动越快，拖尾越长。拖动或用键盘调整数值。",
+      "props": {
+        "value": "受控数值。",
+        "defaultValue": "非受控模式下的初始值。",
+        "onValueChange": "接收调整后的数值。",
+        "min": "最小值。",
+        "max": "最大值。",
+        "step": "相邻可选数值的间隔。",
+        "ticks": "可见刻度数量，与步长独立。",
+        "disabled": "禁止修改数值。",
+        "name": "提交表单时使用的字段名。",
+        "sound": "全局音效开启时，允许播放操作音。"
+      }
+    },
+    "props": [
+      {
+        "name": "value",
+        "type": "number"
+      },
+      {
+        "name": "defaultValue",
+        "type": "number",
+        "default": "min"
+      },
+      {
+        "name": "onValueChange",
+        "type": "(value: number) => void"
+      },
+      {
+        "name": "min",
+        "type": "number",
+        "default": "0"
+      },
+      {
+        "name": "max",
+        "type": "number",
+        "default": "100"
+      },
+      {
+        "name": "step",
+        "type": "number",
+        "default": "1"
+      },
+      {
+        "name": "ticks",
+        "type": "number",
+        "default": "36"
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "default": "false"
+      },
+      {
+        "name": "name",
+        "type": "string"
+      },
+      {
+        "name": "sound",
+        "type": "boolean",
+        "default": "true"
+      }
+    ],
+    "dependencies": [
+      "motion"
+    ]
+  },
+  {
+    "slug": "card-stack",
+    "component": "CardStack",
+    "category": "motion",
+    "example": "cards={[{ id: \"a\", label: \"Sky\", content: <div className=\"size-full rounded-3xl bg-sky-500\" /> }, { id: \"b\", label: \"Sun\", content: <div className=\"size-full rounded-3xl bg-amber-400\" /> }]}",
+    "en": {
+      "name": "Card Stack",
+      "description": "A layered deck with a single card in front.",
+      "interaction": "Click to advance or swipe either way. Use the left and right arrow keys to move between cards.",
+      "props": {
+        "cards": "Each card needs an id, an accessible label and non-interactive content.",
+        "index": "Controlled index of the front card.",
+        "defaultIndex": "Initial front card, starting at zero.",
+        "onIndexChange": "Receives the new front index.",
+        "sound": "Enables interaction sounds when global sound is on."
+      }
+    },
+    "zh": {
+      "name": "层叠卡片",
+      "description": "按前后顺序叠放的一组卡片。",
+      "interaction": "点击切换到下一张，左右滑动可双向翻阅。也可以使用左右方向键。",
+      "props": {
+        "cards": "每张卡片包含唯一标识、无障碍标签和不带交互的展示内容。",
+        "index": "置顶卡片的受控索引。",
+        "defaultIndex": "初始置顶卡片的索引，从零开始。",
+        "onIndexChange": "接收新的置顶索引。",
+        "sound": "全局音效开启时，允许播放操作音。"
+      }
+    },
+    "props": [
+      {
+        "name": "cards",
+        "type": "readonly StackCard[]",
+        "required": true
+      },
+      {
+        "name": "index",
+        "type": "number"
+      },
+      {
+        "name": "defaultIndex",
+        "type": "number",
+        "default": "0"
+      },
+      {
+        "name": "onIndexChange",
+        "type": "(index: number) => void"
+      },
+      {
+        "name": "sound",
+        "type": "boolean",
+        "default": "true"
+      }
+    ],
+    "dependencies": [
+      "motion"
+    ]
+  },
+  {
+    "slug": "tilt-card",
+    "component": "TiltCard",
+    "category": "motion",
+    "example": "front={<div className=\"size-full bg-slate-200 p-6 text-slate-900\">Front</div>} back={<div className=\"size-full bg-slate-800 p-6 text-white\">Back</div>}",
+    "en": {
+      "name": "Tilt Card",
+      "description": "A card with a moving highlight and an optional second face.",
+      "interaction": "Hover to tilt the surface. Click or press Enter to flip a two-sided card.",
+      "props": {
+        "front": "Front face content.",
+        "back": "Back face content. Omit it for a single surface.",
+        "flipped": "Controls whether the back faces forward.",
+        "defaultFlipped": "Initial face when uncontrolled.",
+        "onFlippedChange": "Receives the requested face.",
+        "tilt": "Maximum horizontal rotation in degrees.",
+        "sound": "Enables interaction sounds when global sound is on."
+      }
+    },
+    "zh": {
+      "name": "倾斜卡片",
+      "description": "带有随指针移动的高光、可选背面的卡片。",
+      "interaction": "悬停使卡面随指针倾斜。双面卡片可点击或按回车键翻转。",
+      "props": {
+        "front": "正面内容。",
+        "back": "背面内容。省略时仅展示正面。",
+        "flipped": "控制是否显示背面。",
+        "defaultFlipped": "非受控模式下是否初始展示背面。",
+        "onFlippedChange": "接收切换后的卡面状态。",
+        "tilt": "水平方向的最大旋转角度。",
+        "sound": "全局音效开启时，允许播放操作音。"
+      }
+    },
+    "props": [
+      {
+        "name": "front",
+        "type": "ReactNode",
+        "required": true
+      },
+      {
+        "name": "back",
+        "type": "ReactNode"
+      },
+      {
+        "name": "flipped",
+        "type": "boolean"
+      },
+      {
+        "name": "defaultFlipped",
+        "type": "boolean",
+        "default": "false"
+      },
+      {
+        "name": "onFlippedChange",
+        "type": "(flipped: boolean) => void"
+      },
+      {
+        "name": "tilt",
+        "type": "number",
+        "default": "10"
+      },
+      {
+        "name": "sound",
+        "type": "boolean",
+        "default": "true"
+      }
+    ],
+    "dependencies": [
+      "motion"
+    ]
+  },
+  {
+    "slug": "dot-field",
+    "component": "DotField",
+    "category": "motion",
+    "example": "shape=\"sphere\"",
+    "en": {
+      "name": "Dot Field",
+      "description": "A three-dimensional point cloud shaped like a cube or sphere.",
+      "interaction": "Move the pointer across the surface to scatter nearby dots. They return to the shape as the pointer moves away.",
+      "props": {
+        "shape": "Target shape of the point cloud.",
+        "paused": "Displays a static frame without pointer effects."
+      }
+    },
+    "zh": {
+      "name": "三维点阵",
+      "description": "由粒子组成的立方体或球体。",
+      "interaction": "指针划过时，附近的点向外散开。移开指针后，粒子回到原来的位置。",
+      "props": {
+        "shape": "点阵的目标形状。",
+        "paused": "显示静态画面并暂停指针交互。"
+      }
+    },
+    "props": [
+      {
+        "name": "shape",
+        "type": "\"cube\" | \"sphere\"",
+        "default": "cube"
+      },
+      {
+        "name": "paused",
+        "type": "boolean",
+        "default": "false"
+      }
+    ],
+    "dependencies": [
+      "motion"
+    ]
+  },
+  {
+    "slug": "donut-chart",
+    "component": "DonutChart",
+    "category": "display",
+    "example": "data={[{ id: \"work\", label: \"Work\", value: 65, color: \"#3374FF\" }, { id: \"home\", label: \"Home\", value: 35, color: \"#C463F2\" }]}",
+    "en": {
+      "name": "Donut Chart",
+      "description": "An interactive ring chart with a numeric readout.",
+      "interaction": "Hover over a slice or focus its legend item to inspect the amount. Click to pin it and select the center to return to the total.",
+      "props": {
+        "data": "Segments with id, label, positive value, color and optional sideColor.",
+        "mode": "Sets the perspective of the ring.",
+        "value": "Controlled segment id. Use null for no selection.",
+        "defaultValue": "Initially pinned segment when uncontrolled.",
+        "onValueChange": "Receives the selected id or null when cleared.",
+        "valuePrefix": "Text before the amount.",
+        "decimals": "Decimal places in the center readout.",
+        "resetLabel": "Accessible name for clearing the selection.",
+        "sound": "Enables interaction sounds when global sound is on."
+      }
+    },
+    "zh": {
+      "name": "环形图",
+      "description": "在环形图中心显示数值的交互图表。",
+      "interaction": "悬停扇区或聚焦图例可查看数值。点击固定选中项，再点击中心恢复总计。",
+      "props": {
+        "data": "各项包含标识、标签、正数值、颜色和可选的侧面颜色。",
+        "mode": "选择立体或平面视图。",
+        "value": "受控的选中项标识。传入 null 取消选中。",
+        "defaultValue": "非受控模式下初始选中的分段。",
+        "onValueChange": "接收选中项标识，取消时接收 null。",
+        "valuePrefix": "数值前缀。",
+        "decimals": "中心数值的小数位数。",
+        "resetLabel": "清除选中项按钮的无障碍名称。",
+        "sound": "全局音效开启时，允许播放操作音。"
+      }
+    },
+    "props": [
+      {
+        "name": "data",
+        "type": "readonly DonutSegment[]",
+        "required": true
+      },
+      {
+        "name": "mode",
+        "type": "\"3d\" | \"flat\"",
+        "default": "3d"
+      },
+      {
+        "name": "value",
+        "type": "string | null"
+      },
+      {
+        "name": "defaultValue",
+        "type": "string | null",
+        "default": "null"
+      },
+      {
+        "name": "onValueChange",
+        "type": "(id: string | null) => void"
+      },
+      {
+        "name": "valuePrefix",
+        "type": "string"
+      },
+      {
+        "name": "decimals",
+        "type": "number",
+        "default": "0"
+      },
+      {
+        "name": "resetLabel",
+        "type": "string",
+        "default": "Show total"
+      },
+      {
+        "name": "sound",
+        "type": "boolean",
+        "default": "true"
+      }
+    ],
+    "dependencies": [
+      "motion"
+    ]
+  },
+  {
+    "slug": "stacked-bar-chart",
+    "component": "StackedBarChart",
+    "category": "display",
+    "example": "series={[{ label: \"Direct\", color: \"#3B7BFF\" }, { label: \"Search\", color: \"#C86BFA\" }]} data={[{ label: \"Mon\", values: [31, 24] }, { label: \"Tue\", values: [42, 18] }, { label: \"Wed\", values: [28, 34] }]}",
+    "en": {
+      "name": "Stacked Bar Chart",
+      "description": "A column chart that breaks each total into colored segments.",
+      "interaction": "Move across the bars to see the breakdown. Click to pin a bar, use the arrow keys to move and press Escape to clear.",
+      "props": {
+        "series": "Label and color for each segment, ordered from bottom to top.",
+        "data": "Each point has a label, values in series order and an optional comparison.",
+        "comparison": "Label and color for the independently scaled bars below the baseline.",
+        "formatValue": "Formats totals and segment values.",
+        "sound": "Enables interaction sounds when global sound is on."
+      }
+    },
+    "zh": {
+      "name": "堆叠柱状图",
+      "description": "按颜色分段展示每组数据构成的柱状图。",
+      "interaction": "移动指针查看明细，点击可固定当前柱。按方向键切换，按 Escape 清除选中项。",
+      "props": {
+        "series": "从下至上排列的分段名称与颜色。",
+        "data": "每项包含标签、按系列顺序排列的数值和可选的对照值。",
+        "comparison": "基线下方对照柱的名称和颜色。对照柱单独计算比例。",
+        "formatValue": "格式化总数和各分段数值。",
+        "sound": "全局音效开启时，允许播放操作音。"
+      }
+    },
+    "props": [
+      {
+        "name": "series",
+        "type": "readonly BarSeries[]",
+        "required": true
+      },
+      {
+        "name": "data",
+        "type": "readonly StackedBarPoint[]",
+        "required": true
+      },
+      {
+        "name": "comparison",
+        "type": "BarSeries"
+      },
+      {
+        "name": "formatValue",
+        "type": "(value: number) => string"
+      },
+      {
+        "name": "sound",
+        "type": "boolean",
+        "default": "true"
+      }
+    ],
+    "dependencies": [
+      "motion"
+    ]
+  }
+]

@@ -2,21 +2,26 @@
 
 import type { ComponentProps, ReactNode } from "react";
 import { GlassLens } from "@/components/liquid-glass/glass-lens";
+import { playSound } from "@/lib/sounds";
 import { cn } from "@/lib/utils";
 
 export type GlassTabOption<T extends string> = {
   value: T;
   label: ReactNode;
   icon?: ReactNode;
+  id?: string;
+  "aria-controls"?: string;
   "aria-label"?: string;
 };
 
-export type GlassTabsProps<T extends string> = Omit<ComponentProps<"div">, "children"> & {
+export type GlassTabsProps<T extends string> = Omit<ComponentProps<"div">, "children" | "role"> & {
   "aria-label": string;
+  role?: "radiogroup" | "tablist";
   options: readonly GlassTabOption<T>[];
   value: T | null;
   onValueChange: (value: T) => void;
   name?: string;
+  sound?: boolean;
   size?: "sm" | "md" | "lg";
 };
 
@@ -30,18 +35,21 @@ export function GlassTabs<T extends string>({
   options,
   value,
   onValueChange,
+  sound = true,
   name,
+  role = "radiogroup",
   size = "md",
   className,
   onKeyDown,
   ...props
 }: GlassTabsProps<T>) {
   const selectedIndex = options.findIndex((option) => option.value === value);
+  const tabs = role === "tablist";
 
   return (
     <div
       {...props}
-      role="radiogroup"
+      role={role}
       data-glass-host=""
       data-slot="glass-tabs"
       className={cn(
@@ -52,10 +60,10 @@ export function GlassTabs<T extends string>({
         onKeyDown?.(event);
         if (event.defaultPrevented) return;
 
-        const radios = Array.from(
-          event.currentTarget.querySelectorAll<HTMLButtonElement>('button[role="radio"]'),
+        const buttons = Array.from(
+          event.currentTarget.querySelectorAll<HTMLButtonElement>('button[role="radio"], button[role="tab"]'),
         );
-        const current = radios.findIndex((radio) => radio === event.target);
+        const current = buttons.findIndex((button) => button === event.target);
         if (current < 0) return;
 
         const rtl = getComputedStyle(event.currentTarget).direction === "rtl";
@@ -77,14 +85,16 @@ export function GlassTabs<T extends string>({
             next = 0;
             break;
           case "End":
-            next = radios.length - 1;
+            next = buttons.length - 1;
             break;
           default:
             return;
         }
 
         event.preventDefault();
-        radios[(next + radios.length) % radios.length]?.click();
+        const target = buttons[(next + buttons.length) % buttons.length];
+        target.focus();
+        target.click();
       }}
     >
       <GlassLens value={value} />
@@ -93,10 +103,14 @@ export function GlassTabs<T extends string>({
         return (
           <button
             key={option.value}
+            id={option.id}
             type="button"
-            role="radio"
-            aria-checked={selected}
+            role={tabs ? "tab" : "radio"}
+            aria-selected={tabs ? selected : undefined}
+            aria-checked={tabs ? undefined : selected}
+            aria-controls={option["aria-controls"]}
             aria-label={option["aria-label"]}
+            title={option.label == null ? option["aria-label"] : undefined}
             tabIndex={Math.max(0, selectedIndex) === index ? 0 : -1}
             className={cn(
               "relative inline-flex min-w-0 cursor-pointer items-center justify-center rounded-full font-semibold whitespace-nowrap outline-none select-none focus-visible:ring-2 focus-visible:ring-ring motion-safe:transition-colors motion-safe:duration-200 [[data-glass-moving]_&]:transition-none [&_svg]:shrink-0",
@@ -107,7 +121,10 @@ export function GlassTabs<T extends string>({
             )}
             onClick={(event) => {
               event.currentTarget.focus({ preventScroll: true });
-              if (!selected) onValueChange(option.value);
+              if (!selected) {
+                if (sound) playSound("tab", { volume: 0.65 });
+                onValueChange(option.value);
+              }
             }}
           >
             {selected && (

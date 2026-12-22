@@ -40,6 +40,7 @@ const calSans = Cal_Sans({
   variable: "--font-cal-sans",
   subsets: ["latin"],
   weight: "400",
+  preload: false,
   adjustFontFallback: false,
 });
 

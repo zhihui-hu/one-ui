@@ -1,6 +1,8 @@
 "use client";
 
 import * as React from "react";
+import { AlignCenter, AlignLeft, AlignRight, AlignJustify } from "lucide-react";
+import { useI18n } from "@/components/i18n/I18nProvider";
 import { Button } from "@/components/ui/button";
 import {
   AlertDialog,
@@ -279,24 +281,55 @@ export const overlayDemos: Record<string, React.ComponentType> = {
   },
 
   tooltip: function TooltipDemo() {
+    const { lang } = useI18n();
+    const zh = lang === "zh";
+    const [selected, setSelected] = React.useState(0);
+    const tools = [
+      { icon: AlignLeft, label: zh ? "左对齐" : "Align left" },
+      { icon: AlignCenter, label: zh ? "居中" : "Center" },
+      { icon: AlignRight, label: zh ? "右对齐" : "Align right" },
+      { icon: AlignJustify, label: zh ? "两端对齐" : "Justify" },
+    ];
     return (
       <Stage>
-        <TooltipProvider delayDuration={100}>
-          <div className="flex items-center gap-3">
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button variant="outline">Hover me</Button>
-              </TooltipTrigger>
-              <TooltipContent>Add to library</TooltipContent>
-            </Tooltip>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button variant="secondary">Bottom</Button>
-              </TooltipTrigger>
-              <TooltipContent side="bottom">Shortcut: ⌘K</TooltipContent>
-            </Tooltip>
+        <div className="flex flex-col items-center gap-6 py-8">
+          <TooltipProvider delayDuration={100}>
+            <div role="group" aria-label={zh ? "文本对齐" : "Text alignment"} className="flex gap-1 rounded-2xl border border-border bg-card p-1 shadow-sm">
+              {tools.map(({ icon: Icon, label }, index) => (
+                <Tooltip key={label}>
+                  <TooltipTrigger asChild>
+                    <Button
+                      type="button"
+                      size="icon"
+                      variant={selected === index ? "secondary" : "ghost"}
+                      aria-label={label}
+                      aria-pressed={selected === index}
+                      onClick={() => setSelected(index)}
+                    >
+                      <Icon />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>{label}</TooltipContent>
+                </Tooltip>
+              ))}
+            </div>
+          </TooltipProvider>
+          <div aria-hidden className="flex w-40 flex-col gap-1.5">
+            {[88, 74, 96, 61].map((length, index) => {
+              const width = selected === 3 && index !== 3 ? 100 : length;
+              return (
+                <span
+                  key={length}
+                  className="h-1 rounded-full bg-foreground/20 motion-safe:transition-[margin,width] motion-safe:duration-200"
+                  style={{
+                    width: width + "%",
+                    marginLeft: (100 - width) * (selected === 1 ? 0.5 : selected === 2 ? 1 : 0) + "%",
+                  }}
+                />
+              );
+            })}
           </div>
-        </TooltipProvider>
+        </div>
       </Stage>
     );
   },

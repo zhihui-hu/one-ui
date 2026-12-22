@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "pull-refresh-01",
+  "title": "Pull to refresh",
+  "description": "Pull down or use the refresh control to update a local feed.",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://ui.huzhihui.com/r/pull-to-refresh.json"
+  ],
+  "files": [
+    {
+      "path": "components/blocks/examples/pull-refresh-01.tsx",
+      "content": "\"use client\";\n\nimport { useState } from \"react\";\nimport { FileText, Layers, MessageCircle, PenTool } from \"lucide-react\";\nimport { motion, useReducedMotion } from \"motion/react\";\nimport { PullToRefresh } from \"@/components/ui/pull-to-refresh\";\n\nconst SPRING = { type: \"spring\", stiffness: 320, damping: 28, mass: 0.9 } as const;\n\nconst events = [\n  { name: \"Leo\", en: \"added a cover photo\", zh: \"添加了封面照片\", icon: Layers },\n  { name: \"Eli\", en: \"revised the headline\", zh: \"修订了标题\", icon: PenTool },\n  { name: \"Jia\", en: \"shared the agenda\", zh: \"分享了议程\", icon: FileText },\n  { name: \"Nora\", en: \"left a comment\", zh: \"发表了评论\", icon: MessageCircle },\n  { name: \"Leo\", en: \"updated the map\", zh: \"更新了地图\", icon: PenTool },\n  { name: \"Jia\", en: \"published a draft\", zh: \"发布了草稿\", icon: FileText },\n];\n\nexport default function PullRefreshBlock({ isZh = false }: { isZh?: boolean }) {\n  const reduced = useReducedMotion() ?? false;\n  const [version, setVersion] = useState(3);\n  return (\n    <motion.section\n      initial={reduced ? false : { opacity: 0, y: 10 }}\n      animate={{ opacity: 1, y: 0 }}\n      transition={reduced ? { duration: 0 } : SPRING}\n      className=\"mx-auto w-full max-w-sm rounded-3xl border border-border/70 bg-background p-4 text-foreground shadow-xs\"\n    >\n      <header className=\"flex items-center justify-between gap-2\">\n        <h3 className=\"font-semibold tracking-tight\">{isZh ? \"工作区动态\" : \"Workspace activity\"}</h3>\n        <span className=\"font-mono text-xs text-muted-foreground tabular-nums\" role=\"status\">\n          {isZh ? \"更新\" : \"Refresh\"} · {version - 3}\n        </span>\n      </header>\n      <PullToRefresh\n        lang={isZh ? \"zh\" : \"en\"}\n        onRefresh={async () => {\n          await new Promise<void>((resolve) => window.setTimeout(resolve, 800));\n          setVersion((prev) => prev + 1);\n        }}\n      >\n        <ul className=\"mt-2 divide-y divide-border/60\">\n          {[0, 1, 2, 3].map((row) => {\n            const event = events[(version - row) % events.length];\n            const Icon = event.icon;\n            return (\n              <motion.li\n                key={version - row}\n                initial={reduced ? false : { opacity: 0, y: 6 }}\n                animate={{ opacity: 1, y: 0 }}\n                transition={reduced ? { duration: 0 } : { ...SPRING, delay: row * 0.04 }}\n                className=\"flex items-center gap-2.5 py-3.5 text-sm\"\n              >\n                <span className=\"grid size-8 shrink-0 place-items-center rounded-full bg-primary/10 text-primary\">\n                  <Icon aria-hidden className=\"size-4\" />\n                </span>\n                <span className=\"min-w-0 truncate\">\n                  <b className=\"font-medium\">{event.name}</b> {isZh ? event.zh : event.en}\n                </span>\n                <span className=\"ml-auto shrink-0 text-xs text-muted-foreground\">\n                  {row ? row * 5 + (isZh ? \" 分钟前\" : \"m ago\") : isZh ? \"刚刚\" : \"Now\"}\n                </span>\n              </motion.li>\n            );\n          })}\n        </ul>\n      </PullToRefresh>\n    </motion.section>\n  );\n}\n",
+      "type": "registry:component",
+      "target": "@components/blocks/pull-refresh-01.tsx"
+    }
+  ],
+  "type": "registry:block"
+}

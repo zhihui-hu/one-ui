@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "key-reveal-01",
+  "title": "Secret preview",
+  "description": "Hold to reveal a sample key, release to mask it or copy the value.",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://ui.huzhihui.com/r/copy-field.json",
+    "https://ui.huzhihui.com/r/secret-field.json"
+  ],
+  "files": [
+    {
+      "path": "components/blocks/examples/key-reveal-01.tsx",
+      "content": "\"use client\";\n\nimport { KeyRound } from \"lucide-react\";\nimport { CopyField } from \"@/components/ui/copy-field\";\nimport { SecretField } from \"@/components/ui/secret-field\";\n\nexport default function KeyReveal({ isZh = false }: { isZh?: boolean }) {\n  const lang = isZh ? \"zh\" : \"en\";\n  return (\n    <section className=\"mx-auto w-full max-w-md space-y-4 rounded-3xl border border-border bg-background p-5 text-foreground shadow-sm\">\n      <header className=\"flex items-center gap-2\">\n        <span className=\"grid size-9 place-items-center rounded-xl bg-primary/10 text-primary\"><KeyRound aria-hidden className=\"size-4\" /></span>\n        <h3 className=\"text-sm font-semibold\">{isZh ? \"开发者凭据\" : \"Developer credentials\"}</h3>\n        <span className=\"ml-auto rounded-full bg-muted px-2.5 py-1 text-xs text-muted-foreground\">{isZh ? \"示例\" : \"Demo\"}</span>\n      </header>\n      <div>\n        <h4 className=\"mb-2 text-xs font-medium text-muted-foreground\">{isZh ? \"接口地址\" : \"Endpoint\"}</h4>\n        <CopyField lang={lang} value=\"https://api.example.com/v1\" />\n      </div>\n      <div>\n        <h4 className=\"mb-2 text-xs font-medium text-muted-foreground\">{isZh ? \"示例密钥\" : \"Example key\"}</h4>\n        <SecretField lang={lang} value=\"demo_only_preview_7248\" />\n      </div>\n      <p className=\"text-xs leading-relaxed text-muted-foreground\">{isZh ? \"按住眼睛图标或空格键查看，松开即隐藏。复制会包含完整示例密钥。\" : \"Hold the eye or Space to reveal. Copy includes the entire example key.\"}</p>\n    </section>\n  );\n}\n",
+      "type": "registry:component",
+      "target": "@components/blocks/key-reveal-01.tsx"
+    }
+  ],
+  "type": "registry:block"
+}

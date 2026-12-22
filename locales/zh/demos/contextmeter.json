@@ -1,6 +1,7 @@
 {
   "reset": "恢复完整上下文",
   "labels": {
+    "viewMode": "显示方式",
     "title": "上下文窗口",
     "of": "/",
     "compact": "压缩",

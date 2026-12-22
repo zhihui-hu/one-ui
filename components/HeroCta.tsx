@@ -10,6 +10,7 @@ import CopyButton from "@/components/CopyButton";
 import HeroGlassEntry from "@/components/HeroGlassEntry";
 import { SWEEP, sweepFrom, sweepPage } from "@/components/liquid-glass/glass-sweep";
 import { REGISTRY_URL, registryItemUrl } from "@/lib/site";
+import { playSound } from "@/lib/sounds";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/components/i18n/I18nProvider";
 
@@ -55,6 +56,7 @@ async function playFallbackWave(
 ) {
   const ring = document.createElement("div");
   if (typeof ring.animate !== "function") return navigate();
+  playSound("waveRipple", { volume: 0.8, echo: 0.3 });
 
   const radius = Math.hypot(
     Math.max(x, window.innerWidth - x),
@@ -261,7 +263,8 @@ export default function HeroCta() {
         <Link
           href={destination}
           prefetch
-          className="relative flex h-12 items-center px-6 text-sm font-semibold font-rund text-primary-foreground"
+          onClick={() => playSound("tap", { volume: 0.6 })}
+          className="relative flex h-12 items-center px-6 font-runde text-sm font-medium text-primary-foreground"
         >
           {m.home.quickStart}
         </Link>

@@ -4,29 +4,43 @@ import * as React from "react";
 import { Slot } from "@/lib/slot";
 import { cn } from "@/lib/utils";
 
-const TooltipDelayContext = React.createContext<number>(150);
-
-type TooltipContextValue = {
-  open: boolean;
-  show: () => void;
-  hide: () => void;
-  id: string;
+type Group = {
+  active?: { id: string; close: () => void };
+  previous?: { id: string; bounds: DOMRect; at: number };
 };
 
-const TooltipContext = React.createContext<TooltipContextValue | null>(null);
+type GroupContext = {
+  delay: number;
+  skip: number;
+  group: React.RefObject<Group>;
+};
+
+const TooltipGroup = React.createContext<GroupContext | null>(null);
+const TooltipContext = React.createContext<{
+  open: boolean;
+  show: (immediate?: boolean) => void;
+  hide: (immediate?: boolean) => void;
+  id: string;
+} | null>(null);
+
+export type TooltipProviderProps = {
+  delayDuration?: number;
+  skipDelayDuration?: number;
+  children: React.ReactNode;
+};
 
 function TooltipProvider({
   delayDuration = 150,
+  skipDelayDuration = 300,
   children,
-}: {
-  delayDuration?: number;
-  children: React.ReactNode;
-}) {
-  return (
-    <TooltipDelayContext.Provider value={delayDuration}>
-      {children}
-    </TooltipDelayContext.Provider>
-  );
+}: TooltipProviderProps) {
+  const group = React.useRef<Group>({});
+  const context = React.useMemo(() => ({
+    delay: delayDuration,
+    skip: Math.max(0, skipDelayDuration),
+    group,
+  }), [delayDuration, skipDelayDuration]);
+  return <TooltipGroup.Provider value={context}>{children}</TooltipGroup.Provider>;
 }
 
 type TooltipProps = {
@@ -44,40 +58,62 @@ function Tooltip({
   delayDuration,
   children,
 }: TooltipProps) {
-  const inheritedDelay = React.useContext(TooltipDelayContext);
-  const delay = delayDuration ?? inheritedDelay;
-  const [uncontrolled, setUncontrolled] = React.useState(defaultOpen);
-  const isControlled = controlledOpen !== undefined;
-  const open = isControlled ? controlledOpen : uncontrolled;
-  const timerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const provider = React.useContext(TooltipGroup);
+  const delay = delayDuration ?? provider?.delay ?? 150;
+  const [local, setLocal] = React.useState(defaultOpen);
+  const open = controlledOpen ?? local;
+  const timer = React.useRef<number | undefined>(undefined);
   const id = React.useId();
 
-  const setOpen = React.useCallback(
-    (next: boolean) => {
-      if (!isControlled) setUncontrolled(next);
-      onOpenChange?.(next);
-    },
-    [isControlled, onOpenChange],
-  );
+  const setOpen = React.useCallback((next: boolean) => {
+    if (controlledOpen === undefined) setLocal(next);
+    onOpenChange?.(next);
+  }, [controlledOpen, onOpenChange]);
 
-  const clearTimer = () => {
-    if (timerRef.current) {
-      clearTimeout(timerRef.current);
-      timerRef.current = null;
+  const hide = React.useCallback((immediate = false) => {
+    window.clearTimeout(timer.current);
+    if (!open) return;
+    if (!immediate && provider?.skip) {
+      timer.current = window.setTimeout(() => setOpen(false), Math.min(75, provider.skip));
+    } else {
+      setOpen(false);
     }
+  }, [open, provider, setOpen]);
+
+  const show = (immediate = false) => {
+    window.clearTimeout(timer.current);
+    if (open) return;
+    const group = provider?.group.current;
+    const recent = provider?.skip && (group?.active || (
+      group?.previous && performance.now() - group.previous.at < provider.skip
+    ));
+    const reveal = () => {
+      if (group?.active && group.active.id !== id) group.active.close();
+      setOpen(true);
+    };
+    if (immediate || recent || delay <= 0) reveal();
+    else timer.current = window.setTimeout(reveal, delay);
   };
 
-  const show = React.useCallback(() => {
-    clearTimer();
-    timerRef.current = setTimeout(() => setOpen(true), delay);
-  }, [delay, setOpen]);
+  React.useLayoutEffect(() => {
+    if (!provider || !open) return;
+    const group = provider.group.current;
+    group.active = { id, close: () => hide(true) };
+    return () => {
+      if (group.active?.id === id) group.active = undefined;
+    };
+  }, [provider, id, open, hide]);
 
-  const hide = React.useCallback(() => {
-    clearTimer();
-    setOpen(false);
-  }, [setOpen]);
+  React.useEffect(() => {
+    if (!open) return;
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") hide(true);
+    };
+    document.addEventListener("keydown", escape);
+    return () => document.removeEventListener("keydown", escape);
+  }, [open, hide]);
 
-  React.useEffect(() => clearTimer, []);
+  React.useEffect(() => () => window.clearTimeout(timer.current), []);
 
   return (
     <TooltipContext.Provider value={{ open, show, hide, id }}>
@@ -94,6 +130,7 @@ function TooltipTrigger({
   onMouseLeave,
   onFocus,
   onBlur,
+  "aria-describedby": describedBy,
   ...props
 }: React.ComponentProps<"button"> & { asChild?: boolean }) {
   const ctx = React.useContext(TooltipContext);
@@ -102,56 +139,82 @@ function TooltipTrigger({
   return (
     <Comp
       type={asChild ? undefined : "button"}
-      aria-describedby={ctx?.open ? ctx.id : undefined}
+      aria-describedby={ctx?.open ? [describedBy, ctx.id].filter(Boolean).join(" ") : describedBy}
       data-slot="tooltip-trigger"
-      onMouseEnter={(e: React.MouseEvent<HTMLButtonElement>) => {
-        onMouseEnter?.(e);
-        ctx?.show();
+      onMouseEnter={(event: React.MouseEvent<HTMLButtonElement>) => {
+        onMouseEnter?.(event);
+        if (!event.defaultPrevented) ctx?.show();
       }}
-      onMouseLeave={(e: React.MouseEvent<HTMLButtonElement>) => {
-        onMouseLeave?.(e);
-        ctx?.hide();
+      onMouseLeave={(event: React.MouseEvent<HTMLButtonElement>) => {
+        onMouseLeave?.(event);
+        if (!event.currentTarget.matches(":focus-visible")) ctx?.hide();
       }}
-      onFocus={(e: React.FocusEvent<HTMLButtonElement>) => {
-        onFocus?.(e);
-        ctx?.show();
+      onFocus={(event: React.FocusEvent<HTMLButtonElement>) => {
+        onFocus?.(event);
+        if (!event.defaultPrevented) ctx?.show(true);
       }}
-      onBlur={(e: React.FocusEvent<HTMLButtonElement>) => {
-        onBlur?.(e);
-        ctx?.hide();
+      onBlur={(event: React.FocusEvent<HTMLButtonElement>) => {
+        onBlur?.(event);
+        ctx?.hide(true);
       }}
       {...props}
     />
   );
 }
 
-function TooltipContent({
+type TooltipContentProps = React.ComponentProps<"div"> & {
+  side?: "top" | "bottom" | "left" | "right";
+};
+
+function TooltipBubble({
   className,
   side = "top",
   children,
+  ref,
+  id,
   ...props
-}: React.ComponentProps<"div"> & {
-  side?: "top" | "bottom" | "left" | "right";
-}) {
-  const ctx = React.useContext(TooltipContext);
-  if (!ctx?.open) return null;
+}: TooltipContentProps & { id: string }) {
+  const provider = React.useContext(TooltipGroup);
+  const bubble = React.useRef<HTMLDivElement>(null);
+  React.useImperativeHandle(ref, () => bubble.current!, []);
+
+  React.useLayoutEffect(() => {
+    const node = bubble.current;
+    if (!node || window.matchMedia("(prefers-reduced-motion: reduce)").matches || !node.animate) return;
+    const group = provider?.group.current;
+    const previous = group?.previous;
+    const bounds = node.getBoundingClientRect();
+    const from = provider?.skip && previous && previous.id !== id && performance.now() - previous.at < provider.skip
+      ? previous.bounds
+      : null;
+    const x = from ? from.left + from.width / 2 - bounds.left - bounds.width / 2 : 0;
+    const y = from ? from.top + from.height / 2 - bounds.top - bounds.height / 2 : 0;
+    const scale = from && bounds.width ? Math.max(0.75, Math.min(1.25, from.width / bounds.width)) : 1;
+    const animation = node.animate([
+      from
+        ? { transform: `translate(${x}px, ${y}px) scaleX(${scale})` }
+        : { opacity: 0, transform: "scale(0.96)" },
+      { opacity: 1, transform: "translate(0, 0) scale(1)" },
+    ], { duration: from ? 180 : 120, easing: "cubic-bezier(0.22,1,0.36,1)" });
+    return () => {
+      if (group) group.previous = { id, bounds: node.getBoundingClientRect(), at: performance.now() };
+      animation.cancel();
+    };
+  }, [provider, id]);
 
   return (
     <div
-      id={ctx.id}
+      id={id}
+      ref={bubble}
       role="tooltip"
       data-slot="tooltip-content"
       data-side={side}
       className={cn(
-        "t-tooltip-in pointer-events-none absolute z-50 w-max max-w-xs rounded-md bg-foreground px-3 py-1.5 text-xs font-medium text-background shadow-md",
-        side === "top" &&
-          "bottom-full left-1/2 mb-2 origin-bottom -translate-x-1/2",
-        side === "bottom" &&
-          "top-full left-1/2 mt-2 origin-top -translate-x-1/2",
-        side === "left" &&
-          "top-1/2 right-full mr-2 origin-right -translate-y-1/2",
-        side === "right" &&
-          "top-1/2 left-full ml-2 origin-left -translate-y-1/2",
+        "pointer-events-none absolute z-50 w-max max-w-xs rounded-md bg-foreground px-3 py-1.5 text-xs font-medium text-background shadow-md",
+        side === "top" && "bottom-full left-1/2 mb-2 -translate-x-1/2",
+        side === "bottom" && "top-full left-1/2 mt-2 -translate-x-1/2",
+        side === "left" && "top-1/2 right-full mr-2 -translate-y-1/2",
+        side === "right" && "top-1/2 left-full ml-2 -translate-y-1/2",
         className,
       )}
       {...props}
@@ -159,6 +222,11 @@ function TooltipContent({
       {children}
     </div>
   );
+}
+
+function TooltipContent(props: TooltipContentProps) {
+  const ctx = React.useContext(TooltipContext);
+  return ctx?.open ? <TooltipBubble {...props} id={ctx.id} /> : null;
 }
 
 export { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider };

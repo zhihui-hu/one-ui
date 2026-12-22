@@ -8,7 +8,7 @@
   ],
   "registryDependencies": [
     "utils",
-    "slot"
+    "https://ui.huzhihui.com/r/slot.json"
   ],
   "files": [
     {

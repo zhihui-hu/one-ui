@@ -8,8 +8,8 @@
   ],
   "registryDependencies": [
     "utils",
-    "button",
-    "textarea"
+    "https://ui.huzhihui.com/r/button.json",
+    "https://ui.huzhihui.com/r/textarea.json"
   ],
   "files": [
     {

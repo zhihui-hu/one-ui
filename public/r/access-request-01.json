@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "access-request-01",
+  "title": "Access requests",
+  "description": "Expand a queue and decide who can join a shared workspace.",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://ui.huzhihui.com/r/action-approval.json",
+    "https://ui.huzhihui.com/r/avatar.json",
+    "https://ui.huzhihui.com/r/sounds.json"
+  ],
+  "files": [
+    {
+      "path": "components/blocks/examples/access-request-01.tsx",
+      "content": "\"use client\";\n\nimport { useState } from \"react\";\nimport { FolderLock, RotateCcw } from \"lucide-react\";\nimport { ActionApproval, type ApprovalStatus } from \"@/components/ui/action-approval\";\nimport { Avatar, AvatarFallback } from \"@/components/ui/avatar\";\nimport { playSound } from \"@/lib/sounds\";\n\nexport default function AccessRequest({ isZh = false }: { isZh?: boolean }) {\n  const [role, setRole] = useState(\"view\");\n  const [status, setStatus] = useState<ApprovalStatus>(\"pending\");\n  const roles = isZh\n    ? { view: \"仅查看\", comment: \"查看和评论\", edit: \"编辑内容\" }\n    : { view: \"View only\", comment: \"View and comment\", edit: \"Edit content\" };\n  const permission = roles[role as keyof typeof roles];\n  const done = status !== \"pending\";\n\n  return (\n    <section className=\"mx-auto w-full max-w-md rounded-[28px] border bg-background p-2 text-sm text-foreground shadow-sm\">\n      <header className=\"flex items-center gap-2 p-3\">\n        <FolderLock className=\"size-4\" />\n        <strong>{isZh ? \"设计资源库\" : \"Design library\"}</strong>\n        <span className=\"ml-auto text-xs text-muted-foreground\">{isZh ? \"本地模拟\" : \"Local demo\"}</span>\n      </header>\n      <div className=\"flex flex-wrap items-center gap-3 p-3\">\n        <Avatar hint=\"Nora Yu\" size=\"lg\"><AvatarFallback className=\"bg-orange-100 font-medium text-orange-900\">NY</AvatarFallback></Avatar>\n        <div className=\"min-w-0 flex-1\">\n          <strong>Nora Yu</strong>\n          <p className=\"text-xs text-muted-foreground\">{isZh ? \"外部协作者\" : \"External collaborator\"}</p>\n        </div>\n        <select value={role} disabled={done} aria-label={isZh ? \"访问权限\" : \"Access level\"}\n          onChange={e => setRole(e.target.value)} className=\"max-w-full rounded-lg border bg-background px-2 py-2 text-xs\">\n          {Object.entries(roles).map(([id, label]) => <option key={id} value={id}>{label}</option>)}\n        </select>\n      </div>\n      <ActionApproval\n        lang={isZh ? \"zh\" : \"en\"}\n        className=\"border-0 bg-muted/60 p-4 shadow-none\"\n        status={status}\n        heading={done ? (isZh ? \"访问申请已处理\" : \"Request reviewed\") : (isZh ? \"允许本次访问？\" : \"Allow this session?\")}\n        description={status === \"declined\"\n          ? (isZh ? \"Nora 无法打开此文件夹。\" : \"Nora cannot open this folder.\")\n          : (isZh ? `本次访问权限为「${permission}」，仅适用于封面素材文件夹。关闭会话后失效。` : `“${permission}” applies to the Cover art folder only. Access ends when the session closes.`)}\n        onDecision={action => {\n          const approved = action === \"approve\";\n          setStatus(approved ? \"approved\" : \"declined\");\n          playSound(approved ? \"success\" : \"close\", { volume: 0.6 });\n        }}\n      />\n      {done && (\n        <button type=\"button\" className=\"mx-auto mt-1 flex items-center gap-1.5 rounded-full px-4 py-2 text-xs hover:bg-muted\"\n          onClick={() => { setRole(\"view\"); setStatus(\"pending\"); }}>\n          <RotateCcw className=\"size-3.5\" />{isZh ? \"重新演示\" : \"Start over\"}\n        </button>\n      )}\n    </section>\n  );\n}\n",
+      "type": "registry:component",
+      "target": "@components/blocks/access-request-01.tsx"
+    }
+  ],
+  "type": "registry:block"
+}

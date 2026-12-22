@@ -61,10 +61,10 @@ export default function LegalPage({
 
       <main className="mx-auto w-full max-w-3xl flex-1 px-5 pb-24 pt-32 sm:px-6 md:pt-40">
         <header className="flex flex-col gap-3">
-          <h1 className="font-runde text-3xl font-bold tracking-tight sm:text-4xl">
+          <h1 className="page-title">
             {page.title}
           </h1>
-          <p className="font-medium text-muted-foreground">
+          <p className="page-intro text-muted-foreground">
             {page.description}
           </p>
           <p className="text-sm text-muted-foreground/70">
@@ -75,13 +75,13 @@ export default function LegalPage({
         <div className="mt-12 flex flex-col gap-10">
           {page.sections.map((section) => (
             <section key={section.heading} className="flex flex-col gap-3">
-              <h2 className="font-runde text-lg font-bold tracking-tight">
+              <h2 className="section-title">
                 {section.heading}
               </h2>
               {section.body.map((paragraph) => (
                 <p
                   key={paragraph}
-                  className="text-[15px] leading-relaxed text-muted-foreground"
+                  className="body-copy text-foreground/75"
                 >
                   {text(paragraph)}
                 </p>
@@ -90,10 +90,10 @@ export default function LegalPage({
           ))}
 
           <section className="flex flex-col gap-3 border-t border-foreground/10 pt-10">
-            <h2 className="font-runde text-lg font-bold tracking-tight">
+            <h2 className="section-title">
               {legal.contactHeading}
             </h2>
-            <p className="text-[15px] leading-relaxed text-muted-foreground">
+            <p className="body-copy text-foreground/75">
               {text(legal.contactBody)}
             </p>
           </section>

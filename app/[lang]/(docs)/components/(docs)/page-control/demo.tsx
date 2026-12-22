@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { useI18n } from "@/components/i18n/I18nProvider";
+import { GlassTabs } from "@/components/ui/glass-tab-bar";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
@@ -80,6 +82,7 @@ const BACKGROUND_OPTIONS: PageControlBackgroundStyle[] = [
 ];
 
 export default function Demo() {
+  const zh = useI18n().lang === "zh";
   const reduced = useReducedMotion() ?? false;
   const [count, setCount] = useState<number>(5);
   const [page, setPage] = useState(0);
@@ -161,41 +164,24 @@ export default function Demo() {
       </div>
 
       <div className="flex flex-wrap items-center justify-center gap-3 text-xs">
-        <div className="inline-flex items-center rounded-full bg-secondary p-0.5">
-          {COUNT_OPTIONS.map((option) => (
-            <button
-              key={option}
-              type="button"
-              onClick={() => handleCountChange(option)}
-              className={cn(
-                "cursor-pointer rounded-full px-2.5 py-1 font-medium transition-colors",
-                count === option
-                  ? "bg-background text-foreground shadow-xs"
-                  : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              {option} pages
-            </button>
-          ))}
-        </div>
-
-        <div className="inline-flex items-center rounded-full bg-secondary p-0.5">
-          {BACKGROUND_OPTIONS.map((option) => (
-            <button
-              key={option}
-              type="button"
-              onClick={() => setBackgroundStyle(option)}
-              className={cn(
-                "cursor-pointer rounded-full px-2.5 py-1 font-medium capitalize transition-colors",
-                backgroundStyle === option
-                  ? "bg-background text-foreground shadow-xs"
-                  : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              {option}
-            </button>
-          ))}
-        </div>
+        <GlassTabs
+          aria-label={zh ? "总页数" : "Page count"}
+          size="sm"
+          options={COUNT_OPTIONS.map((n) => ({ value: String(n), label: zh ? `${n} 页` : `${n} pages` }))}
+          value={String(count)}
+          onValueChange={(next) => handleCountChange(Number(next))}
+        />
+        <GlassTabs<PageControlBackgroundStyle>
+          aria-label={zh ? "指示器背景" : "Indicator background"}
+          size="sm"
+          options={BACKGROUND_OPTIONS.map((value) => ({
+            value,
+            label: zh ? { automatic: "自动", prominent: "突出", minimal: "简约" }[value] : value,
+          }))}
+          value={backgroundStyle}
+          onValueChange={setBackgroundStyle}
+          className="[&>button]:px-2 [&>button]:capitalize"
+        />
       </div>
     </div>
   );

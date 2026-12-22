@@ -39,7 +39,7 @@ const ICON = "h-3.5 w-3.5 shrink-0";
 const META_LINK = `${ICON_LINK} transition-colors duration-150 ease-out hover:text-white`;
 
 function NavLink({ label, href, external, icon: Icon }: FooterLink) {
-  const className = `w-fit ${Icon ? "flex items-center" : "text-lg"} ${MUTED} ${HOVER}`;
+  const className = `w-fit ${Icon ? "flex items-center" : "text-base"} ${MUTED} ${HOVER}`;
   const content = Icon ? <Icon className="h-[1.375rem] w-[1.375rem]" /> : label;
 
   if (external) {
@@ -142,7 +142,7 @@ export default function Footer() {
         </div>
 
         <div className="flex flex-1 items-center py-16">
-          <h2 className="selection-contrast font-runde text-[clamp(3rem,12.5vw,10.5rem)] font-bold leading-[0.92] tracking-tight">
+          <h2 className="hero-title selection-contrast text-[clamp(2.5rem,12.5vw,10.5rem)]">
             {m.common.footer.headline}
           </h2>
         </div>

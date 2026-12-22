@@ -15,6 +15,7 @@
     "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts"
   },
   "dependencies": {
+    "@hookform/resolvers": "5.9.2",
     "@opennextjs/cloudflare": "^1.20.20",
     "@squircle-js/react": "^1.3.0",
     "class-variance-authority": "^0.7.1",
@@ -29,10 +30,12 @@
     "react": "19.2.4",
     "react-apple-emojis": "^3.0.0",
     "react-dom": "19.2.4",
+    "react-hook-form": "7.91.0",
     "react-use-measure": "^2.1.7",
     "sonner": "^2.0.8",
     "tailwind-merge": "^3.7.3",
-    "vaul": "^1.1.2"
+    "vaul": "^1.1.2",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",

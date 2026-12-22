@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "audio-level",
+  "title": "Audio Level",
+  "description": "A compact bar meter for microphone input and voice activity.",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "components/ui/audio-level.tsx",
+      "content": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { motion, useReducedMotion } from \"motion/react\";\nimport { cn } from \"@/lib/utils\";\n\nexport type AudioLevelProps = Omit<ComponentProps<\"span\">, \"children\"> & {\n  level?: number;\n  bars?: number;\n  pulse?: boolean;\n};\n\nexport function AudioLevel({\n  level = 0,\n  bars = 5,\n  pulse = false,\n  className,\n  style,\n  ...props\n}: AudioLevelProps) {\n  const reduced = useReducedMotion();\n  const count = Number.isFinite(bars) ? Math.min(48, Math.max(1, Math.round(bars))) : 5;\n  const value = Number.isFinite(level) ? Math.min(1, Math.max(0, level)) : 0;\n  const moving = pulse && !reduced && value > 0;\n  const labelled = props[\"aria-label\"] || props[\"aria-labelledby\"];\n\n  return (\n    <span\n      data-slot=\"audio-level\"\n      role={labelled ? \"meter\" : undefined}\n      aria-hidden={labelled ? undefined : true}\n      aria-valuemin={labelled ? 0 : undefined}\n      aria-valuemax={labelled ? 100 : undefined}\n      aria-valuenow={labelled ? Math.round(value * 100) : undefined}\n      className={cn(\"inline-flex h-5 w-6 items-center\", className)}\n      style={{ gap: `${36 / count}%`, ...style }}\n      {...props}\n    >\n      {Array.from({ length: count }, (_, i) => {\n        const peak = 0.12 + value * (0.44 + 0.44 * Math.sin(((i + 0.5) * Math.PI) / count));\n        return (\n          <motion.span\n            key={i}\n            className=\"h-full min-w-0 flex-1 rounded-full bg-current\"\n            initial={false}\n            animate={{ scaleY: moving ? [peak, peak * 0.4, peak * 0.85, peak * 0.5, peak] : peak }}\n            transition={moving\n              ? { repeat: Infinity, duration: 0.95, delay: i * 0.085, ease: \"easeInOut\" }\n              : { duration: reduced ? 0 : 0.08 }}\n          />\n        );\n      })}\n    </span>\n  );\n}\n\nexport default AudioLevel;\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

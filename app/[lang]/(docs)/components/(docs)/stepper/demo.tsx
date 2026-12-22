@@ -1,12 +1,15 @@
 "use client";
 
 import { useState } from "react";
+import { useI18n } from "@/components/i18n/I18nProvider";
+import { GlassTabs } from "@/components/ui/glass-tab-bar";
 import { Stepper, type StepperVariant } from "@/components/ui/stepper";
+import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 
-const VARIANTS: StepperVariant[] = ["default", "glass"];
-
 export default function Demo() {
+  const zh = useI18n().lang === "zh";
+  const quantity = zh ? "数量" : "Quantity";
   const [value, setValue] = useState(12);
   const [wraps, setWraps] = useState(false);
   const [variant, setVariant] = useState<StepperVariant>("default");
@@ -22,7 +25,7 @@ export default function Demo() {
         )}
       >
         <div className="text-center">
-          <p className="text-xs font-medium text-muted-foreground">Quantity</p>
+          <p className="text-xs font-medium text-muted-foreground">{quantity}</p>
           <p className="mt-1 font-mono text-5xl font-semibold tracking-tight text-foreground tabular-nums">
             {value}
           </p>
@@ -37,45 +40,31 @@ export default function Demo() {
           wraps={wraps}
           variant={variant}
           size="lg"
-          aria-label="Quantity"
+          aria-label={quantity}
         />
 
         <p className="text-xs text-muted-foreground">
-          Hold minus or plus to autorepeat (0 to 25)
+          {zh ? "长按加减按钮可连续调整（0 到 25）" : "Hold minus or plus to autorepeat (0 to 25)"}
         </p>
       </div>
 
       <div className="flex flex-wrap items-center justify-center gap-3 text-xs">
-        <div className="inline-flex items-center rounded-full bg-secondary p-0.5">
-          {VARIANTS.map((option) => (
-            <button
-              key={option}
-              type="button"
-              onClick={() => setVariant(option)}
-              className={cn(
-                "cursor-pointer rounded-full px-2.5 py-1 font-medium capitalize transition-colors",
-                variant === option
-                  ? "bg-background text-foreground shadow-xs"
-                  : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              {option}
-            </button>
-          ))}
-        </div>
-
-        <button
-          type="button"
-          onClick={() => setWraps((prev) => !prev)}
-          className={cn(
-            "cursor-pointer rounded-full px-3 py-1.5 font-medium transition-colors",
-            wraps
-              ? "bg-primary text-primary-foreground"
-              : "bg-secondary text-muted-foreground hover:text-foreground",
-          )}
-        >
-          Wraps: {wraps ? "On" : "Off"}
-        </button>
+        <GlassTabs<StepperVariant>
+          aria-label={zh ? "步进器样式" : "Stepper style"}
+          size="sm"
+          value={variant}
+          onValueChange={setVariant}
+          options={[
+            { value: "default", label: zh ? "默认" : "Default" },
+            { value: "glass", label: zh ? "玻璃" : "Glass" },
+          ]}
+        />
+        <Switch
+          size="sm"
+          label={zh ? "循环计数" : "Wraps"}
+          checked={wraps}
+          onCheckedChange={setWraps}
+        />
       </div>
     </div>
   );

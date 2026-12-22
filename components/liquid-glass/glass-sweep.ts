@@ -99,6 +99,7 @@ import { clamp, getGlassEngine, surfaceColorOf } from './engine'
 import { GATHER, leanPage, warmLean, type PageLean } from './glass-gather'
 import { COVER_ZONE, defaultStyle, duration, lightStyle, makeParticles, newFront, particleAt, rimLumps, waveFront, type Palette, type Rect, type RGB, type WaveStyle, type WaveType } from './glass-wave-model'
 import { WaveRenderer, type DotBuffer } from './glass-wave-renderer'
+import { playSound } from '@/lib/sounds'
 
 /**
  * The turn. Times in ms: `gather` is how long the page takes to lean in while the work runs (and
@@ -833,6 +834,7 @@ function turnBehindWave({ point, keep, under, span, above, work, change, S, from
     runAt = performance.now()
     breakFrom = now.gather
     phase = 'run'
+    playSound('waveRipple', { volume: 0.85, echo: 0.35 })
   }
   /** The wave over the page that is there, with no old page to carry: the new one took too long, or the browser gave no transition. */
   const alone = (changed: Promise<unknown>) =>
@@ -1354,6 +1356,7 @@ export function sweepPage({ at: point, keep, under = keep, span, above, tune, wo
     rampFrom = now.strength
     breakFrom = now.gather
     phase = 'run'
+    playSound('waveRipple', { volume: 0.85, echo: 0.35 })
   }
   /** The pages are swapped inside a view transition, and the band runs once its pictures are up. */
   const turn = () => {

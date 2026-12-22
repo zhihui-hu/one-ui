@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "time-scrubber-01",
+  "title": "Time ruler",
+  "description": "Scrub to a time and let the ruler snap to the nearest interval.",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://ui.huzhihui.com/r/time-picker.json",
+    "https://ui.huzhihui.com/r/glass-tab-bar.json",
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "components/blocks/examples/time-scrubber-01.tsx",
+      "content": "\"use client\";\n\nimport { useState } from \"react\";\nimport { Globe } from \"lucide-react\";\nimport { TimePicker } from \"@/components/ui/time-picker\";\nimport { GlassTabs } from \"@/components/ui/glass-tab-bar\";\nimport { cn } from \"@/lib/utils\";\n\nconst cities = [\n  { name: \"Shanghai\", zh: \"上海\", offset: 8 },\n  { name: \"Tokyo\", zh: \"东京\", offset: 9 },\n  { name: \"London\", zh: \"伦敦\", offset: 0 },\n  { name: \"New York\", zh: \"纽约\", offset: -5 },\n];\n\nexport default function TimeScrubber({ isZh = false }: { isZh?: boolean }) {\n  const [base, setBase] = useState(0);\n  const [utc, setUtc] = useState(60);\n  const [format, setFormat] = useState<\"12\" | \"24\">(\"24\");\n  const anchor = cities[base].offset * 60;\n  const local = (utc + anchor + 1440) % 1440;\n  return (\n    <section className=\"mx-auto w-full max-w-sm rounded-3xl border border-border bg-background p-4 text-foreground shadow-sm\">\n      <header className=\"flex items-center gap-2\">\n        <Globe aria-hidden className=\"size-4 text-primary\" />\n        <h3 className=\"mr-auto text-sm font-semibold\">{isZh ? \"跨时区会议\" : \"Meeting planner\"}</h3>\n        <GlassTabs<\"12\" | \"24\"> size=\"sm\" value={format} onValueChange={setFormat} aria-label={isZh ? \"时间格式\" : \"Clock format\"}\n          options={[{ value: \"12\", label: \"12h\" }, { value: \"24\", label: \"24h\" }]} />\n      </header>\n      <TimePicker className=\"mt-3 rounded-none border-0 px-0 shadow-none\" lang={isZh ? \"zh\" : \"en\"}\n        hour12={format === \"12\"} step={15} value={local} onValueChange={(time) => setUtc(time - anchor)} />\n      <p className=\"mb-2 text-xs text-muted-foreground\">{isZh ? \"1 月 15 日，点击城市切换基准时区。\" : \"Jan 15. Choose a reference city.\"}</p>\n      {cities.map((city, index) => {\n        const n = local + city.offset * 60 - anchor;\n        const date = new Date(Date.UTC(2027, 0, 15, 0, n));\n        const display = date.toLocaleTimeString(isZh ? \"zh-CN\" : \"en-GB\", {\n          timeZone: \"UTC\", hour: \"2-digit\", minute: \"2-digit\", hour12: format === \"12\",\n        });\n        return (\n          <button type=\"button\" key={city.name} aria-pressed={index === base} onClick={() => setBase(index)}\n            className={cn(\"flex w-full cursor-pointer items-center gap-2 rounded-xl px-3 py-2.5 text-sm focus-visible:outline-ring\",\n              index === base ? \"bg-primary/10 font-medium text-primary\" : \"hover:bg-muted\")}>\n            {isZh ? city.zh : city.name}\n            <span className=\"ml-auto text-xs text-muted-foreground\">{n < 0 ? (isZh ? \"前一天\" : \"Previous day\") : n >= 1440 ? (isZh ? \"后一天\" : \"Next day\") : \"\"}</span>\n            <span className=\"tabular-nums\">{display}</span>\n          </button>\n        );\n      })}\n    </section>\n  );\n}\n",
+      "type": "registry:component",
+      "target": "@components/blocks/time-scrubber-01.tsx"
+    }
+  ],
+  "type": "registry:block"
+}

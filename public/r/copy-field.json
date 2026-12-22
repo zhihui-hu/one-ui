@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "copy-field",
+  "title": "Copy Field",
+  "description": "A read-only value with a clipboard button.",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://ui.huzhihui.com/r/use-clipboard.json",
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "components/ui/copy-field.tsx",
+      "content": "\"use client\";\n\nimport { useState, type ComponentProps, type ReactNode } from \"react\";\nimport { Check, Copy, TriangleAlert } from \"lucide-react\";\nimport { useClipboard } from \"@/lib/use-clipboard\";\nimport { cn } from \"@/lib/utils\";\n\nexport type CopyFieldProps = Omit<ComponentProps<\"div\">, \"lang\"> & {\n  value: string;\n  children?: ReactNode;\n  disabled?: boolean;\n  lang?: \"en\" | \"zh\";\n};\n\nexport function CopyField({ value, children, disabled, lang = \"en\", className, ...props }: CopyFieldProps) {\n  const { copied, copy } = useClipboard();\n  const [failed, setFailed] = useState(false);\n  const zh = lang === \"zh\";\n  const label = failed ? (zh ? \"复制失败，点击重试\" : \"Copy failed, retry\") :\n    copied ? (zh ? \"已复制\" : \"Copied\") : (zh ? \"复制\" : \"Copy\");\n  const Icon = failed ? TriangleAlert : copied ? Check : Copy;\n  return (\n    <div {...props} data-slot=\"copy-field\" data-copied={copied} lang={lang}\n      className={cn(\"flex w-full min-w-0 items-center gap-1 rounded-2xl border border-border bg-background py-1 pr-1 pl-3 text-sm text-foreground shadow-xs\", className)}>\n      <div className={cn(\"min-w-0 flex-1 truncate font-mono select-all motion-safe:transition-colors\", copied && \"text-emerald-600 dark:text-emerald-400\")}>{children ?? value}</div>\n      <button type=\"button\" disabled={disabled || !value} title={label} aria-label={label}\n        onClick={async () => { setFailed(!(await copy(value))); }}\n        className={cn(\"grid size-9 shrink-0 cursor-pointer place-content-center rounded-xl hover:bg-muted focus-visible:outline-ring disabled:cursor-default disabled:opacity-40 motion-safe:transition-transform motion-safe:active:scale-90\",\n          failed ? \"text-destructive\" : copied ? \"bg-emerald-500/10 text-emerald-600 dark:text-emerald-400\" : \"text-muted-foreground\")}>\n        <Icon aria-hidden className=\"size-4\" />\n      </button>\n      <span className=\"sr-only\" role=\"status\">{failed || copied ? label : \"\"}</span>\n    </div>\n  );\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

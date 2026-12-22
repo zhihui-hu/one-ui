@@ -11,6 +11,8 @@
     "analyzing": "Analyzing",
     "writing": "Writing",
     "done": "Done",
-    "workedFor": "Worked for {time}"
+    "workedFor": "Worked for {time}",
+    "executing": "Executing",
+    "waiting": "Waiting for approval"
   }
 }

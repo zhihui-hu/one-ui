@@ -4,14 +4,11 @@ import { Copy } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Highlight, type PrismTheme } from "prism-react-renderer";
 import React, {
-  useCallback,
-  useEffect,
   useMemo,
-  useRef,
-  useState,
   useSyncExternalStore,
 } from "react";
 
+import { useClipboard } from "@/lib/use-clipboard";
 import { cn } from "@/lib/utils";
 
 const TAP_SPRING = { type: "spring", stiffness: 500, damping: 30 } as const;
@@ -230,39 +227,7 @@ function CopyButton({
   floating?: boolean;
   labels: CodeBlockLabels;
 }) {
-  const [copied, setCopied] = useState(false);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(
-    () => () => {
-      if (timer.current) clearTimeout(timer.current);
-    },
-    [],
-  );
-
-  const copy = useCallback(async () => {
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(code);
-      } else {
-        // Fallback for non-secure contexts where the Clipboard API is unavailable.
-        const area = document.createElement("textarea");
-        area.value = code;
-        area.style.position = "fixed";
-        area.style.opacity = "0";
-        document.body.appendChild(area);
-        area.select();
-        document.execCommand("copy");
-        area.remove();
-      }
-    } catch {
-      return;
-    }
-    setCopied(true);
-    if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(() => setCopied(false), COPY_RESET_MS);
-  }, [code]);
-
+  const { copied, copy } = useClipboard(COPY_RESET_MS);
   const reduceMotion = useReducedMotion();
   const swap = reduceMotion
     ? {
@@ -281,7 +246,7 @@ function CopyButton({
       type="button"
       data-slot="code-block-copy"
       aria-label={copied ? labels.copied : labels.copy}
-      onClick={copy}
+      onClick={() => void copy(code)}
       whileTap={reduceMotion ? undefined : { scale: 0.9 }}
       transition={TAP_SPRING}
       className={cn(

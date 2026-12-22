@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useI18n } from "@/components/i18n/I18nProvider";
 import { FolderOpenIcon, ShieldCheckIcon } from "lucide-react";
 import {
   Avatar,
@@ -55,7 +56,7 @@ import {
 
 function Stage({ children }: { children: React.ReactNode }) {
   return (
-    <div className="grid h-full w-full place-items-center p-6">{children}</div>
+    <div className="grid size-full grid-cols-1 place-items-center p-3 md:p-6">{children}</div>
   );
 }
 
@@ -197,19 +198,19 @@ export const layoutDemos: Record<string, React.ComponentType> = {
   separator: function SeparatorDemo() {
     return (
       <Stage>
-        <div className="w-full max-w-xs">
+        <div className="@container w-full max-w-xs">
           <div className="space-y-1">
-            <h4 className="text-sm leading-none font-medium">One UI</h4>
+            <h4 className="font-runde text-base font-semibold">One UI</h4>
             <p className="text-sm text-muted-foreground">
               Composable base and motion components.
             </p>
           </div>
-          <Separator className="my-4" />
-          <div className="flex h-5 items-center gap-4 text-sm">
+          <Separator className="my-4 bg-foreground/20" />
+          <div className="flex h-5 items-center gap-2 text-xs @[16rem]:gap-4 @[16rem]:text-sm">
             <span>Docs</span>
-            <Separator orientation="vertical" />
+            <Separator orientation="vertical" className="bg-foreground/20" />
             <span>Components</span>
-            <Separator orientation="vertical" />
+            <Separator orientation="vertical" className="bg-foreground/20" />
             <span>Registry</span>
           </div>
         </div>
@@ -220,8 +221,8 @@ export const layoutDemos: Record<string, React.ComponentType> = {
   "scroll-area": function ScrollAreaDemo() {
     return (
       <Stage>
-        <ScrollArea className="h-56 w-52 rounded-md border border-border">
-          <div className="p-4">
+        <ScrollArea className="h-56 w-full max-w-52">
+          <div className="p-1">
             <h4 className="mb-3 text-sm leading-none font-medium">Releases</h4>
             {TAGS.map((tag) => (
               <React.Fragment key={tag}>
@@ -273,7 +274,7 @@ export const layoutDemos: Record<string, React.ComponentType> = {
   kbd: function KbdDemo() {
     return (
       <Stage>
-        <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
+        <div className="flex flex-wrap items-center justify-center gap-4 text-sm text-muted-foreground">
           <KbdGroup>
             <Kbd>⌘</Kbd>
             <Kbd>K</Kbd>
@@ -292,7 +293,7 @@ export const layoutDemos: Record<string, React.ComponentType> = {
   empty: function EmptyDemo() {
     return (
       <Stage>
-        <Empty className="max-w-sm border border-border">
+        <Empty className="w-full max-w-sm gap-4 p-0 md:p-0">
           <EmptyHeader>
             <EmptyMedia variant="icon">
               <FolderOpenIcon />
@@ -313,8 +314,8 @@ export const layoutDemos: Record<string, React.ComponentType> = {
   item: function ItemDemo() {
     return (
       <Stage>
-        <ItemGroup className="w-full max-w-md rounded-lg border border-border">
-          <Item>
+        <ItemGroup className="w-full max-w-md">
+          <Item className="px-0 pt-0">
             <ItemMedia variant="icon">
               <ShieldCheckIcon />
             </ItemMedia>
@@ -331,7 +332,7 @@ export const layoutDemos: Record<string, React.ComponentType> = {
             </ItemActions>
           </Item>
           <ItemSeparator />
-          <Item>
+          <Item className="px-0 pb-0">
             <ItemContent>
               <ItemTitle>Recovery codes</ItemTitle>
               <ItemDescription>
@@ -350,14 +351,39 @@ export const layoutDemos: Record<string, React.ComponentType> = {
   },
 
   skeleton: function SkeletonDemo() {
+    const { lang } = useI18n();
+    const zh = lang === "zh";
+    const [loading, setLoading] = React.useState(true);
     return (
       <Stage>
-        <div className="flex items-center gap-4">
-          <Skeleton className="size-12 rounded-full" />
-          <div className="space-y-2">
-            <Skeleton className="h-4 w-48" />
-            <Skeleton className="h-4 w-36" />
-          </div>
+        <div className="flex w-full max-w-64 flex-col gap-5">
+          <Skeleton
+            loading={loading}
+            fallback={
+              <div className="flex items-center gap-3">
+                <Skeleton className="size-12 shrink-0 rounded-full bg-foreground/15" />
+                <div className="min-w-0 flex-1 space-y-2">
+                  <Skeleton className="h-4 w-4/5 bg-foreground/15" />
+                  <Skeleton className="h-3 w-3/5 bg-foreground/15" />
+                </div>
+              </div>
+            }
+          >
+            <div className="flex items-center gap-3">
+              <span className="grid size-12 shrink-0 place-items-center rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-300">
+                <FolderOpenIcon aria-hidden className="size-5" />
+              </span>
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold">{zh ? "设计资源" : "Design assets"}</p>
+                <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                  {zh ? "18 个文件 · 刚刚更新" : "18 files · Updated just now"}
+                </p>
+              </div>
+            </div>
+          </Skeleton>
+          <Button type="button" size="sm" variant="outline" onClick={() => setLoading(!loading)}>
+            {loading ? (zh ? "显示内容" : "Reveal content") : (zh ? "显示骨架屏" : "Show skeleton")}
+          </Button>
         </div>
       </Stage>
     );

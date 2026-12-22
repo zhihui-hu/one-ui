@@ -1,20 +1,28 @@
 import {
+  BookOpenText,
   CheckCircle2,
   Compass,
   CreditCard,
   Folder,
   LayoutDashboard,
+  Headphones,
   LayoutGrid,
+  Megaphone,
   MessageSquare,
   MousePointerClick,
+  PanelsTopLeft,
   Play,
   Settings,
   ShieldCheck,
   ShoppingBag,
   SlidersHorizontal,
   Sparkles,
+  Workflow,
   type LucideIcon,
 } from "lucide-react";
+import { BLOCKS, type Block, type BlockCategorySlug } from "./blocks";
+
+export type { BlockCategorySlug } from "./blocks";
 
 export type DocsModule = "components" | "blocks" | "icons";
 
@@ -28,143 +36,44 @@ export function resolveDocsModule(pathname: string): DocsModule {
   return "components";
 }
 
-export type BlockCategorySlug =
-  | "auth"
-  | "dashboard"
-  | "pricing"
-  | "settings"
-  | "ai";
-
 export type BlockCategoryMeta = {
   slug: BlockCategorySlug;
   href: string;
   label: { en: string; zh: string };
   Icon: LucideIcon;
   count: number;
+  items: readonly Block[];
 };
 
-export const BLOCK_CATEGORIES: readonly BlockCategoryMeta[] = [
-  {
-    slug: "auth",
-    href: "/blocks/auth",
-    label: { en: "Authentication", zh: "认证与登录" },
-    Icon: ShieldCheck,
-    count: 2,
-  },
-  {
-    slug: "dashboard",
-    href: "/blocks/dashboard",
-    label: { en: "Dashboard", zh: "仪表盘与用量" },
-    Icon: LayoutDashboard,
-    count: 3,
-  },
-  {
-    slug: "pricing",
-    href: "/blocks/pricing",
-    label: { en: "Pricing", zh: "定价与套餐" },
-    Icon: CreditCard,
-    count: 3,
-  },
-  {
-    slug: "settings",
-    href: "/blocks/settings",
-    label: { en: "Settings", zh: "设置与偏好" },
-    Icon: SlidersHorizontal,
-    count: 2,
-  },
-  {
-    slug: "ai",
-    href: "/blocks/ai",
-    label: { en: "AI & Chat", zh: "AI 对话" },
-    Icon: Sparkles,
-    count: 2,
-  },
-];
+const groups = {
+  interactive: { label: { en: "Interactive showcase", zh: "交互动效展示" }, Icon: MousePointerClick },
+  ai: { label: { en: "AI chat & models", zh: "AI 对话与模型" }, Icon: Sparkles },
+  media: { label: { en: "Audio & presence", zh: "音频与协作" }, Icon: Headphones },
+  knowledge: { label: { en: "Research & writing", zh: "知识检索与写作" }, Icon: BookOpenText },
+  agent: { label: { en: "Agent workflows", zh: "Agent 任务与审批" }, Icon: Workflow },
+  layout: { label: { en: "Workspace navigation", zh: "工作区导航" }, Icon: PanelsTopLeft },
+  dashboard: { label: { en: "Analytics", zh: "数据看板" }, Icon: LayoutDashboard },
+  auth: { label: { en: "Sign-in & sign-up", zh: "登录与注册" }, Icon: ShieldCheck },
+  management: { label: { en: "Teams & billing", zh: "团队与账单" }, Icon: CreditCard },
+  settings: { label: { en: "Settings & preferences", zh: "设置与偏好" }, Icon: SlidersHorizontal },
+  pricing: { label: { en: "Marketing & pricing", zh: "产品展示与定价" }, Icon: Megaphone },
+} satisfies Record<BlockCategorySlug, Pick<BlockCategoryMeta, "label" | "Icon">>;
 
-export type BlockNavItem = {
-  id: string;
-  category: BlockCategorySlug;
-  href: string;
-  label: { en: string; zh: string };
-};
+export const BLOCK_CATEGORIES: readonly BlockCategoryMeta[] = (
+  Object.keys(groups) as BlockCategorySlug[]
+).map((slug) => {
+  const items = BLOCKS.filter((item) => item.category === slug);
+  return { slug, ...groups[slug], href: `/blocks/${slug}`, count: items.length, items };
+});
 
-export const BLOCK_NAV_ITEMS: readonly BlockNavItem[] = [
-  {
-    id: "login-01",
-    category: "auth",
-    href: "/blocks/auth#login-01",
-    label: { en: "Sign In Card", zh: "登录卡片" },
-  },
-  {
-    id: "signup-01",
-    category: "auth",
-    href: "/blocks/auth#signup-01",
-    label: { en: "Sign Up & Verify", zh: "注册与验证" },
-  },
-  {
-    id: "dashboard-01",
-    category: "dashboard",
-    href: "/blocks/dashboard#dashboard-01",
-    label: { en: "Dashboard KPI", zh: "仪表盘指标" },
-  },
-  {
-    id: "billing-01",
-    category: "dashboard",
-    href: "/blocks/dashboard#billing-01",
-    label: { en: "Usage & Billing", zh: "用量与账单" },
-  },
-  {
-    id: "team-01",
-    category: "dashboard",
-    href: "/blocks/dashboard#team-01",
-    label: { en: "Team & Roles", zh: "团队与角色" },
-  },
-  {
-    id: "hero-01",
-    category: "pricing",
-    href: "/blocks/pricing#hero-01",
-    label: { en: "Product Hero", zh: "产品主视觉" },
-  },
-  {
-    id: "pricing-01",
-    category: "pricing",
-    href: "/blocks/pricing#pricing-01",
-    label: { en: "Pricing Plans", zh: "定价方案" },
-  },
-  {
-    id: "faq-01",
-    category: "pricing",
-    href: "/blocks/pricing#faq-01",
-    label: { en: "Interactive FAQ", zh: "常见问题" },
-  },
-  {
-    id: "settings-01",
-    category: "settings",
-    href: "/blocks/settings#settings-01",
-    label: { en: "Workspace Settings", zh: "工作区设置" },
-  },
-  {
-    id: "appearance-01",
-    category: "settings",
-    href: "/blocks/settings#appearance-01",
-    label: { en: "Appearance Controls", zh: "外观与显示" },
-  },
-  {
-    id: "ai-chat-01",
-    category: "ai",
-    href: "/blocks/ai#ai-chat-01",
-    label: { en: "AI Assistant", zh: "AI 对话助手" },
-  },
-  {
-    id: "ai-workflow-01",
-    category: "ai",
-    href: "/blocks/ai#ai-workflow-01",
-    label: { en: "AI Agent Pipeline", zh: "AI 任务流水线" },
-  },
-];
+export type BlockNavItem = Pick<Block, "id" | "category" | "href" | "label">;
+
+export const BLOCK_NAV_ITEMS: readonly BlockNavItem[] = BLOCK_CATEGORIES.flatMap(
+  (group) => group.items,
+);
 
 export function isBlockCategory(value: string): value is BlockCategorySlug {
-  return BLOCK_CATEGORIES.some((item) => item.slug === value);
+  return BLOCK_CATEGORIES.some((group) => group.slug === value);
 }
 
 export type IconCategorySlug =

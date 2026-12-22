@@ -19,6 +19,7 @@ import {
   type Spring,
 } from "@/components/liquid-glass/controls/glass/physics";
 import { useGlassCanvas } from "@/components/liquid-glass/controls/glass/useGlassCanvas";
+import { createTickFeedback } from "@/lib/sounds";
 import { cn } from "@/lib/utils";
 
 const TRACK = 32;
@@ -69,6 +70,79 @@ function quantize(rawFraction: number, min: number, max: number, step: number | 
   return Math.min(max, Math.max(min, stepped));
 }
 
+function useSliderTrack(
+  value: number, min: number, max: number, step: number | "any",
+  continuous: boolean, onValueChange: (next: number) => void, dir: string | undefined, reduced: boolean,
+) {
+  const trackRef = useRef<HTMLDivElement>(null);
+  const dragRef = useRef<Drag | null>(null);
+  const [{ width, rtl }, setTrackSize] = useState({ width: 0, rtl: false });
+  const [tick] = useState(() => createTickFeedback());
+  const [draftValue, setDraftValue] = useState<number | null>(null);
+  const [overshoot, setOvershoot] = useState(0);
+
+  const displayValue = draftValue ?? value;
+  const fraction = max > min ? saturate((displayValue - min) / (max - min)) : 0;
+
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track) return;
+    const measure = () => {
+      setTrackSize({
+        width: track.clientWidth,
+        rtl: getComputedStyle(track).direction === "rtl",
+      });
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(track);
+    return () => observer.disconnect();
+  }, [dir]);
+
+  function localFraction(event: PointerEvent<HTMLInputElement>) {
+    const rect = event.currentTarget.getBoundingClientRect();
+    if (!rect.width) return 0;
+    return rtl
+      ? (rect.right - event.clientX) / rect.width
+      : (event.clientX - rect.left) / rect.width;
+  }
+
+  function updateFromFraction(nextRaw: number) {
+    const nextValue = quantize(nextRaw, min, max, step);
+    const ratio = max > min ? saturate((nextValue - min) / (max - min)) : 0;
+    if (nextValue !== displayValue) tick(step === "any" ? Math.round(ratio * 48) : nextValue, 0.85 + ratio * 0.55);
+    if (dragRef.current) dragRef.current.latest = nextValue;
+    if (continuous) {
+      onValueChange(nextValue);
+    } else {
+      setDraftValue(nextValue);
+    }
+  }
+
+  function release(event: PointerEvent<HTMLInputElement>, cancelled = false) {
+    const drag = dragRef.current;
+    if (drag?.id !== event.pointerId) return;
+    if (cancelled) {
+      if (continuous && !drag.moved) onValueChange(drag.before);
+    } else if (!continuous) {
+      onValueChange(drag.latest);
+    }
+    dragRef.current = null;
+    setDraftValue(null);
+    setOvershoot(0);
+    return true;
+  }
+
+  const damped = reduced ? 0 : rubberBand(overshoot);
+  const rubberX = damped * 6 * (rtl ? -1 : 1);
+  const rubberScaleX = 1 + Math.abs(damped) * 0.035;
+  const rubberScaleY = 1 - Math.abs(damped) * 0.06;
+  return {
+    trackRef, dragRef, width, rtl, displayValue, fraction, overshoot, setOvershoot,
+    rubberX, rubberScaleX, rubberScaleY, localFraction, updateFromFraction, finish: release,
+  };
+}
+
 export function GlassSlider(props: GlassSliderProps) {
   if (props.variant === "thumbless") {
     return <ThumblessGlassSlider {...props} />;
@@ -100,13 +174,10 @@ function DefaultGlassSlider({
 }: GlassSliderProps) {
   const inputId = useId();
   const reduced = useReducedMotion() ?? false;
-  const trackRef = useRef<HTMLDivElement>(null);
-  const [{ width, rtl }, setTrackSize] = useState({ width: 0, rtl: false });
-  const [draftValue, setDraftValue] = useState<number | null>(null);
-  const [overshoot, setOvershoot] = useState(0);
-
-  const displayValue = draftValue ?? value;
-  const fraction = max > min ? saturate((displayValue - min) / (max - min)) : 0;
+  const {
+    trackRef, dragRef, width, rtl, displayValue, fraction, overshoot, setOvershoot,
+    rubberX, rubberScaleX, rubberScaleY, localFraction, updateFromFraction, finish,
+  } = useSliderTrack(value, min, max, step, continuous, onValueChange, dir, reduced);
   const thumbInset = Math.min(width / 2, (REST.w * UNIT) / 2);
   const thumbPosition = Math.max(
     thumbInset,
@@ -119,23 +190,6 @@ function DefaultGlassSlider({
     stretch: 0,
     pressed: false,
   });
-  const dragRef = useRef<Drag | null>(null);
-
-  useEffect(() => {
-    const track = trackRef.current;
-    if (!track) return;
-    const measure = () => {
-      setTrackSize({
-        width: track.clientWidth,
-        rtl: getComputedStyle(track).direction === "rtl",
-      });
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(track);
-    return () => observer.disconnect();
-  }, [dir]);
-
   function glassCenter() {
     const state = glassMotion.current;
     const lens = pressedLens(state.press.x, REST, LENS, 1);
@@ -200,42 +254,11 @@ function DefaultGlassSlider({
     },
   });
 
-  function updateFromFraction(nextRaw: number) {
-    const nextValue = quantize(nextRaw, min, max, step);
-    if (dragRef.current) dragRef.current.latest = nextValue;
-    if (continuous) {
-      onValueChange(nextValue);
-    } else {
-      setDraftValue(nextValue);
-    }
-  }
-
-  function localFraction(event: PointerEvent<HTMLInputElement>) {
-    const rect = event.currentTarget.getBoundingClientRect();
-    return rtl
-      ? (rect.right - event.clientX) / rect.width
-      : (event.clientX - rect.left) / rect.width;
-  }
-
   function release(event: PointerEvent<HTMLInputElement>, cancelled = false) {
-    const drag = dragRef.current;
-    if (drag?.id !== event.pointerId) return;
-    if (cancelled) {
-      if (continuous && !drag.moved) onValueChange(drag.before);
-    } else if (!continuous) {
-      onValueChange(drag.latest);
-    }
-    dragRef.current = null;
-    setDraftValue(null);
-    setOvershoot(0);
+    if (!finish(event, cancelled)) return;
     glassMotion.current.pressed = false;
     invalidate();
   }
-
-  const damped = reduced ? 0 : rubberBand(overshoot);
-  const rubberX = damped * 6 * (rtl ? -1 : 1);
-  const rubberScaleX = 1 + Math.abs(damped) * 0.035;
-  const rubberScaleY = 1 - Math.abs(damped) * 0.06;
 
   return (
     <div
@@ -383,67 +406,14 @@ function ThumblessGlassSlider({
 }: GlassSliderProps) {
   const inputId = useId();
   const reduced = useReducedMotion() ?? false;
-  const trackRef = useRef<HTMLDivElement>(null);
-  const dragRef = useRef<Drag | null>(null);
-  const [{ width, rtl }, setTrackSize] = useState({ width: 0, rtl: false });
+  const {
+    trackRef, dragRef, width, rtl, displayValue, fraction, overshoot, setOvershoot,
+    rubberX, rubberScaleX, rubberScaleY, localFraction, updateFromFraction, finish,
+  } = useSliderTrack(value, min, max, step, continuous, onValueChange, dir, reduced);
   const [pressed, setPressed] = useState(false);
-  const [draftValue, setDraftValue] = useState<number | null>(null);
-  const [overshoot, setOvershoot] = useState(0);
-
-  const displayValue = draftValue ?? value;
-  const fraction = max > min ? saturate((displayValue - min) / (max - min)) : 0;
-
-  useEffect(() => {
-    const track = trackRef.current;
-    if (!track) return;
-    const measure = () => {
-      setTrackSize({
-        width: track.clientWidth,
-        rtl: getComputedStyle(track).direction === "rtl",
-      });
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(track);
-    return () => observer.disconnect();
-  }, [dir]);
-
-  function localFraction(event: PointerEvent<HTMLInputElement>) {
-    const rect = event.currentTarget.getBoundingClientRect();
-    if (!rect.width) return 0;
-    return rtl
-      ? (rect.right - event.clientX) / rect.width
-      : (event.clientX - rect.left) / rect.width;
-  }
-
-  function updateFromFraction(nextRaw: number) {
-    const nextValue = quantize(nextRaw, min, max, step);
-    if (dragRef.current) dragRef.current.latest = nextValue;
-    if (continuous) {
-      onValueChange(nextValue);
-    } else {
-      setDraftValue(nextValue);
-    }
-  }
-
   function release(event: PointerEvent<HTMLInputElement>, cancelled = false) {
-    const drag = dragRef.current;
-    if (drag?.id !== event.pointerId) return;
-    if (cancelled) {
-      if (continuous && !drag.moved) onValueChange(drag.before);
-    } else if (!continuous) {
-      onValueChange(drag.latest);
-    }
-    dragRef.current = null;
-    setDraftValue(null);
-    setPressed(false);
-    setOvershoot(0);
+    if (finish(event, cancelled)) setPressed(false);
   }
-
-  const damped = reduced ? 0 : rubberBand(overshoot);
-  const rubberX = damped * 6 * (rtl ? -1 : 1);
-  const rubberScaleX = 1 + Math.abs(damped) * 0.035;
-  const rubberScaleY = 1 - Math.abs(damped) * 0.06;
   const active = pressed && !disabled;
 
   return (

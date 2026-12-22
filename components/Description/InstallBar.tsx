@@ -17,6 +17,7 @@ import {
 import { cn } from "@/lib/utils";
 import CopyButton from "../CopyButton";
 import { useI18n } from "@/components/i18n/I18nProvider";
+import { playSound } from "@/lib/sounds";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -45,7 +46,7 @@ const contentVariants: Variants = {
   },
 };
 
-export default function InstallBar({ item }: { item: ComponentItem }) {
+export default function InstallBar({ item }: { item: Pick<ComponentItem, "registry"> }) {
   const { m } = useI18n();
   const reduceMotion = useReducedMotion();
   const [open, setOpen] = useState(false);
@@ -83,7 +84,7 @@ export default function InstallBar({ item }: { item: ComponentItem }) {
   const command = installCommand(item, pm);
   if (!command) return null;
 
-  const suffix = `/${item.registry}`;
+  const suffix = `/${item.registry}.json`;
   const prefix = command.slice(0, -suffix.length);
 
   const instant = { duration: 0 };
@@ -103,15 +104,13 @@ export default function InstallBar({ item }: { item: ComponentItem }) {
       : { duration: 0.1, ease: "easeIn" as const };
 
   const toggle = () => {
+    playSound(open ? "close" : "pop", { volume: 0.6 });
     setMenuOpen(false);
     setOpen((v) => !v);
   };
 
   return (
-    <div
-      ref={ref}
-      className="flex items-center rounded-l-2xl border border-r-0 border-black/[0.06] bg-muted p-2 shadow-sm dark:border-transparent dark:border-apple"
-    >
+    <div ref={ref} className="flex items-center">
       <motion.button
         layout={reduceMotion ? false : "size"}
         type="button"
@@ -121,7 +120,7 @@ export default function InstallBar({ item }: { item: ComponentItem }) {
         transition={{
           layout: { duration: 0.24, ease: EASE, delay: open ? 0 : 0.1 },
         }}
-        className="flex h-7 shrink-0 cursor-pointer items-center justify-center rounded-[calc(10px*var(--corner-scale))] bg-popover px-2.5 text-xs font-medium"
+        className="flex h-7.5 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-black/[0.05] px-2.5 text-xs font-medium text-foreground transition-colors hover:bg-black/[0.09] dark:bg-white/[0.08] dark:hover:bg-white/[0.13]"
       >
         {/* an invisible copy of the active label sizes the pill, so layout can animate the width while both labels crossfade in place */}
         <span aria-hidden className="grid place-items-center">
@@ -164,7 +163,7 @@ export default function InstallBar({ item }: { item: ComponentItem }) {
           >
             <motion.div
               variants={reduceMotion ? undefined : contentVariants}
-              className="flex w-max items-center gap-3 whitespace-nowrap pl-2 pr-1"
+              className="flex w-max items-center gap-2.5 whitespace-nowrap pl-1.5 pr-0.5"
             >
               <div className="relative">
                 <button
@@ -172,7 +171,7 @@ export default function InstallBar({ item }: { item: ComponentItem }) {
                   onClick={() => setMenuOpen((v) => !v)}
                   aria-expanded={menuOpen}
                   aria-label={m.docs.install.changePm}
-                  className="flex h-7 cursor-pointer items-center gap-1.5 rounded-[calc(10px*var(--corner-scale))] bg-popover px-2.5 text-xs font-medium"
+                  className="flex h-7.5 cursor-pointer items-center gap-1.5 rounded-xl bg-black/[0.05] px-2.5 text-xs font-medium text-foreground transition-colors hover:bg-black/[0.09] dark:bg-white/[0.08] dark:hover:bg-white/[0.13]"
                 >
                   {pm}
                   <ChevronsUpDown className="size-3 opacity-45" />
@@ -185,13 +184,14 @@ export default function InstallBar({ item }: { item: ComponentItem }) {
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -4 }}
                       transition={{ duration: 0.12, ease: "easeOut" }}
-                      className="absolute left-0 top-full z-50 mt-1.5 rounded-lg bg-popover p-1 shadow-lg"
+                      className="absolute left-0 top-full z-50 mt-2 rounded-xl border border-black/[0.08] bg-popover p-1 shadow-lg dark:border-white/[0.1]"
                     >
                       {PACKAGE_MANAGERS.map((manager) => (
                         <li key={manager}>
                           <button
                             type="button"
                             onClick={() => {
+                              playSound("softTap", { volume: 0.65 });
                               setPm(manager);
                               setMenuOpen(false);
                             }}
@@ -213,7 +213,7 @@ export default function InstallBar({ item }: { item: ComponentItem }) {
 
               <span aria-hidden className="h-4 w-px bg-foreground/12" />
 
-              <code className="max-w-[34vw] truncate font-mono text-xs tracking-tight text-foreground/45">
+              <code className="max-w-[34vw] truncate font-mono text-xs text-foreground/65">
                 {prefix}
                 <span className="font-semibold text-foreground">{suffix}</span>
               </code>
@@ -222,6 +222,7 @@ export default function InstallBar({ item }: { item: ComponentItem }) {
                 value={command}
                 label={m.common.copyCommand}
                 title=""
+                className="size-7.5 rounded-xl text-muted-foreground hover:bg-black/[0.06] hover:text-foreground dark:hover:bg-white/[0.1]"
               />
             </motion.div>
           </motion.div>

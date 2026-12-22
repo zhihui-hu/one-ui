@@ -18,6 +18,7 @@
   },
   "attach": "Attach a file",
   "search": "Search the web",
+  "automation": "Automation",
   "status": {
     "thinking": "Thinking",
     "thinkingDeeply": "Thinking deeply",

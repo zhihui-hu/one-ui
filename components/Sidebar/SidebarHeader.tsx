@@ -33,7 +33,7 @@ export default function SidebarHeader({
             </span>
             {version !== "unknown" && (
               <span
-                className="truncate font-mono text-[10px] leading-tight text-sidebar-foreground/65"
+                className="truncate font-mono text-xs leading-tight text-sidebar-foreground/65"
                 title={version}
               >
                 {version}

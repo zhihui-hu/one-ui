@@ -215,7 +215,8 @@
       "position": "Where the stack sits. Toaster also accepts Sonner props like expand, visibleToasts, offset, duration and hotkey.",
       "ripple": "Plays a Liquid Glass ripple for newly arriving toasts when WebGL2 is available. Set to false to turn it off. Reduced motion disables the ripple.",
       "gap": "On Toaster, the space in pixels between expanded toasts.",
-      "labels": "Set on Toaster. Overrides the accessible label of every toast's close button."
+      "labels": "Set on Toaster. Overrides the accessible label of every toast's close button.",
+      "swipeDirections": "Directions that dismiss a toast. Includes horizontal swipes and the nearest vertical edge by default."
     },
     "credits": [
       "Built on Sonner by Emil Kowalski",
@@ -334,12 +335,14 @@
   "deletebutton": {
     "name": "Delete button",
     "description": "A delete button that asks for confirmation in place, no dialog needed.",
-    "interaction": "Click the bin to lift its lid open. A panel slides out with a check to confirm and a cross to back out. Escape backs out too. Confirming draws a check where the bin was, backing out settles the bin in place.",
+    "interaction": "Open the bin and confirm or cancel. A pending operation shows its status. Retry a failed action or undo a completed deletion when available.",
     "props": {
-      "onConfirm": "Called when the check is pressed.",
+      "onConfirm": "Runs on confirmation. Rejected promises show a retry action.",
       "onCancel": "Called when the panel closes without deleting, from the cross, the bin, or Escape.",
       "className": "Extra classes merged onto the root element.",
-      "labels": "Overrides the button labels and the status announced after a choice."
+      "labels": "Overrides the button labels and the status announced after a choice.",
+      "onUndo": "Restore the deleted item. Providing this action exposes Undo.",
+      "undoDuration": "How long Undo stays available, in milliseconds."
     }
   },
   "animatedcounter": {
@@ -452,9 +455,9 @@
   "aistatus": {
     "name": "Inline AI Status",
     "description": "An inline status that shows what an AI is doing, from thinking and researching to writing and done.",
-    "interaction": "Press Replay to watch a reply go from thinking to done. Each state brings its own animated icon and a shimmering label, and the answer appears once it finishes.",
+    "interaction": "Replay the sequence to see research, approval, execution and completion appear in place.",
     "props": {
-      "state": "A built-in state or any key from states.",
+      "state": "Current phase, including executing and waiting for approval. Custom names are supported.",
       "states": "Adds custom states or overrides built-in ones, each with a label, icon, and active flag.",
       "label": "Replaces the text for the current state.",
       "icon": "Replaces the icon for the current state.",
@@ -469,7 +472,7 @@
   "promptbox": {
     "name": "AI Prompt Box",
     "description": "A chat input where how long you hold send sets how hard the AI thinks.",
-    "interaction": "Type a prompt and tap send or press Enter to send it. Hold either one instead to charge it: the button fills with color and the bars light up as it climbs from Quick to Think to Think deeply. Letting go sends at that level. Press Escape or drag off the button to cancel a charge. When you send, the words rise out of the box.",
+    "interaction": "Type a prompt or open Automation to append an instruction to your draft. Tap Send or press Enter to send. Hold either to move from Quick to Think to Think deeply. Release to send, or press Escape or drag off the button to cancel.",
     "props": {
       "onSubmit": "Called on send with the trimmed prompt and the effort it was charged to. A tap sends at the first effort.",
       "efforts": "The levels a hold climbs through, each an id, a label, and an optional hex color. Each level takes 650ms; pass one level to turn charging off.",
@@ -485,7 +488,9 @@
       "inputRef": "A ref to the textarea, for focusing it after a send or on page load.",
       "inputProps": "Extra props for the textarea, like name, id, autoFocus, or maxLength. Its key and blur handlers run before the box's own; call preventDefault in onKeyDown to stop Enter from sending.",
       "className": "Extra classes merged onto the root element (data-slot=\"prompt-box\", with data-status). The width defaults to 560px, and the text grows to 192px before it scrolls.",
-      "labels": "Overrides the accessible names of the send button while idle and while streaming."
+      "labels": "Overrides the accessible names of the send button while idle and while streaming.",
+      "attachments": "Content above the prompt, such as a list of selected files.",
+      "onVoice": "Show a microphone when the prompt is empty and handle its activation."
     }
   },
   "streamingresponse": {
@@ -664,11 +669,13 @@
     "interaction": "Click an option, drag the lens, or use the arrow keys to change the selection.",
     "props": {
       "aria-label": "The accessible name of the control.",
-      "options": "Choices with values, labels, and optional icons.",
+      "role": "Use tablist to switch content panels and radiogroup for a single choice.",
+      "options": "Each option has a value, label and optional icon. Use id and aria-controls to link a tab to its panel.",
       "value": "The selected value. Pass null to clear it.",
       "onValueChange": "Receives the next selected value.",
       "name": "Submits the selected value under this name.",
-      "size": "The height and spacing of each segment."
+      "size": "The height and spacing of each segment.",
+      "sound": "Play one cue when the selected tab changes. Disable this when a parent handles feedback."
     },
     "credits": [
       "Glass Lens from Liquid Glass UI by Bilal Abdullah Gürşen (MIT)."
@@ -677,7 +684,7 @@
   "glass-slider": {
     "name": "Glass Slider",
     "description": "A numeric slider with a glass thumb.",
-    "interaction": "Hold the thumb to open it into clear glass. Drag it, click the track, or use the arrow keys to change the value.",
+    "interaction": "Drag the glass thumb to adjust brightness or press the expanding track to change volume. Click the track or use the arrow keys for finer control.",
     "props": {
       "value": "The current numeric value.",
       "onValueChange": "Receives the updated number.",
@@ -720,7 +727,8 @@
     "interaction": "Displays the user image when loaded, or falls back to initials. Supports sizes, status badges, and stacked groups.",
     "props": {
       "size": "Diameter preset for the avatar.",
-      "className": "Extra classes merged onto the root element."
+      "className": "Extra classes merged onto the root element.",
+      "hint": "Name shown when hovering or focusing the avatar."
     }
   },
   "badge": {
@@ -817,21 +825,21 @@
   },
   "field": {
     "name": "Field",
-    "description": "Composable form field primitives including Label, descriptions, groups, and error messages.",
-    "interaction": "Arrange form fields vertically, horizontally, or responsively inside a FieldGroup or FieldSet.",
+    "description": "Text inputs and input groups with optional React Hook Form and Zod validation.",
+    "interaction": "Use sample data in Validation to try the registration form. Leave a field to check it. Switch to Inputs to type an email or clear a search.",
     "props": {
-      "orientation": "Layout direction of the label and control.",
-      "errors": "Error list rendered by FieldError."
-    }
-  },
-  "input": {
-    "name": "Input",
-    "description": "A styled text input field with InputGroup addon and button composition.",
-    "interaction": "Type text or attach a file. Shows focus rings on keyboard focus and error borders when aria-invalid is set.",
-    "props": {
-      "type": "Native HTML input type.",
-      "placeholder": "Placeholder text shown when empty.",
-      "disabled": "Disables editing and dims the control."
+      "control": "Pass the control returned by useForm, or wrap FormField in FormProvider.",
+      "name": "FormField path in your form values, including nested fields.",
+      "label": "Label linked to the control.",
+      "description": "Optional help text announced with the control.",
+      "render": "Receives field and fieldState. Spread field onto an input. For a checkbox, map value to checked and onChange to onCheckedChange.",
+      "rules": "React Hook Form registration options. Use deps to revalidate related fields, and define validation in your Zod schema.",
+      "id": "Optional control ID. FormField generates a unique ID when omitted.",
+      "disabled": "Disable the controlled field.",
+      "orientation": "Layout for Field and FormField. Use horizontal for a checkbox or responsive inside FieldGroup.",
+      "errors": "FieldError displays distinct, non-empty messages. FormField forwards validation errors automatically.",
+      "type": "Native Input type, such as text or email.",
+      "placeholder": "Text shown when the Input is empty."
     }
   },
   "item": {
@@ -924,22 +932,12 @@
   "skeleton": {
     "name": "Skeleton",
     "description": "A pulsing placeholder block shown while content is loading.",
-    "interaction": "Size and shape the block with utility classes to mirror the incoming layout.",
+    "interaction": "Size the placeholder to match the layout. Switch to the finished content without moving the surrounding elements.",
     "props": {
-      "className": "Width, height, and radius classes for the placeholder."
-    }
-  },
-  "slider": {
-    "name": "Slider",
-    "description": "An input control for selecting a numeric value or range along a track.",
-    "interaction": "Click or drag along the track, or focus a thumb and use arrow, Home, End, or Page keys.",
-    "props": {
-      "value": "Controlled array of thumb values.",
-      "defaultValue": "Initial values for uncontrolled usage.",
-      "onValueChange": "Called whenever any thumb moves.",
-      "min": "Minimum allowed value.",
-      "max": "Maximum allowed value.",
-      "step": "Step increment between values."
+      "className": "Width, height, and radius classes for the placeholder.",
+      "loading": "Show the placeholder while loading and reveal the content when ready.",
+      "fallback": "Optional placeholder shown in the same space as the content.",
+      "children": "Content to reveal once loading finishes."
     }
   },
   "spinner": {
@@ -952,14 +950,30 @@
   },
   "switch": {
     "name": "Switch",
-    "description": "A toggle control that switches a binary setting on or off.",
-    "interaction": "Click or press Space to toggle between on and off states.",
+    "description": "A two-state switch with a frosted glass knob.",
+    "interaction": "Click or press Space to toggle. Hold to expand the knob into a clear lens. Drag or flick it to either side.",
     "props": {
-      "checked": "Controlled on/off state.",
-      "defaultChecked": "Initial state for uncontrolled usage.",
-      "onCheckedChange": "Called when the switch state changes.",
-      "size": "Track and thumb size preset."
-    }
+      "checked": "The controlled state.",
+      "defaultChecked": "The initial state when uncontrolled.",
+      "onCheckedChange": "Receives the new boolean state.",
+      "onChange": "Liquid Glass callback used when onCheckedChange is omitted.",
+      "size": "Sets the track and knob size. The legacy default size matches md.",
+      "label": "Clickable text associated with the switch.",
+      "description": "Supporting text below the label.",
+      "labelSide": "Places the label to the left or right of the switch.",
+      "color": "The active track color. Accepts hex, RGB or a named color. Defaults to blue.",
+      "theme": "Overrides the page theme.",
+      "name": "The field name submitted when the switch is on.",
+      "value": "The value submitted with the field.",
+      "disabled": "Prevents interaction and excludes the field from submission.",
+      "lensScale": "The pressed lens size relative to the resting knob.",
+      "refraction": "How strongly the lens bends the track.",
+      "knobBounce": "How much the knob bounces as it settles.",
+      "sound": "Use the default pair, mechanical, glass or bubble tones, or pass false to mute this switch."
+    },
+    "credits": [
+      "Glass rendering and gestures adapted from Liquid Glass UI by Bilal Abdullah Gürşen, licensed under MIT."
+    ]
   },
   "table": {
     "name": "Table",
@@ -967,17 +981,6 @@
     "interaction": "Hover rows for subtle highlight and scroll horizontally on narrow viewports.",
     "props": {
       "className": "Extra classes merged onto the table element."
-    }
-  },
-  "tabs": {
-    "name": "Tabs",
-    "description": "A set of layered content panels displayed one at a time via tab triggers.",
-    "interaction": "Click any tab or navigate between tabs with Left, Right, Home, and End keys.",
-    "props": {
-      "value": "Controlled active tab value.",
-      "defaultValue": "Initial active tab value for uncontrolled usage.",
-      "onValueChange": "Called when the active tab changes.",
-      "variant": "Visual style on TabsList."
     }
   },
   "textarea": {
@@ -1004,23 +1007,11 @@
   "tooltip": {
     "name": "Tooltip",
     "description": "A compact popup that displays helpful text when hovering or focusing an element.",
-    "interaction": "Hover or focus the trigger to reveal the tooltip on any side.",
+    "interaction": "Hover or focus a trigger. Move between buttons to slide the hint across the group. Press Escape to dismiss.",
     "props": {
       "delayDuration": "Delay in milliseconds before showing the tooltip.",
-      "side": "Placement on TooltipContent relative to the trigger."
-    }
-  },
-  "glass-switch": {
-    "name": "Glass Switch",
-    "description": "A toggle switch with a refractive glass thumb that lifts and tracks horizontal drags.",
-    "interaction": "Click to toggle, or press and hold to swell the thumb into clear glass and drag it across the track.",
-    "props": {
-      "checked": "Controlled checked state.",
-      "defaultChecked": "Initial checked state when uncontrolled.",
-      "onCheckedChange": "Called when the checked state changes.",
-      "size": "Size preset of the switch track and thumb.",
-      "onTintColor": "Custom active track color.",
-      "disabled": "Disables pointer and keyboard interaction."
+      "side": "Placement on TooltipContent relative to the trigger.",
+      "skipDelayDuration": "Time in milliseconds to glide between nearby triggers without a new delay. Set to zero to disable."
     }
   },
   "page-control": {
@@ -1095,23 +1086,203 @@
       "defaultVariant": "Initial display mode when uncontrolled. Defaults to field.",
       "tone": "Uses category colors or stepped monochrome ink. Defaults to color.",
       "onCompact": "Adds a Compact button that calls this handler when pressed.",
-      "sound": "Plays subtle Web Audio feedback on hover, view switch, and compact. Defaults to false.",
+      "sound": "Play feedback for view changes and compaction. Hovering stays silent.",
       "className": "Extra classes merged onto the root element (data-slot=\"context-meter\")."
     }
   },
-  "liquidtoggle": {
-    "name": "Liquid Toggle",
-    "description": "A switch whose droplet stretches across the track as it slides between states.",
-    "interaction": "Click or press Space to toggle. The droplet elongates as it crosses the track and snaps back into a circle at the other end.",
+  "automation-sentence": {
+    "name": "Automation Sentence",
+    "description": "A sentence editor with inline completion for automation rules.",
+    "interaction": "Try “When a r” and press Tab or Right Arrow to accept a suggestion. Use Up and Down to choose, or Escape to dismiss. Select a tag to replace or remove it. A trigger and an action unlock the demo switch. In AI Prompt Box, insert the sentence into your draft.",
     "props": {
-      "checked": "Controlled checked state of the switch.",
-      "defaultChecked": "Initial checked state when uncontrolled. Defaults to false.",
-      "onCheckedChange": "Called with the next boolean state whenever the switch toggles.",
-      "size": "Track and droplet size: sm, md, or lg. Defaults to md.",
-      "stretch": "How far the trailing droplet lags behind the lead droplet from 0 to 100. Defaults to 45.",
-      "sound": "Plays subtle Web Audio feedback on toggle. Defaults to false.",
-      "disabled": "Prevents interaction and dims the switch. Defaults to false.",
-      "className": "Extra classes merged onto the root button (data-slot=\"liquid-toggle\")."
-    }
+      "value": "Controlled rule. Keep the sentence field to preserve free text between tags.",
+      "defaultValue": "Initial trigger and actions, with optional filter, channel and schedule. Starts empty by default.",
+      "autoPlay": "Demonstrates the built-in vocabulary until you interact. Disabled for custom data, prompt insertion and reduced motion.",
+      "onValueChange": "Receives the updated rule as the user types or changes tags.",
+      "suggestions": "Custom lists for triggers, filters, actions, channels and schedules. An empty list disables that category.",
+      "onApply": "Shows Insert prompt and receives the full sentence and structured rule.",
+      "onCancel": "Shows a close button and handles dismissal.",
+      "onEnabledChange": "Receives the enabled state and rule. The demo runs no external tasks.",
+      "lang": "Selects the language for suggestions, controls and demo text.",
+      "className": "Extra classes for the root element."
+    },
+    "credits": [
+      "Adapted from Automation Sentence by Shane Levine, Beautiful UI (MIT)."
+    ]
+  },
+  "agent-trace": {
+    "name": "Agent trace",
+    "description": "A collapsible timeline of agent steps, statuses and durations.",
+    "interaction": "Expand the timeline to inspect each step. Collapse it to keep only the progress summary.",
+    "props": {
+      "steps": "Steps with a stable ID, label, status, detail and optional duration.",
+      "open": "Controlled visibility of the timeline.",
+      "defaultOpen": "Initial visibility in uncontrolled mode.",
+      "onOpenChange": "Called when the disclosure is toggled.",
+      "lang": "Language used for controls and sample content.",
+      "className": "Classes merged onto the root element."
+    },
+    "credits": [
+      "Interaction inspiration from Beautiful UI (beautifului.dev)"
+    ]
+  },
+  "tool-chips": {
+    "name": "Tool calls",
+    "description": "Compact status chips with expandable tool output.",
+    "interaction": "Choose a tool to inspect its result. Choose it again to close the details.",
+    "props": {
+      "tools": "Tool calls with an ID, label, status, details and optional duration.",
+      "activeId": "Selected call ID. Use null to close the panel.",
+      "onActiveChange": "Called when the selected call changes.",
+      "lang": "Language used for controls and sample content.",
+      "className": "Classes merged onto the root element."
+    },
+    "credits": [
+      "Interaction inspiration from Beautiful UI (beautifului.dev)"
+    ]
+  },
+  "agent-question": {
+    "name": "Agent questions",
+    "description": "A multi-step question card for gathering input before an agent proceeds.",
+    "interaction": "Choose one or more answers. Add a custom response where available and submit your choices.",
+    "props": {
+      "questions": "Questions with options, multiple selection and custom input settings.",
+      "answers": "Controlled answers keyed by question ID.",
+      "onAnswersChange": "Receives updated answers.",
+      "onComplete": "Receives the final submission.",
+      "lang": "Language used for controls and sample content.",
+      "className": "Classes merged onto the root element."
+    },
+    "credits": [
+      "Interaction inspiration from Beautiful UI (beautifului.dev)"
+    ]
+  },
+  "action-approval": {
+    "name": "Action approval",
+    "description": "A confirmation card with a deadline and decision states.",
+    "interaction": "Review the proposed action and approve or decline it. Request another attempt after expiry or failure.",
+    "props": {
+      "heading": "Requested action.",
+      "description": "Scope and expected effect.",
+      "status": "Controlled state, including expiry and failure.",
+      "expiresAt": "Deadline as a Unix timestamp in milliseconds.",
+      "onDecision": "Handles approve, decline and retry requests.",
+      "onExpire": "Called when the deadline passes.",
+      "lang": "Language used for controls and sample content.",
+      "className": "Classes merged onto the root element."
+    },
+    "credits": [
+      "Interaction inspiration from Beautiful UI (beautifului.dev)"
+    ]
+  },
+  "task-plan": {
+    "name": "Task plan",
+    "description": "An editable plan with step progress and approval checkpoints.",
+    "interaction": "Edit pending steps, start or pause a run and resolve a checkpoint before proceeding.",
+    "props": {
+      "heading": "Plan title.",
+      "steps": "Controlled steps. Your application drives their progress.",
+      "onStepsChange": "Receives edits to the plan.",
+      "onAction": "Receives the requested action and step ID.",
+      "lang": "Language used for controls and sample content.",
+      "className": "Classes merged onto the root element."
+    },
+    "credits": [
+      "Interaction inspiration from Beautiful UI (beautifului.dev)"
+    ]
+  },
+  "flowchart": {
+    "name": "Flowchart",
+    "description": "A workflow editor with a trigger and a set of conditions on a dotted canvas.",
+    "interaction": "Drag either card and the connector follows. Focus the trigger or the If / Else label to move it with the arrow keys. Press Home to reset its position. Pick a field, then choose a matching value.",
+    "props": {
+      "trigger": "Sets the title, optional description and icon, and the source name shown in each rule.",
+      "fields": "Each field has a unique id, a label and a list of values. Changing fields selects the first available value.",
+      "value": "Controls the rules. Each rule pairs a field id with one of its values.",
+      "defaultValue": "Sets the initial rules for uncontrolled use. Defaults to one rule per nonempty field.",
+      "onValueChange": "Receives the updated list of rules after an edit.",
+      "labels": "Overrides the step names, condition words and accessible labels for both menus.",
+      "lang": "Sets the language of the default step names, condition words and menu labels.",
+      "className": "Extra classes for the canvas."
+    },
+    "credits": [
+      "Inspired by the Flowchart component from Beautiful UI (beautifului.dev)."
+    ]
+  },
+  "context-cards": {
+    "name": "Context cards",
+    "description": "A collection of retrieved passages with source attribution.",
+    "interaction": "Expand a passage to read its contents and follow its source link when available.",
+    "props": {
+      "chunks": "Passages with a title, body, source and optional URL.",
+      "activeId": "Expanded passage ID, or null for none.",
+      "onActiveChange": "Called when the expanded passage changes.",
+      "lang": "Language used for controls and sample content.",
+      "className": "Classes merged onto the root element."
+    },
+    "credits": [
+      "Interaction inspiration from Beautiful UI (beautifului.dev)"
+    ]
+  },
+  "diff-table": {
+    "name": "Diff table",
+    "description": "A selectable comparison of current and proposed values.",
+    "interaction": "Review individual edits, select the ones you want and apply them together.",
+    "props": {
+      "rows": "Rows with an ID, label, previous value and proposed value.",
+      "selectedIds": "Controlled list of selected row IDs.",
+      "onSelectionChange": "Receives the next selection.",
+      "onApply": "Receives only the approved changes.",
+      "lang": "Language used for controls and sample content.",
+      "className": "Classes merged onto the root element."
+    },
+    "credits": [
+      "Interaction inspiration from Beautiful UI (beautifului.dev)"
+    ]
+  },
+  "agent-ask": {
+    "name": "Agent requests",
+    "description": "A queue of service access requests with a reason and scope for each.",
+    "interaction": "Inspect the scope of the current request and allow or decline it before moving on.",
+    "props": {
+      "requests": "Requests with an ID, service name, reason and scope.",
+      "onRespond": "Receives the request ID and decision. The host handles authorization.",
+      "lang": "Language used for controls and sample content.",
+      "className": "Classes merged onto the root element."
+    },
+    "credits": [
+      "Interaction inspiration from Beautiful UI (beautifului.dev)"
+    ]
+  },
+  "recommendation-card": {
+    "name": "Recommendation card",
+    "description": "An agent recommendation with confidence and alternatives.",
+    "interaction": "Compare the reasons for each option and accept your preferred suggestion.",
+    "props": {
+      "options": "Options with a reason and a confidence score from 0 to 100.",
+      "selectedId": "Controlled option ID.",
+      "onSelectedChange": "Receives the selected option ID.",
+      "onAccept": "Receives the accepted recommendation.",
+      "lang": "Language used for controls and sample content.",
+      "className": "Classes merged onto the root element."
+    },
+    "credits": [
+      "Interaction inspiration from Beautiful UI (beautifului.dev)"
+    ]
+  },
+  "selection-actions": {
+    "name": "Selection actions",
+    "description": "A text editor with actions scoped to the selected passage.",
+    "interaction": "Select text, choose a transformation and review its preview before replacing the selection.",
+    "props": {
+      "text": "Controlled editor text.",
+      "actions": "Named transformations applied to the selection.",
+      "onTextChange": "Receives the full text after an edit.",
+      "lang": "Language used for controls and sample content.",
+      "className": "Classes merged onto the root element."
+    },
+    "credits": [
+      "Interaction inspiration from Beautiful UI (beautifului.dev)"
+    ]
   }
 }

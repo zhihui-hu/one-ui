@@ -4,6 +4,13 @@
     "confirm": "Confirm delete",
     "cancel": "Cancel",
     "deleted": "Deleted",
-    "kept": "Kept"
+    "kept": "Kept",
+    "deleting": "Deleting…",
+    "restoring": "Restoring…",
+    "restored": "Restored",
+    "failed": "Delete failed",
+    "undoFailed": "Restore failed",
+    "undo": "Undo",
+    "retry": "Retry"
   }
 }

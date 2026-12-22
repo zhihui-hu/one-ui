@@ -36,12 +36,11 @@ import {
 } from "@/components/ui/pagination";
 import { Progress } from "@/components/ui/progress";
 import { Spinner, SweepShineText } from "@/components/ui/spinner";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Toggle, ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle";
 
 function Stage({ children }: { children: React.ReactNode }) {
   return (
-    <div className="grid h-full w-full place-items-center p-6">{children}</div>
+    <div className="grid size-full grid-cols-1 place-items-center p-6">{children}</div>
   );
 }
 
@@ -146,31 +145,6 @@ export const feedbackDemos: Record<string, React.ComponentType> = {
     );
   },
 
-  tabs: function TabsDemo() {
-    return (
-      <Stage>
-        <Tabs defaultValue="account" className="w-full max-w-sm">
-          <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="account">Account</TabsTrigger>
-            <TabsTrigger value="security">Security</TabsTrigger>
-          </TabsList>
-          <TabsContent
-            value="account"
-            className="rounded-md border border-border p-4 text-sm text-muted-foreground"
-          >
-            Update your display name and email preferences.
-          </TabsContent>
-          <TabsContent
-            value="security"
-            className="rounded-md border border-border p-4 text-sm text-muted-foreground"
-          >
-            Rotate API tokens and manage active sessions.
-          </TabsContent>
-        </Tabs>
-      </Stage>
-    );
-  },
-
   breadcrumb: function BreadcrumbDemo() {
     return (
       <Stage>
@@ -201,8 +175,8 @@ export const feedbackDemos: Record<string, React.ComponentType> = {
     const [page, setPage] = React.useState(2);
     return (
       <Stage>
-        <Pagination>
-          <PaginationContent>
+        <Pagination className="@container">
+          <PaginationContent className="@max-[21rem]:[&_a>span]:hidden @max-[21rem]:[&_a]:size-9 @max-[13rem]:gap-0">
             <PaginationItem>
               <PaginationPrevious
                 href="#prev"
@@ -226,7 +200,7 @@ export const feedbackDemos: Record<string, React.ComponentType> = {
                 </PaginationLink>
               </PaginationItem>
             ))}
-            <PaginationItem>
+            <PaginationItem className="@max-[16rem]:hidden">
               <PaginationEllipsis />
             </PaginationItem>
             <PaginationItem>

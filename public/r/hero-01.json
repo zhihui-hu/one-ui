@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "hero-01",
+  "title": "Product Hero Banner",
+  "description": "Glass Card feature highlight over a subtle gradient with CTA buttons and quick stats.",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://ui.huzhihui.com/r/badge.json",
+    "https://ui.huzhihui.com/r/button.json",
+    "https://ui.huzhihui.com/r/card.json"
+  ],
+  "files": [
+    {
+      "path": "components/blocks/examples/hero-01.tsx",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { ArrowUpRight } from \"lucide-react\";\nimport { Badge } from \"@/components/ui/badge\";\nimport { Button } from \"@/components/ui/button\";\nimport {\n  Card,\n  CardContent,\n  CardDescription,\n  CardHeader,\n  CardTitle,\n} from \"@/components/ui/card\";\n\nexport default function HeroBlock({ isZh = false }: { isZh?: boolean }) {\n  const [actionNote, setActionNote] = React.useState<\"idle\" | \"started\" | \"docs\">(\n    \"idle\",\n  );\n\n  const stats = [\n    { value: \"89\", label: isZh ? \"精选组件\" : \"Components\" },\n    { value: \"22\", label: isZh ? \"界面代码块\" : \"UI Blocks\" },\n    { value: \"100%\", label: isZh ? \"源码可控\" : \"Copy & Own\" },\n  ];\n\n  return (\n    <div className=\"@container relative overflow-hidden rounded-3xl border border-black/[0.08] bg-gradient-to-br from-sky-500/14 via-white to-indigo-500/14 p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_10px_28px_-10px_rgba(0,0,0,0.08)] dark:border-white/[0.1] dark:from-sky-500/15 dark:via-[#161618] dark:to-indigo-500/15 dark:shadow-[0_1px_2px_rgba(0,0,0,0.35),0_14px_34px_-10px_rgba(0,0,0,0.6)]\">\n      <div\n        aria-hidden=\"true\"\n        className=\"pointer-events-none absolute -top-20 right-6 size-56 rounded-full bg-primary/15 blur-3xl\"\n      />\n\n      <Card variant=\"glass\" className=\"mx-auto max-w-2xl\">\n        <CardHeader className=\"items-center text-center\">\n          <Badge variant=\"secondary\" className=\"mb-1\">\n            {isZh ? \"One UI v2.0 正式发布\" : \"Introducing One UI v2.0\"}\n          </Badge>\n          <CardTitle className=\"font-runde text-2xl font-bold tracking-tight @sm:text-3xl\">\n            {isZh\n              ? \"为现代产品打造的超椭圆组件体系\"\n              : \"Tactile squircle interfaces, built to ship.\"}\n          </CardTitle>\n          <CardDescription className=\"max-w-lg text-sm\">\n            {isZh\n              ? \"融合液态玻璃质感、平滑圆角与无障碍交互，直接复制到你的 React 项目中。\"\n              : \"Liquid glass controls, continuous corners, and accessible blocks ready to drop into your React app.\"}\n          </CardDescription>\n        </CardHeader>\n\n        <CardContent className=\"flex flex-col items-center gap-6\">\n          <div className=\"flex flex-wrap items-center justify-center gap-2.5\">\n            <Button type=\"button\" onClick={() => setActionNote(\"started\")}>\n              {isZh ? \"立即开始\" : \"Get started\"}\n              <ArrowUpRight className=\"size-4\" />\n            </Button>\n            <Button\n              type=\"button\"\n              variant=\"outline\"\n              onClick={() => setActionNote(\"docs\")}\n            >\n              {isZh ? \"浏览组件文档\" : \"Browse components\"}\n            </Button>\n          </div>\n\n          {actionNote !== \"idle\" && (\n            <p className=\"break-all text-xs text-muted-foreground\">\n              {actionNote === \"started\"\n                ? isZh\n                  ? \"安装命令 npx shadcn@latest add https://ui.huzhihui.com/r/hero-01.json\"\n                  : \"Run npx shadcn@latest add https://ui.huzhihui.com/r/hero-01.json\"\n                : isZh\n                  ? \"可在左侧导航切换查看全部组件与代码块。\"\n                  : \"Use the left sidebar to explore all components and blocks.\"}\n            </p>\n          )}\n\n          <div className=\"grid w-full grid-cols-3 gap-3 border-t border-foreground/10 pt-5 text-center\">\n            {stats.map((stat) => (\n              <div key={stat.label} className=\"flex flex-col gap-0.5\">\n                <span className=\"font-mono text-xl font-bold tracking-tight @sm:text-2xl\">\n                  {stat.value}\n                </span>\n                <span className=\"text-xs text-muted-foreground\">\n                  {stat.label}\n                </span>\n              </div>\n            ))}\n          </div>\n        </CardContent>\n      </Card>\n    </div>\n  );\n}\n",
+      "type": "registry:component",
+      "target": "@components/blocks/hero-01.tsx"
+    }
+  ],
+  "type": "registry:block"
+}

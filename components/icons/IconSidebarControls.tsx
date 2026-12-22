@@ -45,14 +45,14 @@ export function IconSidebarControls({ className }: { className?: string }) {
       )}
     >
       <div className="flex items-center justify-between">
-        <span className="text-[11px] font-semibold text-sidebar-foreground/60">
+        <span className="group-label text-sidebar-foreground/65">
           {isZh ? "全局样式" : "Display"}
         </span>
         {isModified && (
           <button
             type="button"
             onClick={reset}
-            className="inline-flex cursor-pointer items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+            className="inline-flex cursor-pointer items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
           >
             <RotateCcw className="size-3" />
             {isZh ? "重置" : "Reset"}

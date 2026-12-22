@@ -35,6 +35,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import { drawAround, drawDom } from './dom-snapshot'
 import { GlassStyles } from './glass-layer'
 import { SPRINGS, clamp, getGlassEngine, lerp, mixRgb, smooth, stepSpring, surfaceColorOf, type GlassView, type Rgb, type Spring } from './engine'
+import { createTickFeedback, playSound } from '@/lib/sounds'
 
 export type GlassSlideState = 'idle' | 'pending' | 'success'
 export type GlassSlideSize = 'sm' | 'md' | 'lg' | 'xl'
@@ -613,6 +614,7 @@ export function GlassSlideToConfirm({
       lensOn = true
     }
     const commit = () => {
+      if (!locked) playSound('slideConfirm', { volume: 0.8, echo: 0.2 })
       locked = true
       input = 'none'
       root.style.cursor = ''
@@ -855,6 +857,12 @@ export function GlassSlideToConfirm({
       },
     }
 
+    const feedback = createTickFeedback(36)
+    const playSlideTick = (progress: number) => {
+      const clamped = clamp(progress)
+      feedback(Math.floor(clamped * 14), 0.85 + clamped * 0.6, 0.42)
+    }
+
     const usable = () => !locked && !live.current.disabled && live.current.state === 'idle'
     const localX = (e: PointerEvent) => e.clientX - root.getBoundingClientRect().left
     const onMove = (e: PointerEvent) => {
@@ -863,6 +871,7 @@ export function GlassSlideToConfirm({
       const t = e.timeStamp
       trail.push({ x: dragGoal, t })
       while (trail.length > 2 && t - trail[0].t > FLICK.window) trail.shift()
+      playSlideTick(dragGoal / travel)
       // The end confirms by itself, without waiting for the finger to lift: a touch that ends
       // in a system gesture or outside the window may never send its `pointerup`.
       if (dragGoal >= travel) commit()
@@ -877,7 +886,10 @@ export function GlassSlideToConfirm({
       const speed = first && e.timeStamp - first.t > 0 && e.timeStamp - first.t <= FLICK.window * 2 ? (dragGoal - first.x) / (e.timeStamp - first.t) : 0
       trail = []
       if (e.type === 'pointerup' && (way >= live.current.threshold || (way >= FLICK.from && speed >= FLICK.speed))) commit()
-      else input = 'none'
+      else {
+        if (way > 0.08) playSound('slideBack', { volume: 0.6 })
+        input = 'none'
+      }
       wake()
     }
     const onDown = (e: PointerEvent) => {
@@ -891,6 +903,9 @@ export function GlassSlideToConfirm({
       finger = e.pointerId
       grab = at - x.x
       dragGoal = x.x
+      lastTickStep = Math.floor(clamp(x.x / travel) * 14)
+      lastTickAt = performance.now()
+      playSound('slideGrab', { volume: 0.7 })
       trail = [{ x: x.x, t: e.timeStamp }]
       // Keeps the slide alive when the finger leaves the track (a scripted pointer cannot be captured).
       try {
@@ -916,7 +931,10 @@ export function GlassSlideToConfirm({
         keyValue = k === 'Home' ? 0 : k === 'End' ? 1 : clamp((input === 'keys' ? keyValue : 0) + step)
         input = 'keys'
         if (keyValue >= 0.999) commit()
-        else if (keyValue <= 0.001) input = 'none'
+        else {
+          playSlideTick(keyValue)
+          if (keyValue <= 0.001) input = 'none'
+        }
       }
       startLens()
       wake()

@@ -2,6 +2,7 @@
 
 import { Check, Copy, RotateCcw, ThumbsDown, ThumbsUp } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion, type Transition, type Variants } from 'motion/react'
+import { useClipboard } from '@/lib/use-clipboard'
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 import { cn } from '@/lib/utils'
@@ -360,22 +361,13 @@ function Caret({ ink, reduced, trackRef }: { ink?: string; reduced: boolean; tra
 }
 
 function CodeBlock({ lang, text, labels, children }: { lang: string; text: string; labels: StreamingResponseLabels; children: React.ReactNode }) {
-    const [copied, setCopied] = useState(false)
-    const timer = useRef<number | undefined>(undefined)
-    useEffect(() => () => window.clearTimeout(timer.current), [])
-
-    const copy = () => {
-        navigator.clipboard?.writeText(text).catch(() => {})
-        setCopied(true)
-        window.clearTimeout(timer.current)
-        timer.current = window.setTimeout(() => setCopied(false), COPIED_MS)
-    }
+    const { copied, copy } = useClipboard(COPIED_MS)
 
     return (
         <div className="overflow-hidden rounded-2xl border border-black/[0.06] bg-black/[0.03] dark:border-white/[0.08] dark:bg-white/[0.04]">
             <div className="flex h-9 items-center justify-between pr-1.5 pl-4 text-[12px] text-black/45 dark:text-white/45">
                 <span className="font-mono">{lang || 'code'}</span>
-                <IconButton label={copied ? labels.copied : labels.copyCode} onClick={copy} className="size-7">
+                <IconButton label={copied ? labels.copied : labels.copyCode} onClick={() => void copy(text)} className="size-7">
                     <SwapIcon on={copied} off={<Copy className="size-3.5" />} onIcon={<Check className="size-3.5" />} />
                 </IconButton>
             </div>
@@ -542,19 +534,12 @@ function StreamingResponse({
     ))
 
     const [feedback, setFeedback] = useState<StreamingResponseFeedback>(defaultFeedback)
-    const [copied, setCopied] = useState(false)
+    const { copied, copy: write } = useClipboard(COPIED_MS)
     const [spins, setSpins] = useState(0)
-    const copyTimer = useRef<number | undefined>(undefined)
-    useEffect(() => () => window.clearTimeout(copyTimer.current), [])
 
-    const copy = () => {
-        // after a stop, copy what the reader actually saw
+    const copy = async () => {
         const value = status === 'stopped' ? visible : text
-        navigator.clipboard?.writeText(value).catch(() => {})
-        onCopy?.(value)
-        setCopied(true)
-        window.clearTimeout(copyTimer.current)
-        copyTimer.current = window.setTimeout(() => setCopied(false), COPIED_MS)
+        if (await write(value)) onCopy?.(value)
     }
 
     const vote = (value: 'up' | 'down') => {

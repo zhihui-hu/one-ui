@@ -40,6 +40,7 @@
     "year": "年"
   },
   "slider": {
-    "label": "亮度"
+    "label": "亮度",
+    "volume": "音量"
   }
 }
