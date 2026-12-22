@@ -176,7 +176,7 @@ export default function GooeyNavbar() {
             className={cn(pill, "flex h-11 items-center gap-1.5 px-3 lg:h-10 [&_img]:size-5")}
           >
             <NavLogo />
-            <span className="font-runde text-sm leading-tight font-semibold text-neutral-900 dark:text-white">
+            <span className="font-runde text-sm leading-tight font-semibold text-neutral-900 lg:font-medium lg:tracking-[-0.01em] dark:text-white">
               One UI
             </span>
           </Link>
@@ -205,8 +205,8 @@ export default function GooeyNavbar() {
           {links.map((item) => {
             const active = pathname === item.path || pathname.startsWith(`${item.path}/`);
             const className = cn(
-              "relative flex h-8 items-center gap-1 whitespace-nowrap rounded-full px-2.5 text-[13px] font-semibold transition-colors hover:text-foreground",
-              active ? "text-accent-foreground" : "text-foreground",
+              "relative flex h-8 items-center gap-1 whitespace-nowrap rounded-full px-2.5 text-[13px] leading-5 tracking-[-0.01em] transition-colors hover:text-foreground",
+              active ? "font-medium text-accent-foreground" : "font-normal text-foreground",
             );
             const group = item.group;
             const splitTrigger = group === "components";
