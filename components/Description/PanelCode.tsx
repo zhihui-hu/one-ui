@@ -26,7 +26,7 @@ export default function PanelCode({
         "flex overflow-hidden",
         !isMobile && "rounded-xl bg-muted p-3",
         className,
-        isMobile && "p-0",
+        isMobile && "rounded-2xl p-0",
       )}
     >
       <CodeBlock

@@ -74,54 +74,104 @@ function Stage({ children }: { children: React.ReactNode }) {
 
 export const overlayDemos: Record<string, React.ComponentType> = {
   dialog: function DialogDemo() {
+    const [lastAction, setLastAction] = React.useState<string | null>(null);
+
     return (
       <Stage>
-        <div className="flex flex-wrap items-center justify-center gap-3">
-          <Dialog>
-            <DialogTrigger asChild>
-              <Button variant="outline">Edit Profile</Button>
-            </DialogTrigger>
-            <DialogContent>
-              <DialogHeader>
-                <DialogTitle>Edit profile</DialogTitle>
-                <DialogDescription>
-                  Make changes to your profile here. Click save when done.
-                </DialogDescription>
-              </DialogHeader>
-              <div className="grid gap-3 py-2">
-                <div className="grid gap-1.5">
-                  <Label htmlFor="dialog-name">Name</Label>
-                  <Input id="dialog-name" defaultValue="Zhihui Hu" />
+        <div className="flex flex-col items-center gap-4">
+          <div className="flex flex-wrap items-center justify-center gap-2.5">
+            <Dialog>
+              <DialogTrigger asChild>
+                <Button variant="outline">Edit Profile</Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Edit profile</DialogTitle>
+                  <DialogDescription>
+                    Make changes to your profile here. Click save when done.
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="grid gap-3 py-2">
+                  <div className="grid gap-1.5">
+                    <Label htmlFor="dialog-name">Name</Label>
+                    <Input id="dialog-name" defaultValue="Zhihui Hu" />
+                  </div>
                 </div>
-              </div>
-              <DialogFooter>
-                <DialogClose asChild>
-                  <Button variant="outline">Cancel</Button>
-                </DialogClose>
-                <DialogClose asChild>
-                  <Button>Save changes</Button>
-                </DialogClose>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
-          <AlertDialog>
-            <AlertDialogTrigger asChild>
-              <Button variant="secondary">Delete</Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>Delete workspace?</AlertDialogTitle>
-                <AlertDialogDescription>
-                  This action cannot be undone and will remove all saved
-                  settings.
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                <AlertDialogAction>Continue</AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
+                <DialogFooter>
+                  <DialogClose asChild>
+                    <Button variant="outline">Cancel</Button>
+                  </DialogClose>
+                  <DialogClose asChild>
+                    <Button onClick={() => setLastAction("Save changes")}>
+                      Save changes
+                    </Button>
+                  </DialogClose>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button variant="secondary">Glass Alert</Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent variant="glass">
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Save Changes?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    Your edits will sync across all connected devices.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel onClick={() => setLastAction("Cancel")}>
+                    Cancel
+                  </AlertDialogCancel>
+                  <AlertDialogAction
+                    preferred
+                    onClick={() => setLastAction("Save")}
+                  >
+                    Save
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button variant="destructive">Delete</Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent variant="glass">
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Delete Workspace?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    This removes all saved components and settings from this
+                    device.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter layout="stacked">
+                  <AlertDialogAction
+                    intent="destructive"
+                    onClick={() => setLastAction("Delete")}
+                  >
+                    Delete
+                  </AlertDialogAction>
+                  <AlertDialogAction
+                    preferred
+                    onClick={() => setLastAction("Archive Instead")}
+                  >
+                    Archive Instead
+                  </AlertDialogAction>
+                  <AlertDialogCancel onClick={() => setLastAction("Cancel")}>
+                    Cancel
+                  </AlertDialogCancel>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          </div>
+          {lastAction ? (
+            <p className="text-xs text-muted-foreground">
+              Last action: <span className="font-medium text-foreground">{lastAction}</span>
+            </p>
+          ) : null}
         </div>
       </Stage>
     );

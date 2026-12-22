@@ -1,57 +1,48 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   installCommand,
   PACKAGE_MANAGERS,
   type ComponentItem,
   type PackageManager,
 } from "@/lib/components";
-import { cn } from "@/lib/utils";
+import { GlassTabs, type GlassTabOption } from "@/components/ui/glass-tab-bar";
 import { LOGOS } from "../logos";
 import CopyButton from "../CopyButton";
 import Tooltip from "../Tooltip";
 import { useI18n } from "@/components/i18n/I18nProvider";
 
-const ACTIVE_COLOR: Record<PackageManager, string> = {
-  npm: "#CB3837",
-  pnpm: "#F9AD00",
-  yarn: "#38BDF8",
-  bun: "#FF9557",
-};
-
 export default function InstallCommand({ item }: { item: ComponentItem }) {
   const { m } = useI18n();
   const [pm, setPm] = useState<PackageManager>("npm");
   const command = installCommand(item, pm);
+
+  const options = useMemo<readonly GlassTabOption<PackageManager>[]>(
+    () =>
+      PACKAGE_MANAGERS.map((manager) => {
+        const Logo = LOGOS[manager];
+        return {
+          value: manager,
+          label: manager,
+          icon: <Logo className="size-3.5" />,
+        };
+      }),
+    [],
+  );
+
   if (!command) return null;
 
   return (
-    <div className="flex flex-col gap-2">
-      <div className="flex items-center gap-1">
-        {PACKAGE_MANAGERS.map((manager) => {
-          const Logo = LOGOS[manager];
-          const active = pm === manager;
-          return (
-            <button
-              key={manager}
-              type="button"
-              onClick={() => setPm(manager)}
-              data-active={active}
-              style={active ? { color: ACTIVE_COLOR[manager] } : undefined}
-              className={cn(
-                "flex cursor-pointer items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium transition-colors",
-                active
-                  ? "bg-muted"
-                  : "text-foreground/40 hover:text-foreground/70",
-              )}
-            >
-              <Logo className="size-3.5" />
-              {manager}
-            </button>
-          );
-        })}
-      </div>
+    <div className="flex flex-col gap-2.5">
+      <GlassTabs
+        aria-label={m.docs.install.changePm}
+        size="sm"
+        options={options}
+        value={pm}
+        onValueChange={setPm}
+        className="w-fit"
+      />
 
       <div className="flex items-center gap-2 rounded-lg bg-muted p-2 pl-3">
         <code className="flex-1 truncate text-xs text-foreground/80">

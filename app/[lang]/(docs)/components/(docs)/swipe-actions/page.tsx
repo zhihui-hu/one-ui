@@ -3,7 +3,7 @@ import { componentJsonLd, componentPageMetadata } from "@/lib/seo";
 import { resolveLocale, type LocaleParams } from "@/lib/i18n/params";
 import Demo from "./demo";
 
-const HREF = "/components/glass-button-group";
+const HREF = "/components/swipe-actions";
 
 export async function generateMetadata({ params }: LocaleParams) {
   return componentPageMetadata(HREF, await resolveLocale(params));

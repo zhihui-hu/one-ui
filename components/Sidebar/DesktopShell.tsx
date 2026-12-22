@@ -46,7 +46,7 @@ export default function DesktopShell({
         <div
           key={pathname}
           className={cn(
-            "relative z-0 h-full rounded-[45px] p-4 [corner-shape:round]",
+            "relative z-0 h-full rounded-[45px] p-4 [corner-shape:squircle]",
             isPreview
               ? "overflow-clip bg-card"
               : "overflow-x-hidden overflow-y-auto overscroll-contain border border-border bg-background",

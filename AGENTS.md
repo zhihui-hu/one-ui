@@ -19,3 +19,11 @@ Default to no comment. Write one only where the code cannot say it itself: a dec
 - One line, lowercase. Never a multi-line block.
 - Never restate what the next line does. If the code reads fine, delete the comment.
 - No JSDoc, no section banners, no `// handle X` above a function called `handleX`.
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

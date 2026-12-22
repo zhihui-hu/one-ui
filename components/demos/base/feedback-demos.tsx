@@ -35,7 +35,7 @@ import {
   PaginationPrevious,
 } from "@/components/ui/pagination";
 import { Progress } from "@/components/ui/progress";
-import { Spinner } from "@/components/ui/spinner";
+import { Spinner, SweepShineText } from "@/components/ui/spinner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Toggle, ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle";
 
@@ -99,13 +99,22 @@ export const feedbackDemos: Record<string, React.ComponentType> = {
   spinner: function SpinnerDemo() {
     return (
       <Stage>
-        <div className="flex items-center gap-4">
-          <Spinner className="size-4" />
-          <Spinner className="size-6 text-primary" />
-          <Button disabled variant="outline">
-            <Spinner />
-            Loading
-          </Button>
+        <div className="flex flex-col items-center gap-6">
+          <div className="flex flex-wrap items-center justify-center gap-5">
+            <Spinner className="size-5 text-muted-foreground" />
+            <Spinner className="size-9 text-foreground" />
+            <Spinner className="size-7 text-primary" />
+            <Button disabled variant="outline">
+              <Spinner />
+              Loading
+            </Button>
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-5 text-sm text-foreground">
+            <SweepShineText>Loading...</SweepShineText>
+            <SweepShineText className="text-base">
+              Generating response...
+            </SweepShineText>
+          </div>
         </div>
       </Stage>
     );

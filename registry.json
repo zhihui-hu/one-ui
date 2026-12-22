@@ -20,6 +20,18 @@
       ]
     },
     {
+      "name": "slot",
+      "type": "registry:lib",
+      "title": "Slot",
+      "description": "Lightweight Slot and Slottable helpers for asChild composition.",
+      "files": [
+        {
+          "path": "lib/slot.tsx",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
       "name": "folder-component",
       "type": "registry:ui",
       "title": "Folder Component",
@@ -119,11 +131,11 @@
         "motion",
         "figma-squircle",
         "flubber",
-        "react-use-measure",
-        "@radix-ui/react-slot"
+        "react-use-measure"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "slot"
       ],
       "files": [
         {
@@ -340,11 +352,11 @@
       "dependencies": [
         "motion",
         "react-apple-emojis",
-        "lucide-react",
-        "@radix-ui/react-slot"
+        "lucide-react"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "slot"
       ],
       "files": [
         {
@@ -359,11 +371,11 @@
       "title": "Notification Bell",
       "description": "An iOS-style notification bell with an unread count badge.",
       "dependencies": [
-        "motion",
-        "@radix-ui/react-slot"
+        "motion"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "slot"
       ],
       "files": [
         {
@@ -896,41 +908,6 @@
       ]
     },
     {
-      "name": "glass-button-group",
-      "type": "registry:block",
-      "title": "Glass Button Group",
-      "description": "A toolbar whose buttons share a single glass surface.",
-      "registryDependencies": [
-        "utils"
-      ],
-      "files": [
-        {
-          "path": "components/ui/glass-button-group.tsx",
-          "type": "registry:ui"
-        },
-        {
-          "path": "components/liquid-glass/engine.ts",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/engine.ts"
-        },
-        {
-          "path": "components/liquid-glass/dom-snapshot.ts",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/dom-snapshot.ts"
-        },
-        {
-          "path": "components/liquid-glass/glass-layer.tsx",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/glass-layer.tsx"
-        },
-        {
-          "path": "components/liquid-glass/LICENSE",
-          "type": "registry:file",
-          "target": "@components/liquid-glass/LICENSE"
-        }
-      ]
-    },
-    {
       "name": "morph-popover",
       "type": "registry:ui",
       "title": "Morph Popover",
@@ -1041,11 +1018,11 @@
       "title": "Accordion",
       "description": "Vertically stacked expandable panels and standalone Collapsible disclosure primitives.",
       "dependencies": [
-        "@radix-ui/react-slot",
         "lucide-react"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "slot"
       ],
       "files": [
         {
@@ -1073,21 +1050,6 @@
       ]
     },
     {
-      "name": "aspect-ratio",
-      "type": "registry:ui",
-      "title": "Aspect Ratio",
-      "description": "Displays content within a fixed width-to-height ratio.",
-      "registryDependencies": [
-        "utils"
-      ],
-      "files": [
-        {
-          "path": "components/ui/aspect-ratio.tsx",
-          "type": "registry:ui"
-        }
-      ]
-    },
-    {
       "name": "avatar",
       "type": "registry:ui",
       "title": "Avatar",
@@ -1108,11 +1070,11 @@
       "title": "Badge",
       "description": "A compact status pill or label for highlighting metadata.",
       "dependencies": [
-        "@radix-ui/react-slot",
         "class-variance-authority"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "slot"
       ],
       "files": [
         {
@@ -1127,11 +1089,11 @@
       "title": "Breadcrumb",
       "description": "Displays the path to the current resource using a hierarchy of links.",
       "dependencies": [
-        "@radix-ui/react-slot",
         "lucide-react"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "slot"
       ],
       "files": [
         {
@@ -1146,12 +1108,12 @@
       "title": "Button",
       "description": "A clickable button with multiple variants, sizes, and ButtonGroup composition.",
       "dependencies": [
-        "@radix-ui/react-slot",
         "class-variance-authority"
       ],
       "registryDependencies": [
         "utils",
-        "separator"
+        "separator",
+        "slot"
       ],
       "files": [
         {
@@ -1173,6 +1135,9 @@
           "path": "components/ui/card.tsx",
           "type": "registry:ui"
         }
+      ],
+      "dependencies": [
+        "@squircle-js/react"
       ]
     },
     {
@@ -1199,12 +1164,13 @@
       "title": "Dialog",
       "description": "Modal Dialog and confirmation AlertDialog windows with smooth blur and scale motion.",
       "dependencies": [
-        "@radix-ui/react-slot",
-        "lucide-react"
+        "lucide-react",
+        "motion"
       ],
       "registryDependencies": [
         "utils",
-        "button"
+        "button",
+        "slot"
       ],
       "files": [
         {
@@ -1220,11 +1186,11 @@
       "description": "Touch-friendly Vaul Drawer and edge-sliding Sheet modal panels.",
       "dependencies": [
         "vaul",
-        "@radix-ui/react-slot",
         "lucide-react"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "slot"
       ],
       "files": [
         {
@@ -1239,11 +1205,11 @@
       "title": "Dropdown Menu",
       "description": "Anchored DropdownMenu and right-click ContextMenu with items, checkboxes, and radio groups.",
       "dependencies": [
-        "@radix-ui/react-slot",
         "lucide-react"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "slot"
       ],
       "files": [
         {
@@ -1315,12 +1281,12 @@
       "title": "Item",
       "description": "A flexible row primitive for displaying media, titles, descriptions, and trailing actions.",
       "dependencies": [
-        "@radix-ui/react-slot",
         "class-variance-authority"
       ],
       "registryDependencies": [
         "utils",
-        "separator"
+        "separator",
+        "slot"
       ],
       "files": [
         {
@@ -1368,11 +1334,9 @@
       "type": "registry:ui",
       "title": "Popover",
       "description": "Anchored floating Popover and hover-triggered HoverCard preview panels.",
-      "dependencies": [
-        "@radix-ui/react-slot"
-      ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "slot"
       ],
       "files": [
         {
@@ -1497,9 +1461,6 @@
       "type": "registry:ui",
       "title": "Spinner",
       "description": "A spinning icon that indicates an ongoing loading or processing state.",
-      "dependencies": [
-        "lucide-react"
-      ],
       "registryDependencies": [
         "utils"
       ],
@@ -1601,15 +1562,104 @@
       "type": "registry:ui",
       "title": "Tooltip",
       "description": "A compact popup that displays helpful text when hovering or focusing an element.",
+      "registryDependencies": [
+        "utils",
+        "slot"
+      ],
+      "files": [
+        {
+          "path": "components/ui/tooltip.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "glass-switch",
+      "type": "registry:ui",
+      "title": "Glass Switch",
+      "description": "A toggle switch with a refractive glass thumb that lifts and tracks horizontal drags.",
       "dependencies": [
-        "@radix-ui/react-slot"
+        "motion"
       ],
       "registryDependencies": [
         "utils"
       ],
       "files": [
         {
-          "path": "components/ui/tooltip.tsx",
+          "path": "components/ui/glass-switch.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "page-control",
+      "type": "registry:ui",
+      "title": "Page Control",
+      "description": "A dot indicator with a frosted platter and continuous drag scrubbing for multi-page views.",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/page-control.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "stepper",
+      "type": "registry:ui",
+      "title": "Stepper",
+      "description": "A tactile increment and decrement control with accelerating press-and-hold repeat.",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/stepper.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "swipe-actions",
+      "type": "registry:ui",
+      "title": "Swipe Actions",
+      "description": "A list row container that reveals leading and trailing actions on horizontal swipe.",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/swipe-actions.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "wheel-picker",
+      "type": "registry:ui",
+      "title": "Wheel Picker",
+      "description": "A cylindrical multi-column picker with momentum scrolling and spring snapping.",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/wheel-picker.tsx",
           "type": "registry:ui"
         }
       ]

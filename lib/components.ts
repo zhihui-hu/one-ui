@@ -347,7 +347,6 @@ export function Demo() {
       { name: "figma-squircle" },
       { name: "flubber" },
       { name: "react-use-measure" },
-      { name: "@radix-ui/react-slot" },
     ],
     props: [
       {
@@ -1222,7 +1221,6 @@ export function Demo() {
       },
       { name: "react-apple-emojis" },
       { name: "lucide-react" },
-      { name: "@radix-ui/react-slot" },
     ],
     props: [
       {
@@ -1286,7 +1284,6 @@ export function Demo() {
         name: "motion",
         icon: createElement(MotionIcon, { className: "h-4 w-4" }),
       },
-      { name: "@radix-ui/react-slot" },
     ],
     props: [
       {
@@ -2886,41 +2883,6 @@ export function Example() {
 }`,
   },
   {
-    href: "/components/glass-button-group",
-    category: "inputs",
-    isNew: true,
-    registry: "glass-button-group",
-    preview: "/componentdemos/glass-button-group.mp4",
-    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/glass-button-group.tsx`,
-    props: [
-      { name: "label", type: "string", required: true },
-      { name: "items", type: "readonly GlassButtonGroupItem[]", required: true },
-      { name: "orientation", type: '"horizontal" | "vertical"', default: '"horizontal"' },
-      { name: "material", type: '"clear" | "tinted"', default: '"tinted"' },
-      { name: "glass", type: "boolean", default: "true" },
-    ],
-    usage: `"use client"
-
-import { useState } from "react"
-import { GlassButtonGroup } from "@/components/ui/glass-button-group"
-
-export function Example() {
-  const [visible, setVisible] = useState(true)
-  return (
-    <div className="space-y-4">
-      <GlassButtonGroup
-        label="Preview controls"
-        items={[
-          { id: "show", label: "Show", pressed: visible, onClick: () => setVisible(true) },
-          { id: "hide", label: "Hide", pressed: !visible, onClick: () => setVisible(false) },
-        ]}
-      />
-      {visible && <p>Preview content</p>}
-    </div>
-  )
-}`,
-  },
-  {
     href: "/components/morph-popover",
     category: "display",
     isNew: true,
@@ -3012,6 +2974,8 @@ export function Example() {
       { name: "label", type: "string" },
       { name: "startIcon", type: "ReactNode" },
       { name: "endIcon", type: "ReactNode" },
+      { name: "variant", type: '"default" | "thumbless"', default: '"default"' },
+      { name: "continuous", type: "boolean", default: "true" },
       { name: "disabled", type: "boolean" },
     ],
     usage: `"use client"
@@ -3027,6 +2991,189 @@ export function Example() {
       value={brightness}
       onValueChange={setBrightness}
     />
+  )
+}`,
+  },
+  {
+    href: "/components/glass-switch",
+    category: "inputs",
+    isNew: true,
+    registry: "glass-switch",
+    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/glass-switch.tsx`,
+    dependencies: [
+      {
+        name: "motion",
+        icon: createElement(MotionIcon, { className: "h-4 w-4" }),
+      },
+    ],
+    props: [
+      { name: "checked", type: "boolean" },
+      { name: "defaultChecked", type: "boolean", default: "false" },
+      { name: "onCheckedChange", type: "(checked: boolean) => void" },
+      { name: "size", type: '"sm" | "md" | "lg"', default: '"md"' },
+      { name: "onTintColor", type: "string" },
+      { name: "disabled", type: "boolean", default: "false" },
+    ],
+    usage: `"use client"
+
+import { useState } from "react"
+import { GlassSwitch } from "@/components/ui/glass-switch"
+
+export function Example() {
+  const [enabled, setEnabled] = useState(true)
+  return (
+    <GlassSwitch
+      aria-label="Enable notifications"
+      checked={enabled}
+      onCheckedChange={setEnabled}
+    />
+  )
+}`,
+  },
+  {
+    href: "/components/page-control",
+    category: "navigation",
+    isNew: true,
+    registry: "page-control",
+    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/page-control.tsx`,
+    dependencies: [
+      {
+        name: "motion",
+        icon: createElement(MotionIcon, { className: "h-4 w-4" }),
+      },
+    ],
+    props: [
+      { name: "count", type: "number", required: true },
+      { name: "value", type: "number" },
+      { name: "defaultValue", type: "number", default: "0" },
+      { name: "onValueChange", type: "(page: number) => void" },
+      { name: "backgroundStyle", type: '"automatic" | "prominent" | "minimal"', default: '"automatic"' },
+      { name: "allowsContinuousInteraction", type: "boolean", default: "true" },
+      { name: "hidesForSinglePage", type: "boolean", default: "false" },
+      { name: "maxVisibleDots", type: "number", default: "7" },
+    ],
+    usage: `"use client"
+
+import { useState } from "react"
+import { PageControl } from "@/components/ui/page-control"
+
+export function Example() {
+  const [page, setPage] = useState(0)
+  return <PageControl count={5} value={page} onValueChange={setPage} />
+}`,
+  },
+  {
+    href: "/components/stepper",
+    category: "inputs",
+    isNew: true,
+    registry: "stepper",
+    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/stepper.tsx`,
+    dependencies: [
+      {
+        name: "motion",
+        icon: createElement(MotionIcon, { className: "h-4 w-4" }),
+      },
+      { name: "lucide-react" },
+    ],
+    props: [
+      { name: "value", type: "number" },
+      { name: "defaultValue", type: "number", default: "0" },
+      { name: "onValueChange", type: "(value: number) => void" },
+      { name: "min", type: "number", default: "0" },
+      { name: "max", type: "number", default: "100" },
+      { name: "step", type: "number", default: "1" },
+      { name: "autorepeat", type: "boolean", default: "true" },
+      { name: "wraps", type: "boolean", default: "false" },
+      { name: "variant", type: '"default" | "glass"', default: '"default"' },
+      { name: "size", type: '"sm" | "md" | "lg"', default: '"md"' },
+      { name: "disabled", type: "boolean", default: "false" },
+    ],
+    usage: `"use client"
+
+import { useState } from "react"
+import { Stepper } from "@/components/ui/stepper"
+
+export function Example() {
+  const [count, setCount] = useState(2)
+  return <Stepper value={count} onValueChange={setCount} min={0} max={20} />
+}`,
+  },
+  {
+    href: "/components/swipe-actions",
+    category: "feedback",
+    isNew: true,
+    registry: "swipe-actions",
+    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/swipe-actions.tsx`,
+    dependencies: [
+      {
+        name: "motion",
+        icon: createElement(MotionIcon, { className: "h-4 w-4" }),
+      },
+    ],
+    props: [
+      { name: "leadingActions", type: "readonly SwipeAction[]" },
+      { name: "trailingActions", type: "readonly SwipeAction[]" },
+      { name: "performsFirstActionWithFullSwipe", type: "boolean", default: "true" },
+      { name: "actionWidth", type: "number", default: "76" },
+      { name: "disabled", type: "boolean", default: "false" },
+      { name: "onOpenChange", type: '(side: "leading" | "trailing" | null) => void' },
+    ],
+    usage: `"use client"
+
+import { SwipeActions } from "@/components/ui/swipe-actions"
+
+export function Example() {
+  return (
+    <SwipeActions
+      trailingActions={[
+        { id: "delete", label: "Delete", tone: "destructive", onAction: () => {} },
+      ]}
+    >
+      <div className="p-4">Swipe left to reveal actions</div>
+    </SwipeActions>
+  )
+}`,
+  },
+  {
+    href: "/components/wheel-picker",
+    category: "inputs",
+    isNew: true,
+    registry: "wheel-picker",
+    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/wheel-picker.tsx`,
+    dependencies: [
+      {
+        name: "motion",
+        icon: createElement(MotionIcon, { className: "h-4 w-4" }),
+      },
+    ],
+    props: [
+      { name: "options", type: "readonly WheelPickerOption<T>[]" },
+      { name: "value", type: "T" },
+      { name: "defaultValue", type: "T" },
+      { name: "onValueChange", type: "(value: T) => void" },
+      { name: "itemHeight", type: "number", default: "36" },
+      { name: "visibleItems", type: "number", default: "5" },
+      { name: "loop", type: "boolean", default: "false" },
+    ],
+    usage: `"use client"
+
+import { useState } from "react"
+import { WheelPicker, WheelPickerColumn } from "@/components/ui/wheel-picker"
+
+export function Example() {
+  const [period, setPeriod] = useState("AM")
+  return (
+    <WheelPicker>
+      <WheelPickerColumn
+        aria-label="Period"
+        value={period}
+        onValueChange={setPeriod}
+        options={[
+          { value: "AM", label: "AM" },
+          { value: "PM", label: "PM" },
+        ]}
+      />
+    </WheelPicker>
   )
 }`,
   },

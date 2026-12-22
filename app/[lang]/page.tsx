@@ -75,7 +75,20 @@ export default async function Home({ params }: LocaleParams) {
 
           <div className="relative mx-auto flex w-full max-w-6xl flex-col items-center justify-center gap-4 px-4 py-20 text-center sm:px-6 sm:py-28 md:gap-6">
             <HeroIntro
-              headline={home.headline}
+              headline={
+                lang === "zh" ? (
+                  <>
+                    <span className="block whitespace-nowrap sm:inline">
+                      {home.headline.split(" ")[0]}
+                    </span>
+                    <span className="mt-1 block whitespace-nowrap text-[1.2em] leading-[1.12] text-primary sm:mt-0 sm:ml-3 sm:inline sm:text-[1em] sm:text-inherit">
+                      {home.headline.split(" ").slice(1).join(" ")}
+                    </span>
+                  </>
+                ) : (
+                  home.headline
+                )
+              }
               sub={rich(home.sub, {
                 slider: (text) => (
                   <Link

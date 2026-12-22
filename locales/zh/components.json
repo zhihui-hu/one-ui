@@ -647,21 +647,6 @@
       "labels": "自定义空结果、加载和错误提示。"
     }
   },
-  "glass-button-group": {
-    "name": "玻璃按钮组",
-    "description": "让多个按钮共用一块玻璃表面的工具栏。",
-    "interaction": "点击按钮执行对应操作。Tab 进入工具栏，方向键在可用按钮之间切换。",
-    "props": {
-      "label": "工具栏的无障碍名称。",
-      "items": "带固定 id 和文字的按钮。开关状态用 pressed，纯图标按钮用 ariaLabel。",
-      "orientation": "控制工具栏的方向和方向键行为。",
-      "material": "着色玻璃使用工具栏的底色。透明玻璃取样背景。",
-      "glass": "设为 false 时仅使用 CSS 表面。"
-    },
-    "credits": [
-      "玻璃渲染来自 Bilal Abdullah Gürşen 的 Liquid Glass UI，采用 MIT 许可证。"
-    ]
-  },
   "morph-popover": {
     "name": "展开式浮层",
     "description": "从触发按钮的位置展开的浮层。",
@@ -702,7 +687,9 @@
       "label": "在轨道上方显示标签和当前数值。",
       "startIcon": "轨道起点的可选图标。",
       "endIcon": "轨道末端的可选图标。",
-      "disabled": "禁止调整数值。"
+      "disabled": "禁止调整数值。",
+      "variant": "外观模式：default 显示玻璃手柄，thumbless 为按压膨胀的无滑块轨道条。",
+      "continuous": "设为 false 时仅在松手结束拖动后触发 onValueChange。"
     },
     "credits": [
       "玻璃渲染来自 Bilal Abdullah Gürşen 的 Liquid Glass UI，采用 MIT 许可证。"
@@ -725,15 +712,6 @@
     "props": {
       "variant": "提示框的视觉样式变体。",
       "className": "合并到根元素上的额外 class。"
-    }
-  },
-  "aspect-ratio": {
-    "name": "宽高比容器",
-    "description": "按固定宽高比约束并展示内部内容的容器。",
-    "interaction": "改变容器宽度时，内容会始终保持设定的宽高比例。",
-    "props": {
-      "ratio": "目标宽高比数值，例如 16 / 9。",
-      "className": "合并到根容器上的额外 class。"
     }
   },
   "avatar": {
@@ -778,7 +756,10 @@
     "description": "包含标题区、操作区、内容区和底部的结构化卡片容器。",
     "interaction": "可自由组合标题、描述、右上角操作、正文内容和底部操作栏。",
     "props": {
-      "className": "合并到卡片根元素上的额外 class。"
+      "className": "合并到卡片根元素上的额外 class。",
+      "variant": "卡片表面样式：default 常规卡片或 glass 液态玻璃卡片。",
+      "cornerRadius": "曲率圆角半径（像素）。",
+      "cornerSmoothing": "曲率平滑度（0 到 1）。"
     }
   },
   "checkbox": {
@@ -801,7 +782,8 @@
       "defaultOpen": "非受控模式下的初始打开状态。",
       "onOpenChange": "对话框打开或关闭时触发。",
       "showCloseButton": "控制 DialogContent 右上角是否显示关闭按钮。",
-      "responsive": "默认开启响应式：移动端呈现为底部弹出的抽屉弹窗，桌面端居中显示。"
+      "responsive": "默认开启响应式：移动端呈现为底部弹出的抽屉弹窗，桌面端居中显示。",
+      "variant": "AlertDialogContent 样式：default 常规弹窗或带胶囊操作按钮的 iOS 玻璃 Alert。"
     }
   },
   "drawer": {
@@ -915,7 +897,8 @@
     "description": "带有简洁统一滚动条样式的可滚动容器组件。",
     "interaction": "在固定尺寸区域内上下或左右滚动内容，不破坏外部布局。",
     "props": {
-      "className": "用于设置滚动容器的高度、宽度及边框样式。"
+      "className": "用于设置滚动容器的高度、宽度及边框样式。",
+      "edgeEffect": "在顶部和底部滚动边缘显示的渐进模糊过渡效果。"
     }
   },
   "select": {
@@ -1025,6 +1008,79 @@
     "props": {
       "delayDuration": "显示提示前的延迟毫秒数。",
       "side": "TooltipContent 相对触发元素的位置。"
+    }
+  },
+  "glass-switch": {
+    "name": "玻璃开关",
+    "description": "带有折射玻璃滑块的开关，支持按压抬升与水平拖拽切换。",
+    "interaction": "点击即可切换状态，按住滑块会膨胀成透明玻璃并可左右拖动切换。",
+    "props": {
+      "checked": "受控的开启状态。",
+      "defaultChecked": "非受控模式下的初始状态。",
+      "onCheckedChange": "开关状态变化时触发。",
+      "size": "开关轨道与滑块的尺寸预设。",
+      "onTintColor": "自定义开启状态的轨道颜色。",
+      "disabled": "禁用指针与键盘交互。"
+    }
+  },
+  "page-control": {
+    "name": "分页指示器",
+    "description": "带有磨砂玻璃底座并支持连续拖拽快切的多页指示器。",
+    "interaction": "点击圆点切换页面，或按住胶囊底座左右滑动快速浏览各页。",
+    "props": {
+      "count": "总页数。",
+      "value": "受控的当前页索引（从 0 开始）。",
+      "defaultValue": "非受控模式下的初始页索引。",
+      "onValueChange": "当前页变化时触发。",
+      "backgroundStyle": "控制磨砂玻璃胶囊底座的显示时机。",
+      "allowsContinuousInteraction": "是否允许按住水平拖拽连续切页。",
+      "hidesForSinglePage": "总页数小于等于 1 时自动隐藏。",
+      "maxVisibleDots": "超过该数量时自动缩放边缘圆点。"
+    }
+  },
+  "stepper": {
+    "name": "步进器",
+    "description": "支持长按加速连发与弹性按压反馈的数值增减控件。",
+    "interaction": "点击左右按钮单步增减，长按可自动连续触发并逐步加速。",
+    "props": {
+      "value": "受控的当前数值。",
+      "defaultValue": "非受控模式下的初始数值。",
+      "onValueChange": "数值变化时触发。",
+      "min": "允许的最小值。",
+      "max": "允许的最大值。",
+      "step": "每次增减的步长。",
+      "autorepeat": "长按按钮时是否持续连发。",
+      "wraps": "到达边界时是否循环跳转到另一端。",
+      "variant": "外观样式：default 或半透明 glass。",
+      "size": "按钮高度与图标尺寸预设。",
+      "disabled": "同时禁用增减按钮。"
+    }
+  },
+  "swipe-actions": {
+    "name": "滑动操作",
+    "description": "通过左右滑动展示操作按钮的移动端列表行容器。",
+    "interaction": "向左或向右滑动列表行即可展开操作菜单，继续深划超过阈值可直接触发首个操作。",
+    "props": {
+      "leadingActions": "向右滑动时展开的左侧操作列表。",
+      "trailingActions": "向左滑动时展开的右侧操作列表。",
+      "performsFirstActionWithFullSwipe": "深划超过阈值时是否自动触发边缘主操作。",
+      "actionWidth": "单个操作按钮的宽度（像素）。",
+      "disabled": "禁用当前行的滑动手势。",
+      "onOpenChange": "展开侧变化时触发。"
+    }
+  },
+  "wheel-picker": {
+    "name": "滚轮选择器",
+    "description": "支持惯性滚动、弹簧吸附与多列组合的 3D 滚轮选择器。",
+    "interaction": "拖动、滚轮滚动、点击可见选项或按方向键即可将选项吸附至中间高亮条。",
+    "props": {
+      "options": "单列模式下的可选项列表。",
+      "value": "受控的当前选中值。",
+      "defaultValue": "非受控模式下的初始选中值。",
+      "onValueChange": "选中项变化时触发。",
+      "itemHeight": "每行选项的高度（像素）。",
+      "visibleItems": "视口中同时可见的行数。",
+      "loop": "是否首尾循环滚动。"
     }
   }
 }

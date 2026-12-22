@@ -1,49 +1,44 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import CodeBlock from "@/components/ui/code-block";
+import { GlassTabs, type GlassTabOption } from "@/components/ui/glass-tab-bar";
 import { LOGOS } from "@/components/logos";
 import McpCode from "@/components/mcp/McpCode";
 import McpText from "@/components/mcp/McpText";
-import { MCP_CLIENTS } from "@/lib/mcp";
-import { cn } from "@/lib/utils";
+import { MCP_CLIENTS, type McpClient } from "@/lib/mcp";
 import { useI18n } from "@/components/i18n/I18nProvider";
 
 export default function McpClients() {
   const { m } = useI18n();
-  const [active, setActive] = useState(MCP_CLIENTS[0].id);
+  const [active, setActive] = useState<McpClient["id"]>(MCP_CLIENTS[0].id);
   const current =
     MCP_CLIENTS.find((client) => client.id === active) ?? MCP_CLIENTS[0];
 
+  const options = useMemo<readonly GlassTabOption<McpClient["id"]>[]>(
+    () =>
+      MCP_CLIENTS.map((client) => {
+        const Logo = LOGOS[client.logo];
+        return {
+          value: client.id,
+          label: client.label,
+          icon: <Logo className="size-3.5" />,
+        };
+      }),
+    [],
+  );
+
   return (
     <div className="flex flex-col gap-3">
-      <div role="tablist" className="flex flex-wrap items-center gap-1">
-        {MCP_CLIENTS.map((client) => {
-          const selected = client.id === active;
-          const Logo = LOGOS[client.logo];
-          return (
-            <button
-              key={client.id}
-              type="button"
-              role="tab"
-              aria-selected={selected}
-              onClick={() => setActive(client.id)}
-              data-active={selected}
-              style={
-                selected && client.color ? { color: client.color } : undefined
-              }
-              className={cn(
-                "flex cursor-pointer items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium transition-colors",
-                selected
-                  ? "bg-muted text-foreground"
-                  : "text-foreground/40 hover:text-foreground/70",
-              )}
-            >
-              <Logo className="size-3.5" />
-              {client.label}
-            </button>
-          );
-        })}
+      <div className="no-scrollbar max-w-full overflow-x-auto py-1">
+        <GlassTabs
+          aria-label={m.mcp.steps.connect.heading}
+          size="sm"
+          options={options}
+          value={active}
+          onValueChange={setActive}
+          className="w-fit max-w-none"
+        />
       </div>
 
       <div role="tabpanel" className="flex flex-col gap-3">

@@ -29,17 +29,6 @@ export const baseComponentSources: ComponentSource[] = [
     usage: "import { Alert, AlertDescription, AlertTitle } from \"@/components/ui/alert\"\n\nexport function Example() {\n  return (\n    <Alert>\n      <AlertTitle>Heads up</AlertTitle>\n      <AlertDescription>You can add components using the CLI.</AlertDescription>\n    </Alert>\n  )\n}",
   },
   {
-    href: "/components/aspect-ratio",
-    category: "base",
-    registry: "aspect-ratio",
-    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/aspect-ratio.tsx`,
-    props: [
-      { name: "ratio", type: "number", default: "1" },
-      { name: "className", type: "string" },
-    ],
-    usage: "import { AspectRatio } from \"@/components/ui/aspect-ratio\"\n\nexport function Example() {\n  return (\n    <AspectRatio ratio={16 / 9} className=\"rounded-lg bg-muted\">\n      <div className=\"grid size-full place-items-center text-sm\">16:9</div>\n    </AspectRatio>\n  )\n}",
-  },
-  {
     href: "/components/avatar",
     category: "base",
     registry: "avatar",
@@ -55,7 +44,7 @@ export const baseComponentSources: ComponentSource[] = [
     category: "base",
     registry: "badge",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/badge.tsx`,
-    dependencies: [{ name: "@radix-ui/react-slot" }, { name: "class-variance-authority" }],
+    dependencies: [{ name: "class-variance-authority" }],
     props: [
       { name: "variant", type: "\"default\" | \"secondary\" | \"destructive\" | \"outline\" | \"ghost\" | \"link\"", default: "\"default\"" },
       { name: "asChild", type: "boolean", default: "false" },
@@ -67,7 +56,7 @@ export const baseComponentSources: ComponentSource[] = [
     category: "base",
     registry: "breadcrumb",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/breadcrumb.tsx`,
-    dependencies: [{ name: "@radix-ui/react-slot" }, { name: "lucide-react" }],
+    dependencies: [{ name: "lucide-react" }],
     props: [
       { name: "asChild", type: "boolean", default: "false" },
       { name: "className", type: "string" },
@@ -79,7 +68,7 @@ export const baseComponentSources: ComponentSource[] = [
     category: "base",
     registry: "button",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/button.tsx`,
-    dependencies: [{ name: "@radix-ui/react-slot" }, { name: "class-variance-authority" }],
+    dependencies: [{ name: "class-variance-authority" }],
     props: [
       { name: "variant", type: "\"default\" | \"destructive\" | \"outline\" | \"secondary\" | \"ghost\" | \"link\"", default: "\"default\"" },
       { name: "size", type: "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\"", default: "\"default\"" },
@@ -92,10 +81,14 @@ export const baseComponentSources: ComponentSource[] = [
     category: "base",
     registry: "card",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/card.tsx`,
+    dependencies: [{ name: "@squircle-js/react" }],
     props: [
+      { name: "variant", type: '"default" | "glass"', default: '"default"' },
+      { name: "cornerRadius", type: "number", default: "24" },
+      { name: "cornerSmoothing", type: "number", default: "1" },
       { name: "className", type: "string" },
     ],
-    usage: "import {\n  Card,\n  CardContent,\n  CardDescription,\n  CardFooter,\n  CardHeader,\n  CardTitle,\n} from \"@/components/ui/card\"\n\nexport function Example() {\n  return (\n    <Card>\n      <CardHeader>\n        <CardTitle>Account</CardTitle>\n        <CardDescription>Manage your profile details.</CardDescription>\n      </CardHeader>\n      <CardContent>Card content</CardContent>\n      <CardFooter>Card footer</CardFooter>\n    </Card>\n  )\n}",
+    usage: "import {\n  Card,\n  CardContent,\n  CardDescription,\n  CardFooter,\n  CardHeader,\n  CardMedia,\n  CardTitle,\n} from \"@/components/ui/card\"\n\nexport function Example() {\n  return (\n    <Card variant=\"default\">\n      <CardMedia className=\"h-40\">\n        <img src=\"https://picsum.photos/200/300\" alt=\"Cover\" className=\"size-full object-cover\" />\n      </CardMedia>\n      <CardHeader>\n        <CardTitle>Torres del Paine</CardTitle>\n        <CardDescription>Patagonia, Chile</CardDescription>\n      </CardHeader>\n      <CardContent>Granite towers and turquoise glacial lakes.</CardContent>\n      <CardFooter>Explore Route</CardFooter>\n    </Card>\n  )\n}",
   },
   {
     href: "/components/checkbox",
@@ -116,13 +109,14 @@ export const baseComponentSources: ComponentSource[] = [
     category: "base",
     registry: "dialog",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/dialog.tsx`,
-    dependencies: [{ name: "@radix-ui/react-slot" }, { name: "lucide-react" }],
+    dependencies: [{ name: "lucide-react" }],
     props: [
       { name: "open", type: "boolean" },
       { name: "defaultOpen", type: "boolean", default: "false" },
       { name: "onOpenChange", type: "(open: boolean) => void" },
       { name: "showCloseButton", type: "boolean", default: "true" },
       { name: "responsive", type: "boolean", default: "true" },
+      { name: "variant", type: '"default" | "glass"', default: '"default"' },
     ],
     usage: "import {\n  Dialog,\n  DialogContent,\n  DialogDescription,\n  DialogHeader,\n  DialogTitle,\n  DialogTrigger,\n} from \"@/components/ui/dialog\"\nimport { Button } from \"@/components/ui/button\"\n\nexport function Example() {\n  return (\n    <Dialog>\n      <DialogTrigger asChild>\n        <Button variant=\"outline\">Open dialog</Button>\n      </DialogTrigger>\n      <DialogContent>\n        <DialogHeader>\n          <DialogTitle>Edit profile</DialogTitle>\n          <DialogDescription>Make changes to your account here.</DialogDescription>\n        </DialogHeader>\n      </DialogContent>\n    </Dialog>\n  )\n}",
   },
@@ -144,7 +138,7 @@ export const baseComponentSources: ComponentSource[] = [
     category: "base",
     registry: "dropdown-menu",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/dropdown-menu.tsx`,
-    dependencies: [{ name: "@radix-ui/react-slot" }, { name: "lucide-react" }],
+    dependencies: [{ name: "lucide-react" }],
     props: [
       { name: "open", type: "boolean" },
       { name: "onOpenChange", type: "(open: boolean) => void" },
@@ -193,7 +187,7 @@ export const baseComponentSources: ComponentSource[] = [
     category: "base",
     registry: "item",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/item.tsx`,
-    dependencies: [{ name: "@radix-ui/react-slot" }, { name: "class-variance-authority" }],
+    dependencies: [{ name: "class-variance-authority" }],
     props: [
       { name: "variant", type: "\"default\" | \"outline\" | \"muted\"", default: "\"default\"" },
       { name: "size", type: "\"default\" | \"sm\"", default: "\"default\"" },
@@ -228,7 +222,6 @@ export const baseComponentSources: ComponentSource[] = [
     category: "base",
     registry: "popover",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/popover.tsx`,
-    dependencies: [{ name: "@radix-ui/react-slot" }],
     props: [
       { name: "open", type: "boolean" },
       { name: "onOpenChange", type: "(open: boolean) => void" },
@@ -268,6 +261,7 @@ export const baseComponentSources: ComponentSource[] = [
     registry: "scroll-area",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/scroll-area.tsx`,
     props: [
+      { name: "edgeEffect", type: '"none" | "soft" | "hard"', default: '"none"' },
       { name: "className", type: "string" },
     ],
     usage: "import { ScrollArea } from \"@/components/ui/scroll-area\"\n\nexport function Example() {\n  return (\n    <ScrollArea className=\"h-48 w-64 rounded-md border p-4\">\n      Long scrollable content goes here.\n    </ScrollArea>\n  )\n}",
@@ -401,7 +395,6 @@ export const baseComponentSources: ComponentSource[] = [
     category: "base",
     registry: "tooltip",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/tooltip.tsx`,
-    dependencies: [{ name: "@radix-ui/react-slot" }],
     props: [
       { name: "delayDuration", type: "number", default: "150" },
       { name: "side", type: "\"top\" | \"bottom\" | \"left\" | \"right\"", default: "\"top\"" },

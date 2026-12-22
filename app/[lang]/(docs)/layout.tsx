@@ -8,7 +8,7 @@ export default function DocumentationLayout({
   return (
     <div
       data-slot="component-docs"
-      className="h-screen overflow-hidden bg-background p-2"
+      className="h-dvh overflow-hidden bg-background md:p-2"
     >
       <SidebarShell>{children}</SidebarShell>
     </div>

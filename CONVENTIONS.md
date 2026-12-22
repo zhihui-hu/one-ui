@@ -26,5 +26,5 @@ Each section has one job. Never repeat a fact across sections.
 ## Workflow
 
 - After changing anything in `components/ui/*` or `registry.json`, run `npm run registry:build` so `public/r/*.json` stays in sync. The registry description must match the one in `lib/components.ts`.
-- Verify with `npx tsc --noEmit` and `npx eslint` on the touched files before calling work done.
+- For requested validation, use `npx tsc --noEmit` for types and `npx eslint` on touched files for lint. Report unverified scope.
 - Do not start dev servers or install packages unprompted; the user tests in their own browser.

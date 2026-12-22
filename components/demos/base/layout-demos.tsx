@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import { FolderOpenIcon, ShieldCheckIcon } from "lucide-react";
-import { AspectRatio } from "@/components/ui/aspect-ratio";
 import {
   Avatar,
   AvatarBadge,
@@ -19,6 +18,7 @@ import {
   CardDescription,
   CardFooter,
   CardHeader,
+  CardMedia,
   CardTitle,
 } from "@/components/ui/card";
 import {
@@ -65,26 +65,92 @@ export const layoutDemos: Record<string, React.ComponentType> = {
   card: function CardDemo() {
     return (
       <Stage>
-        <Card className="w-full max-w-sm">
-          <CardHeader>
-            <CardTitle>Workspace Plan</CardTitle>
-            <CardDescription>
-              Manage billing and seat allocation.
-            </CardDescription>
-            <CardAction>
-              <Badge variant="secondary">Pro</Badge>
-            </CardAction>
-          </CardHeader>
-          <CardContent className="text-sm text-muted-foreground">
-            Includes unlimited registries, custom themes, and priority builds.
-          </CardContent>
-          <CardFooter className="justify-end gap-2">
-            <Button variant="outline" size="sm">
-              Cancel
-            </Button>
-            <Button size="sm">Upgrade</Button>
-          </CardFooter>
-        </Card>
+        <div className="grid w-full max-w-3xl grid-cols-1 items-stretch gap-6 md:grid-cols-2">
+          <Card className="w-full">
+            <CardMedia className="h-44">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="https://picsum.photos/600/400?random=1"
+                alt="Editorial card cover"
+                className="size-full object-cover"
+              />
+              <div className="absolute inset-x-3 top-3 flex items-center justify-between gap-2">
+                <span className="rounded-full bg-black/45 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-md">
+                  Editorial Pick
+                </span>
+                <span className="rounded-full bg-black/45 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-md">
+                  4.9 ★
+                </span>
+              </div>
+            </CardMedia>
+            <CardHeader>
+              <CardTitle className="text-base">Torres del Paine</CardTitle>
+              <CardDescription>Patagonia, Chile · 4-day trek</CardDescription>
+              <CardAction>
+                <Badge variant="secondary">Featured</Badge>
+              </CardAction>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-3">
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                Granite towers, turquoise glacial lakes, and golden-hour ridges
+                linked by well-marked alpine trails.
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                <Badge variant="secondary">Glaciers</Badge>
+                <Badge variant="secondary">Golden Hour</Badge>
+                <Badge variant="outline">18 km</Badge>
+              </div>
+            </CardContent>
+            <CardFooter className="mt-auto justify-between gap-2 border-t border-border/60 pt-4">
+              <Button variant="ghost" size="sm">
+                Share
+              </Button>
+              <Button size="sm">Explore Route</Button>
+            </CardFooter>
+          </Card>
+
+          <div className="relative flex min-h-[380px] items-end overflow-hidden rounded-[28px] p-4 shadow-[0_8px_30px_rgba(0,0,0,0.12)]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="https://picsum.photos/600/800?random=2"
+              alt=""
+              aria-hidden="true"
+              className="absolute inset-0 size-full scale-105 object-cover"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-black/10"
+            />
+            <Card variant="glass" className="w-full">
+              <CardHeader>
+                <CardTitle className="text-base">Golden Hour Pass</CardTitle>
+                <CardDescription className="text-foreground/75">
+                  Mirador Base · 2,480 m elevation
+                </CardDescription>
+                <CardAction>
+                  <Badge variant="secondary">Liquid Glass</Badge>
+                </CardAction>
+              </CardHeader>
+              <CardContent className="flex flex-col gap-3">
+                <p className="text-sm leading-relaxed text-foreground/80">
+                  Translucent squircle glass floats directly over photography
+                  while keeping labels, tags, and actions crisp.
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  <Badge variant="secondary">Clear Sky</Badge>
+                  <Badge variant="secondary">6°C</Badge>
+                  <Badge variant="secondary">12 km/h</Badge>
+                </div>
+              </CardContent>
+              <CardFooter className="justify-end gap-2">
+                <Button variant="outline" size="sm">
+                  Save
+                </Button>
+                <Button size="sm">View Guide</Button>
+              </CardFooter>
+            </Card>
+          </div>
+        </div>
       </Stage>
     );
   },
@@ -146,23 +212,6 @@ export const layoutDemos: Record<string, React.ComponentType> = {
             <Separator orientation="vertical" />
             <span>Registry</span>
           </div>
-        </div>
-      </Stage>
-    );
-  },
-
-  "aspect-ratio": function AspectRatioDemo() {
-    return (
-      <Stage>
-        <div className="w-full max-w-sm">
-          <AspectRatio
-            ratio={16 / 9}
-            className="rounded-xl border border-border bg-gradient-to-br from-primary/15 via-accent to-muted"
-          >
-            <div className="grid size-full place-items-center text-sm font-medium text-foreground">
-              16 : 9
-            </div>
-          </AspectRatio>
         </div>
       </Stage>
     );

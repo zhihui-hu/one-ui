@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { useTheme } from "next-themes";
+import { useTheme } from "@/components/theme-provider";
 import ThemeSelector, { DEFAULT_THEMES } from "@/components/ui/theme-selector";
 import { useI18n } from "@/components/i18n/I18nProvider";
 

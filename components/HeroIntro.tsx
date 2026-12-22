@@ -17,7 +17,7 @@ export default function HeroIntro({
   badge,
   children,
 }: {
-  headline: string;
+  headline: React.ReactNode;
   sub: React.ReactNode;
   badge?: React.ReactNode;
   children: React.ReactNode;

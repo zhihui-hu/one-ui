@@ -36,7 +36,7 @@
   "panel": {
     "sourceHint": "Click the code icon in the top-right corner to view the source code.",
     "keepInMind": "Most components here are recreations of great work from around the web. I don't claim to be the original creator - this is my attempt to reverse-engineer, replicate, and often add a few extra features. I've tried to credit everyone; if I missed someone, let me know.",
-    "contactNote": "Found a bug or issue? Feel free to drop a DM.",
+    "contactNote": "Found a bug or have an idea? Open a GitHub issue or send an email.",
     "license": [
       "MIT with the Commons Clause and an attribution requirement. Free to use, modify and ship in personal and commercial projects, closed source included. You own the code once it is in your project.",
       "Credit is required. Any project shipping a One UI component must credit One UI with a visible link back to ui.huzhihui.com, in a footer, an about page, a credits screen or a README.",

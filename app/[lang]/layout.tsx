@@ -40,6 +40,7 @@ const calSans = Cal_Sans({
   variable: "--font-cal-sans",
   subsets: ["latin"],
   weight: "400",
+  adjustFontFallback: false,
 });
 
 const openRunde = localFont({
@@ -155,6 +156,11 @@ export default async function RootLayout({
       className={`${inter.variable} ${geistMono.variable} ${openRunde.variable} ${calSans.variable} h-full antialiased`}
     >
       <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var t=localStorage.getItem("theme");var d=t==="light"||t==="dark"?t:(t==="system"||!t?("dark"):t);if(t==="system"){d=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}var r=document.documentElement;r.classList.remove("light","dark");r.classList.add(d);r.style.colorScheme=d;}catch(e){}})();`,
+          }}
+        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{

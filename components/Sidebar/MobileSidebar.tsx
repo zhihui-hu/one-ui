@@ -1,75 +1,279 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
-import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
-import SidebarNav from "./SidebarNav";
-import SidebarHeader from "./SidebarHeader";
-import SidebarPreferences from "./SidebarPreferences";
-import SidebarScroll from "./SidebarScroll";
+import { useMemo, useState } from "react";
+import Link from "next/link";
+import { Squircle } from "@squircle-js/react";
+import {
+  Bot,
+  BookOpen,
+  Box,
+  ChevronRight,
+  Download,
+  HeartHandshake,
+  History,
+  LayoutGrid,
+  Palette,
+  PanelsTopLeft,
+  type LucideIcon,
+} from "lucide-react";
+import { CommandMenuTrigger } from "@/components/CommandMenuTrigger";
+import GitHubLink from "@/components/GitHubLink";
+import NavLogo from "@/components/NavLogo";
+import ThemeToggle from "@/components/ThemeToggle";
 import { useI18n } from "@/components/i18n/I18nProvider";
+import LanguageSelect from "@/components/i18n/LanguageSelect";
+import { useComponents, useLocalPath } from "@/components/i18n/useComponents";
+import { buildVersion } from "@/components/ui/app-info";
+import {
+  CATEGORY_ORDER,
+  componentSlug,
+  type ComponentCategory,
+  type ComponentItem,
+} from "@/lib/components";
+import { DOC_TOPICS, GUIDE_PATHS } from "@/lib/guide-pages";
 import { cn } from "@/lib/utils";
+import { componentIcons } from "./icons";
 
-export default function MobileSidebar() {
-  const [open, setOpen] = useState(false);
-  const { m } = useI18n();
+const version = buildVersion(
+  process.env.NEXT_PUBLIC_BUILD_TIME,
+  "Asia/Shanghai",
+);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open]);
+const DOC_ICONS: Record<(typeof DOC_TOPICS)[number], LucideIcon> = {
+  introduction: BookOpen,
+  installation: Download,
+  building: PanelsTopLeft,
+  theming: Palette,
+};
+
+const rank = (category: ComponentCategory) => {
+  const index = CATEGORY_ORDER.indexOf(category);
+  return index === -1 ? CATEGORY_ORDER.length : index;
+};
+
+function groupByCategory(components: ComponentItem[]) {
+  const buckets = new Map<ComponentCategory, ComponentItem[]>();
+  for (const component of components) {
+    const bucket = buckets.get(component.category);
+    if (bucket) bucket.push(component);
+    else buckets.set(component.category, [component]);
+  }
+  return [...buckets.entries()]
+    .sort(([a], [b]) => rank(a) - rank(b))
+    .map(([category, items]) => ({ category, items }));
+}
+
+type CatalogRow = {
+  path: string;
+  label: string;
+  Icon: LucideIcon;
+  prefetchOnIntent?: boolean;
+};
+
+function InsetGroup({
+  label,
+  rows,
+  activeHref,
+  onSelect,
+}: {
+  label: string;
+  rows: CatalogRow[];
+  activeHref: string;
+  onSelect?: (path: string) => void;
+}) {
+  const { href } = useI18n();
+  const [intentHref, setIntentHref] = useState<string>();
 
   return (
-    <>
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        aria-label={open ? m.common.sidebar.close : m.common.sidebar.open}
-        aria-expanded={open}
-        className={cn(
-          "left-4 top-4 z-60 grid size-9 cursor-pointer place-items-center rounded-xl border border-sidebar-border bg-sidebar text-sidebar-foreground hover:bg-sidebar-accent focus-visible:outline-2 focus-visible:outline-sidebar-ring",
-          open ? "fixed" : "absolute",
-        )}
-      >
-        {open ? (
-          <PanelLeftClose aria-hidden className="size-4" />
-        ) : (
-          <PanelLeftOpen aria-hidden className="size-4" />
-        )}
-      </button>
+    <section className="flex flex-col gap-1.5">
+      <h2 className="px-3.5 text-[13px] font-semibold text-foreground/45">
+        {label}
+      </h2>
+      <Squircle asChild cornerRadius={20} cornerSmoothing={1}>
+        <ul className="overflow-hidden bg-white dark:bg-[#1C1C1E]">
+          {rows.map(({ path, label: rowLabel, Icon, prefetchOnIntent }, index) => {
+            const isActive = path === activeHref;
 
-      <AnimatePresence>
-        {open && (
-          <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2, ease: "easeOut" }}
-              onClick={() => setOpen(false)}
-              className="fixed inset-0 z-50 touch-none bg-black/50 backdrop-blur-sm"
+            return (
+              <li key={path} className="relative">
+                {index > 0 && (
+                  <span
+                    aria-hidden
+                    className="pointer-events-none absolute top-0 right-0 left-11.5 h-px bg-black/[0.06] dark:bg-white/[0.08]"
+                  />
+                )}
+                <Link
+                  href={href(path)}
+                  prefetch={
+                    prefetchOnIntent
+                      ? intentHref === path
+                        ? null
+                        : false
+                      : undefined
+                  }
+                  onClick={() => onSelect?.(path)}
+                  onMouseEnter={
+                    prefetchOnIntent ? () => setIntentHref(path) : undefined
+                  }
+                  onFocus={
+                    prefetchOnIntent ? () => setIntentHref(path) : undefined
+                  }
+                  aria-current={isActive ? "page" : undefined}
+                  className={cn(
+                    "flex min-h-11 items-center gap-3 px-3.5 py-2 text-[15px] leading-snug text-foreground transition-colors active:bg-black/[0.04] focus-visible:bg-black/[0.04] focus-visible:outline-none dark:active:bg-white/[0.06] dark:focus-visible:bg-white/[0.06]",
+                    isActive && "font-medium",
+                  )}
+                >
+                  <Icon
+                    aria-hidden
+                    className="size-[18px] shrink-0 text-primary"
+                    strokeWidth={1.8}
+                  />
+                  <span className="min-w-0 flex-1 truncate">{rowLabel}</span>
+                  {isActive && (
+                    <span
+                      aria-hidden
+                      className="size-1.5 shrink-0 rounded-full bg-primary"
+                    />
+                  )}
+                  <ChevronRight
+                    aria-hidden
+                    className="size-4 shrink-0 text-foreground/25"
+                  />
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </Squircle>
+    </section>
+  );
+}
+
+export default function MobileSidebar({
+  onSelect,
+}: {
+  onSelect?: (path: string) => void;
+}) {
+  const pathname = useLocalPath();
+  const { m, href } = useI18n();
+  const components = useComponents();
+  const groups = useMemo(() => groupByCategory(components), [components]);
+
+  const getStartedRows: CatalogRow[] = [
+    ...DOC_TOPICS.map((topic) => ({
+      path: GUIDE_PATHS[topic],
+      label: m.guides.pages[topic].title,
+      Icon: DOC_ICONS[topic],
+    })),
+    { path: "/mcp", label: m.common.nav.ai, Icon: Bot },
+  ];
+
+  const resourceRows: CatalogRow[] = [
+    {
+      path: GUIDE_PATHS.changelog,
+      label: m.common.nav.changelog,
+      Icon: History,
+    },
+    {
+      path: GUIDE_PATHS.sponsors,
+      label: m.common.nav.sponsors,
+      Icon: HeartHandshake,
+    },
+  ];
+
+  const allComponentsRows: CatalogRow[] = [
+    {
+      path: "/components",
+      label: m.common.viewAll,
+      Icon: LayoutGrid,
+    },
+  ];
+
+  return (
+    <div
+      data-slot="mobile-catalog"
+      className="no-scrollbar flex h-full flex-col overflow-x-hidden overflow-y-auto overscroll-contain bg-[#F2F2F7] text-foreground dark:bg-black"
+    >
+      <header className="sticky top-0 z-20 flex shrink-0 flex-col gap-2.5 bg-[#F2F2F7]/85 px-4 pt-3 pb-2.5 backdrop-blur-xl dark:bg-black/85">
+        <div className="flex min-h-9 items-center justify-between gap-2">
+          <Link
+            href={href("/")}
+            onClick={() => onSelect?.("/")}
+            className="flex min-w-0 items-center gap-2 rounded-md focus-visible:outline-2 focus-visible:outline-sidebar-ring"
+          >
+            <NavLogo />
+            <span className="flex min-w-0 flex-col">
+              <span className="font-runde text-[20px] leading-tight font-bold tracking-tight whitespace-nowrap">
+                One UI
+              </span>
+              {version !== "unknown" && (
+                <span
+                  className="truncate font-mono text-[10px] leading-tight text-foreground/45"
+                  title={version}
+                >
+                  {version}
+                </span>
+              )}
+            </span>
+          </Link>
+
+          <div className="flex shrink-0 items-center gap-1.5">
+            <GitHubLink
+              rel="noopener"
+              className="grid size-8 shrink-0 place-items-center rounded-full bg-white/90 text-foreground/80 shadow-[0_1px_2px_rgba(0,0,0,0.04)] hover:bg-white hover:text-foreground focus-visible:outline-2 focus-visible:outline-sidebar-ring dark:bg-[#1C1C1E] dark:hover:bg-[#2C2C2E]"
             />
+            <LanguageSelect
+              side="bottom"
+              className="h-8 rounded-full bg-white/90 px-2.5 text-foreground/80 shadow-[0_1px_2px_rgba(0,0,0,0.04)] hover:bg-white hover:text-foreground dark:bg-[#1C1C1E] dark:hover:bg-[#2C2C2E] [&>svg]:size-3.5"
+            />
+            <ThemeToggle className="size-8 rounded-full bg-white/90 p-2 shadow-[0_1px_2px_rgba(0,0,0,0.04)] hover:bg-white dark:bg-[#1C1C1E] dark:hover:bg-[#2C2C2E] [&_svg]:size-4" />
+          </div>
+        </div>
 
-            <motion.div
-              initial={{ x: "-100%" }}
-              animate={{ x: 0 }}
-              exit={{ x: "-100%" }}
-              transition={{ type: "spring", stiffness: 320, damping: 34 }}
-              className="fixed inset-y-0 left-0 z-50 flex w-68 max-w-full flex-col rounded-r-3xl border-r border-sidebar-border bg-sidebar p-3 text-sidebar-foreground"
-            >
-              <SidebarHeader onNavigate={() => setOpen(false)} />
-              <SidebarScroll className="mt-3 min-h-0 flex-1">
-                <SidebarNav onNavigate={() => setOpen(false)} />
-              </SidebarScroll>
-              <SidebarPreferences />
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
-    </>
+        <CommandMenuTrigger />
+      </header>
+
+      <nav
+        aria-label={m.guides.contents}
+        className="flex flex-col gap-5 px-4 pt-2 pb-10"
+      >
+        <InsetGroup
+          label={m.guides.getStarted}
+          rows={getStartedRows}
+          activeHref={pathname}
+          onSelect={onSelect}
+        />
+
+        <InsetGroup
+          label={m.guides.resources}
+          rows={resourceRows}
+          activeHref={pathname}
+          onSelect={onSelect}
+        />
+
+        <InsetGroup
+          label={m.common.nav.components}
+          rows={allComponentsRows}
+          activeHref={pathname}
+          onSelect={onSelect}
+        />
+
+        {groups.map((group) => (
+          <InsetGroup
+            key={group.category}
+            label={m.common.categories[group.category]}
+            rows={group.items.map((item) => ({
+              path: item.href,
+              label: item.name,
+              Icon: componentIcons[componentSlug(item.href)] ?? Box,
+              prefetchOnIntent: true,
+            }))}
+            activeHref={pathname}
+            onSelect={onSelect}
+          />
+        ))}
+      </nav>
+    </div>
   );
 }

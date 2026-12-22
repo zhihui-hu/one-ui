@@ -647,21 +647,6 @@
       "labels": "Overrides the empty, loading, and error messages."
     }
   },
-  "glass-button-group": {
-    "name": "Glass Button Group",
-    "description": "A toolbar whose buttons share a single glass surface.",
-    "interaction": "Click a button to run its action. Tab enters the toolbar once, and the arrow keys move between its enabled buttons.",
-    "props": {
-      "label": "The accessible name of the toolbar.",
-      "items": "Buttons with a stable id and label. Use pressed for a toggle and ariaLabel for an icon-only button.",
-      "orientation": "Controls the direction of the toolbar and its arrow keys.",
-      "material": "Tinted glass uses the toolbar color. Clear glass samples the backdrop.",
-      "glass": "Set to false to use the CSS surface without WebGL."
-    },
-    "credits": [
-      "Glass rendering from Liquid Glass UI by Bilal Abdullah Gürşen (MIT)."
-    ]
-  },
   "morph-popover": {
     "name": "Morph Popover",
     "description": "A popover that expands from the control that opens it.",
@@ -702,7 +687,9 @@
       "label": "Displays a label and the current value above the track.",
       "startIcon": "An optional icon at the start of the track.",
       "endIcon": "An optional icon at the end of the track.",
-      "disabled": "Prevents changes to the value."
+      "disabled": "Prevents changes to the value.",
+      "variant": "Visual style: default shows a glass thumb, thumbless expands the track bar on press.",
+      "continuous": "When false, commits onValueChange only when dragging ends."
     },
     "credits": [
       "Glass rendering from Liquid Glass UI by Bilal Abdullah Gürşen (MIT)."
@@ -725,15 +712,6 @@
     "props": {
       "variant": "Visual tone of the alert container and text.",
       "className": "Extra classes merged onto the root element."
-    }
-  },
-  "aspect-ratio": {
-    "name": "Aspect Ratio",
-    "description": "Displays content within a fixed width-to-height ratio.",
-    "interaction": "Resize the viewport or container to see the child keep its aspect ratio.",
-    "props": {
-      "ratio": "Desired width-to-height ratio, such as 16 / 9.",
-      "className": "Extra classes merged onto the root container."
     }
   },
   "avatar": {
@@ -778,7 +756,10 @@
     "description": "A structured surface container with header, content, action, and footer slots.",
     "interaction": "Compose headers, descriptions, actions, body content, and footers inside a bordered surface.",
     "props": {
-      "className": "Extra classes merged onto the card container."
+      "className": "Extra classes merged onto the card container.",
+      "variant": "Surface style: default solid card or frosted liquid glass.",
+      "cornerRadius": "Squircle corner radius in pixels.",
+      "cornerSmoothing": "Corner curvature smoothing from 0 to 1."
     }
   },
   "checkbox": {
@@ -801,7 +782,8 @@
       "defaultOpen": "Initial open state for uncontrolled usage.",
       "onOpenChange": "Called whenever the dialog opens or closes.",
       "showCloseButton": "Toggles the top-right close icon on DialogContent.",
-      "responsive": "Renders as a bottom sheet on small viewports and a centered modal on desktop."
+      "responsive": "Renders as a bottom sheet on small viewports and a centered modal on desktop.",
+      "variant": "AlertDialogContent style: default card or iOS glass alert with capsule actions."
     }
   },
   "drawer": {
@@ -915,7 +897,8 @@
     "description": "A scrollable viewport container with subtle, consistent scrollbar styling.",
     "interaction": "Scroll vertically or horizontally inside the bounded area without shifting layout.",
     "props": {
-      "className": "Set height or width constraints on the scroll container."
+      "className": "Set height or width constraints on the scroll container.",
+      "edgeEffect": "Progressive blur fade applied at top and bottom scroll edges."
     }
   },
   "select": {
@@ -1025,6 +1008,79 @@
     "props": {
       "delayDuration": "Delay in milliseconds before showing the tooltip.",
       "side": "Placement on TooltipContent relative to the trigger."
+    }
+  },
+  "glass-switch": {
+    "name": "Glass Switch",
+    "description": "A toggle switch with a refractive glass thumb that lifts and tracks horizontal drags.",
+    "interaction": "Click to toggle, or press and hold to swell the thumb into clear glass and drag it across the track.",
+    "props": {
+      "checked": "Controlled checked state.",
+      "defaultChecked": "Initial checked state when uncontrolled.",
+      "onCheckedChange": "Called when the checked state changes.",
+      "size": "Size preset of the switch track and thumb.",
+      "onTintColor": "Custom active track color.",
+      "disabled": "Disables pointer and keyboard interaction."
+    }
+  },
+  "page-control": {
+    "name": "Page Control",
+    "description": "A dot indicator with a frosted platter and continuous drag scrubbing for multi-page views.",
+    "interaction": "Tap dots to jump between pages, or press and drag horizontally across the pill to scrub smoothly.",
+    "props": {
+      "count": "Total number of pages.",
+      "value": "Controlled zero-based active page index.",
+      "defaultValue": "Initial page index when uncontrolled.",
+      "onValueChange": "Called when the active page changes.",
+      "backgroundStyle": "Controls when the frosted glass pill platter is shown.",
+      "allowsContinuousInteraction": "Enables horizontal drag scrubbing across pages.",
+      "hidesForSinglePage": "Hides the indicator when count is 1 or less.",
+      "maxVisibleDots": "Maximum dots displayed before edge dots scale down."
+    }
+  },
+  "stepper": {
+    "name": "Stepper",
+    "description": "A tactile increment and decrement control with accelerating press-and-hold repeat.",
+    "interaction": "Tap either side to step by one increment, or press and hold to repeat with increasing speed.",
+    "props": {
+      "value": "Controlled numeric value.",
+      "defaultValue": "Initial value when uncontrolled.",
+      "onValueChange": "Called when the value changes.",
+      "min": "Lower bound of the value.",
+      "max": "Upper bound of the value.",
+      "step": "Amount added or subtracted per step.",
+      "autorepeat": "Continuously repeats while a button is held down.",
+      "wraps": "Wraps between min and max instead of stopping at bounds.",
+      "variant": "Visual surface style: default or translucent glass.",
+      "size": "Height and icon scale preset.",
+      "disabled": "Disables both increment and decrement buttons."
+    }
+  },
+  "swipe-actions": {
+    "name": "Swipe Actions",
+    "description": "A list row container that reveals leading and trailing actions on horizontal swipe.",
+    "interaction": "Swipe a row left or right to reveal contextual actions, or pull past the threshold for a full-swipe trigger.",
+    "props": {
+      "leadingActions": "Actions revealed when swiping right.",
+      "trailingActions": "Actions revealed when swiping left.",
+      "performsFirstActionWithFullSwipe": "Automatically triggers the primary edge action on a deep swipe.",
+      "actionWidth": "Width in pixels of each revealed action button.",
+      "disabled": "Disables swipe gestures on the row.",
+      "onOpenChange": "Called when the revealed side changes."
+    }
+  },
+  "wheel-picker": {
+    "name": "Wheel Picker",
+    "description": "A cylindrical multi-column picker with momentum scrolling and spring snapping.",
+    "interaction": "Drag, scroll with a wheel, click any visible row, or use arrow keys to snap items into the center band.",
+    "props": {
+      "options": "List of selectable items for single-column usage.",
+      "value": "Controlled selected value.",
+      "defaultValue": "Initial selected value when uncontrolled.",
+      "onValueChange": "Called when the selected option changes.",
+      "itemHeight": "Row height in pixels.",
+      "visibleItems": "Number of rows visible in the wheel viewport.",
+      "loop": "Wraps options continuously around the cylinder."
     }
   }
 }

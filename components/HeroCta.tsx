@@ -132,7 +132,6 @@ export default function HeroCta() {
   const shift = (px: number) => (reduceMotion ? 0 : px);
   const { m, href } = useI18n();
   const router = useRouter();
-  const quickStart = useRef<HTMLAnchorElement>(null);
   const opening = useRef<{ controller: AbortController; navigating: boolean } | null>(null);
   const [sliderKey, setSliderKey] = useState(0);
   const destination = href("/components");
@@ -203,9 +202,7 @@ export default function HeroCta() {
         colors: null,
         tune: TUNE,
         work,
-        signal,
-        change: navigate,
-        onFinish: (played) => void finishOpening(played),
+        change: () => navigate().finally(cleanup),
       });
     } catch (error) {
       console.warn("[one-ui] Glass sweep unavailable", error);
@@ -262,14 +259,8 @@ export default function HeroCta() {
           bgClassName="bg-primary transition-colors duration-150 ease-out group-hover:bg-primary-hover"
         />
         <Link
-          ref={quickStart}
           href={destination}
           prefetch
-          onNavigate={(event) => {
-            if (!quickStart.current) return;
-            event.preventDefault();
-            void openDocs(quickStart.current);
-          }}
           className="relative flex h-12 items-center px-6 text-sm font-semibold font-rund text-primary-foreground"
         >
           {m.home.quickStart}
