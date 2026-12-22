@@ -2,19 +2,31 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
-  Bot,
   BookOpen,
   Box,
   Download,
   HeartHandshake,
   History,
   LayoutGrid,
+  LayoutTemplate,
   Palette,
   PanelsTopLeft,
+  Shapes,
+  Sparkles,
 } from "lucide-react";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import { useComponents, useLocalPath } from "@/components/i18n/useComponents";
+import { IconSidebarControls } from "@/components/icons/IconSidebarControls";
+import { GlassTabs, type GlassTabOption } from "@/components/ui/glass-tab-bar";
+import {
+  BLOCK_CATEGORIES,
+  BLOCK_NAV_ITEMS,
+  ICON_CATEGORIES,
+  resolveDocsModule,
+  type DocsModule,
+} from "@/lib/catalog-modules";
 import {
   CATEGORY_ORDER,
   componentSlug,
@@ -125,10 +137,42 @@ const SidebarNav = ({
   className?: string;
 }) => {
   const pathname = useLocalPath();
-  const { m, href } = useI18n();
+  const router = useRouter();
+  const { m, lang, href } = useI18n();
+  const isZh = lang === "zh";
+  const activeModule = resolveDocsModule(pathname);
   const components = useComponents();
   const groups = useMemo(() => groupByCategory(components), [components]);
   const navRef = useRef<HTMLElement>(null);
+
+  const moduleOptions = useMemo<readonly GlassTabOption<DocsModule>[]>(
+    () => [
+      {
+        value: "components",
+        label: m.common.nav.components,
+        icon: <LayoutGrid className="size-3.5" />,
+      },
+      {
+        value: "blocks",
+        label: m.common.nav.blocks,
+        icon: <LayoutTemplate className="size-3.5" />,
+      },
+      {
+        value: "icons",
+        label: m.common.nav.icons,
+        icon: <Shapes className="size-3.5" />,
+      },
+    ],
+    [m.common.nav.components, m.common.nav.blocks, m.common.nav.icons],
+  );
+
+  const handleModuleChange = (next: DocsModule) => {
+    const target =
+      next === "blocks" ? "/blocks" : next === "icons" ? "/icons" : "/components";
+    router.push(href(target));
+    onNavigate?.();
+  };
+
   const siteGroups = [
     {
       label: m.guides.getStarted,
@@ -138,7 +182,7 @@ const SidebarNav = ({
           label: m.guides.pages[topic].title,
           Icon: DOC_ICONS[topic],
         })),
-        { path: "/mcp", label: m.common.nav.ai, Icon: Bot },
+        { path: "/mcp", label: m.common.nav.ai, Icon: Sparkles },
       ],
     },
     {
@@ -162,47 +206,172 @@ const SidebarNav = ({
       data-slot="sidebar-nav"
       className={cn("flex flex-col gap-2.5", className)}
     >
-      {siteGroups.map(({ label, links }) => (
-        <div key={label}>
-          <p className={GROUP_LABEL}>{label}</p>
-          <ul className="flex flex-col gap-px">
-            {links.map(({ path, label, Icon }) => (
-              <li key={path}>
-                <Link
-                  href={href(path)}
-                  onClick={onNavigate}
-                  aria-current={pathname === path ? "page" : undefined}
-                  className={cn(ROW_CLASS, pathname === path && ACTIVE_ROW)}
-                >
-                  <Icon aria-hidden className={ICON_CLASS} strokeWidth={1.8} />
-                  {label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
-      <div>
-        <p className={GROUP_LABEL}>{m.common.nav.components}</p>
-        <Link
-          href={href("/components")}
-          onClick={onNavigate}
-          aria-current={pathname === "/components" ? "page" : undefined}
-          className={cn(ROW_CLASS, pathname === "/components" && ACTIVE_ROW)}
-        >
-          <LayoutGrid aria-hidden className={ICON_CLASS} strokeWidth={1.8} />
-          {m.common.viewAll}
-        </Link>
-      </div>
-      {groups.map((group) => (
-        <SidebarGroup
-          key={group.category}
-          label={m.common.categories[group.category]}
-          items={group.items}
-          activeHref={pathname}
-          onNavigate={onNavigate}
-        />
-      ))}
+      <GlassTabs
+        aria-label={isZh ? "切换模块" : "Switch module"}
+        size="sm"
+        options={moduleOptions}
+        value={activeModule}
+        onValueChange={handleModuleChange}
+        className="grid w-full grid-cols-3 [&>button]:px-1.5 [&>button]:text-[11px]"
+      />
+
+      {activeModule === "blocks" ? (
+        <>
+          <div>
+            <p className={GROUP_LABEL}>{isZh ? "概览" : "Overview"}</p>
+            <Link
+              href={href("/blocks")}
+              onClick={onNavigate}
+              aria-current={pathname === "/blocks" ? "page" : undefined}
+              className={cn(ROW_CLASS, pathname === "/blocks" && ACTIVE_ROW)}
+            >
+              <LayoutTemplate aria-hidden className={ICON_CLASS} strokeWidth={1.8} />
+              <span className="min-w-0 flex-1 truncate">
+                {isZh ? "全部代码块" : "All Blocks"}
+              </span>
+              <span className="font-mono text-[11px] text-sidebar-foreground/45">
+                {BLOCK_NAV_ITEMS.length}
+              </span>
+            </Link>
+          </div>
+
+          <div>
+            <p className={GROUP_LABEL}>{isZh ? "分类" : "Categories"}</p>
+            <ul className="flex flex-col gap-px">
+              {BLOCK_CATEGORIES.map(({ slug, href: catHref, label, Icon, count }) => {
+                const isActive = pathname === catHref;
+                return (
+                  <li key={slug}>
+                    <Link
+                      href={href(catHref)}
+                      onClick={onNavigate}
+                      aria-current={isActive ? "page" : undefined}
+                      className={cn(ROW_CLASS, isActive && ACTIVE_ROW)}
+                    >
+                      <Icon aria-hidden className={ICON_CLASS} strokeWidth={1.8} />
+                      <span className="min-w-0 flex-1 truncate">
+                        {isZh ? label.zh : label.en}
+                      </span>
+                      <span className="font-mono text-[11px] text-sidebar-foreground/45">
+                        {count}
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+
+          <div>
+            <p className={GROUP_LABEL}>{isZh ? "全部示例" : "Featured"}</p>
+            <ul className="flex flex-col gap-px">
+              {BLOCK_NAV_ITEMS.map((item) => (
+                <li key={item.id}>
+                  <Link
+                    href={href(item.href)}
+                    onClick={onNavigate}
+                    className={ROW_CLASS}
+                  >
+                    <span className="min-w-0 flex-1 truncate">
+                      {isZh ? item.label.zh : item.label.en}
+                    </span>
+                    <span className="font-mono text-[10px] text-sidebar-foreground/45">
+                      {item.id}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </>
+      ) : activeModule === "icons" ? (
+        <>
+          <IconSidebarControls />
+
+          <div>
+            <p className={GROUP_LABEL}>{isZh ? "概览" : "Overview"}</p>
+            <Link
+              href={href("/icons")}
+              onClick={onNavigate}
+              aria-current={pathname === "/icons" ? "page" : undefined}
+              className={cn(ROW_CLASS, pathname === "/icons" && ACTIVE_ROW)}
+            >
+              <Shapes aria-hidden className={ICON_CLASS} strokeWidth={1.8} />
+              <span className="min-w-0 flex-1 truncate">
+                {isZh ? "全部图标" : "All Icons"}
+              </span>
+            </Link>
+          </div>
+
+          <div>
+            <p className={GROUP_LABEL}>{isZh ? "图标分类" : "Categories"}</p>
+            <ul className="flex flex-col gap-px">
+              {ICON_CATEGORIES.map(({ slug, href: catHref, label, Icon }) => {
+                const isActive = pathname === catHref;
+                return (
+                  <li key={slug}>
+                    <Link
+                      href={href(catHref)}
+                      onClick={onNavigate}
+                      aria-current={isActive ? "page" : undefined}
+                      className={cn(ROW_CLASS, isActive && ACTIVE_ROW)}
+                    >
+                      <Icon aria-hidden className={ICON_CLASS} strokeWidth={1.8} />
+                      <span className="min-w-0 flex-1 truncate">
+                        {isZh ? label.zh : label.en}
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </>
+      ) : (
+        <>
+          {siteGroups.map(({ label, links }) => (
+            <div key={label}>
+              <p className={GROUP_LABEL}>{label}</p>
+              <ul className="flex flex-col gap-px">
+                {links.map(({ path, label, Icon }) => (
+                  <li key={path}>
+                    <Link
+                      href={href(path)}
+                      onClick={onNavigate}
+                      aria-current={pathname === path ? "page" : undefined}
+                      className={cn(ROW_CLASS, pathname === path && ACTIVE_ROW)}
+                    >
+                      <Icon aria-hidden className={ICON_CLASS} strokeWidth={1.8} />
+                      {label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+          <div>
+            <p className={GROUP_LABEL}>{m.common.nav.components}</p>
+            <Link
+              href={href("/components")}
+              onClick={onNavigate}
+              aria-current={pathname === "/components" ? "page" : undefined}
+              className={cn(ROW_CLASS, pathname === "/components" && ACTIVE_ROW)}
+            >
+              <LayoutGrid aria-hidden className={ICON_CLASS} strokeWidth={1.8} />
+              {m.common.viewAll}
+            </Link>
+          </div>
+          {groups.map((group) => (
+            <SidebarGroup
+              key={group.category}
+              label={m.common.categories[group.category]}
+              items={group.items}
+              activeHref={pathname}
+              onNavigate={onNavigate}
+            />
+          ))}
+        </>
+      )}
     </nav>
   );
 };

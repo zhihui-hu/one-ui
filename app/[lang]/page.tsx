@@ -60,20 +60,12 @@ export default async function Home({ params }: LocaleParams) {
             {home.gazaAid}
           </span>
         </a>
-        <div className="relative flex min-h-[min(100svh_-_0.75rem_-_var(--home-banner-height),60rem)] w-full items-center justify-center overflow-hidden rounded-[45px] border border-black/[0.04] bg-[#F5F5F7] dark:border-transparent dark:border-apple dark:bg-[#121212] md:min-h-[min(100svh_-_1.25rem_-_var(--home-banner-height),60rem)]">
+        <div className="relative flex w-full flex-col items-center justify-center overflow-x-clip">
           <GooeyNavbar />
-
-          <img
-            src="/logos/oneui-stack-mark.svg"
-            alt=""
-            aria-hidden="true"
-            className="pointer-events-none absolute left-1/2 top-[68%] w-[min(88vw,42rem)] -translate-x-1/2 -translate-y-1/2 opacity-[0.05] [filter:brightness(0)] dark:opacity-[0.07] dark:[filter:brightness(0)_invert(1)]"
-          />
-          <div className="pointer-events-none absolute inset-0 hidden bg-[radial-gradient(120%_75%_at_50%_-5%,rgba(255,255,255,0.07),transparent_60%)] dark:block" />
           <SpiderWebs />
           <DiwaliLights />
 
-          <div className="relative mx-auto flex w-full max-w-6xl flex-col items-center justify-center gap-4 px-4 py-20 text-center sm:px-6 sm:py-28 md:gap-6">
+          <div className="relative mx-auto flex w-full max-w-5xl flex-col items-center justify-center gap-4 px-4 pt-28 pb-12 text-center sm:px-6 sm:pt-36 sm:pb-16 md:gap-5">
             <HeroIntro
               headline={
                 lang === "zh" ? (

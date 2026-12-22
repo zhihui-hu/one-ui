@@ -38,6 +38,8 @@ export default function GooeyNavbar() {
   const links: (NavigationLink & { group?: Group })[] = [
     { path: GUIDE_PATHS.introduction, label: nav.docs, group: "docs" },
     { path: "/components", label: nav.components, group: "components" },
+    { path: "/blocks", label: nav.blocks },
+    { path: "/icons", label: nav.icons },
     { path: GUIDE_PATHS.changelog, label: nav.changelog },
     { path: "/mcp", label: nav.ai },
     { path: GUIDE_PATHS.sponsors, label: nav.sponsors },

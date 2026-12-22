@@ -17,6 +17,11 @@ import {
   useActiveComponent,
   useLocalPath,
 } from "@/components/i18n/useComponents";
+import {
+  BLOCK_CATEGORIES,
+  ICON_CATEGORIES,
+  resolveDocsModule,
+} from "@/lib/catalog-modules";
 import { DOC_TOPICS, GUIDE_PATHS } from "@/lib/guide-pages";
 import { cn } from "@/lib/utils";
 import DescriptionContent from "../Description/DescriptionContent";
@@ -55,7 +60,9 @@ export default function MobileShell({
 }) {
   const item = useActiveComponent();
   const pathname = useLocalPath();
-  const { m } = useI18n();
+  const { m, lang } = useI18n();
+  const isZh = lang === "zh";
+  const activeModule = resolveDocsModule(pathname);
   const reducedMotion = useReducedMotion();
   const isPreview = pathname.startsWith("/components/");
 
@@ -208,11 +215,24 @@ export default function MobileShell({
     }
   };
 
+  const backLabel =
+    activeModule === "blocks"
+      ? m.common.nav.blocks
+      : activeModule === "icons"
+        ? m.common.nav.icons
+        : m.common.nav.components;
+
   const pageTitle = (() => {
     if (item?.name) return item.name;
     for (const topic of DOC_TOPICS) {
       if (GUIDE_PATHS[topic] === pathname) return m.guides.pages[topic].title;
     }
+    const blockCat = BLOCK_CATEGORIES.find((cat) => cat.href === pathname);
+    if (blockCat) return isZh ? blockCat.label.zh : blockCat.label.en;
+    const iconCat = ICON_CATEGORIES.find((cat) => cat.href === pathname);
+    if (iconCat) return isZh ? iconCat.label.zh : iconCat.label.en;
+    if (pathname === "/blocks") return m.common.nav.blocks;
+    if (pathname === "/icons") return m.common.nav.icons;
     if (pathname === "/mcp") return m.common.nav.ai;
     if (pathname === GUIDE_PATHS.changelog) return m.common.nav.changelog;
     if (pathname === GUIDE_PATHS.sponsors) return m.common.nav.sponsors;
@@ -270,7 +290,7 @@ export default function MobileShell({
               className="flex h-9 max-w-full cursor-pointer items-center gap-0.5 rounded-lg px-1.5 text-[15px] font-medium text-primary transition-opacity active:opacity-60 focus-visible:outline-2 focus-visible:outline-sidebar-ring"
             >
               <ChevronLeft aria-hidden className="-ml-1 size-5 shrink-0" />
-              <span className="truncate">{m.common.nav.components}</span>
+              <span className="truncate">{backLabel}</span>
             </button>
           </div>
 

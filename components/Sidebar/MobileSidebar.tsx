@@ -4,7 +4,6 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Squircle } from "@squircle-js/react";
 import {
-  Bot,
   BookOpen,
   Box,
   ChevronRight,
@@ -12,8 +11,11 @@ import {
   HeartHandshake,
   History,
   LayoutGrid,
+  LayoutTemplate,
   Palette,
   PanelsTopLeft,
+  Shapes,
+  Sparkles,
   type LucideIcon,
 } from "lucide-react";
 import { CommandMenuTrigger } from "@/components/CommandMenuTrigger";
@@ -23,7 +25,16 @@ import ThemeToggle from "@/components/ThemeToggle";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import LanguageSelect from "@/components/i18n/LanguageSelect";
 import { useComponents, useLocalPath } from "@/components/i18n/useComponents";
+import { IconSidebarControls } from "@/components/icons/IconSidebarControls";
+import { GlassTabs, type GlassTabOption } from "@/components/ui/glass-tab-bar";
 import { buildVersion } from "@/components/ui/app-info";
+import {
+  BLOCK_CATEGORIES,
+  BLOCK_NAV_ITEMS,
+  ICON_CATEGORIES,
+  resolveDocsModule,
+  type DocsModule,
+} from "@/lib/catalog-modules";
 import {
   CATEGORY_ORDER,
   componentSlug,
@@ -156,9 +167,34 @@ export default function MobileSidebar({
   onSelect?: (path: string) => void;
 }) {
   const pathname = useLocalPath();
-  const { m, href } = useI18n();
+  const { m, lang, href } = useI18n();
+  const isZh = lang === "zh";
+  const [selectedModule, setSelectedModule] = useState<DocsModule>(() =>
+    resolveDocsModule(pathname),
+  );
   const components = useComponents();
   const groups = useMemo(() => groupByCategory(components), [components]);
+
+  const moduleOptions = useMemo<readonly GlassTabOption<DocsModule>[]>(
+    () => [
+      {
+        value: "components",
+        label: m.common.nav.components,
+        icon: <LayoutGrid className="size-3.5" />,
+      },
+      {
+        value: "blocks",
+        label: m.common.nav.blocks,
+        icon: <LayoutTemplate className="size-3.5" />,
+      },
+      {
+        value: "icons",
+        label: m.common.nav.icons,
+        icon: <Shapes className="size-3.5" />,
+      },
+    ],
+    [m.common.nav.components, m.common.nav.blocks, m.common.nav.icons],
+  );
 
   const getStartedRows: CatalogRow[] = [
     ...DOC_TOPICS.map((topic) => ({
@@ -166,7 +202,7 @@ export default function MobileSidebar({
       label: m.guides.pages[topic].title,
       Icon: DOC_ICONS[topic],
     })),
-    { path: "/mcp", label: m.common.nav.ai, Icon: Bot },
+    { path: "/mcp", label: m.common.nav.ai, Icon: Sparkles },
   ];
 
   const resourceRows: CatalogRow[] = [
@@ -189,6 +225,40 @@ export default function MobileSidebar({
       Icon: LayoutGrid,
     },
   ];
+
+  const blockOverviewRows: CatalogRow[] = [
+    {
+      path: "/blocks",
+      label: isZh ? "全部代码块" : "All Blocks",
+      Icon: LayoutTemplate,
+    },
+  ];
+
+  const blockCategoryRows: CatalogRow[] = BLOCK_CATEGORIES.map((item) => ({
+    path: item.href,
+    label: isZh ? item.label.zh : item.label.en,
+    Icon: item.Icon,
+  }));
+
+  const blockItemRows: CatalogRow[] = BLOCK_NAV_ITEMS.map((item) => ({
+    path: item.href,
+    label: `${isZh ? item.label.zh : item.label.en} (${item.id})`,
+    Icon: LayoutTemplate,
+  }));
+
+  const iconOverviewRows: CatalogRow[] = [
+    {
+      path: "/icons",
+      label: isZh ? "全部图标" : "All Icons",
+      Icon: Shapes,
+    },
+  ];
+
+  const iconCategoryRows: CatalogRow[] = ICON_CATEGORIES.map((item) => ({
+    path: item.href,
+    label: isZh ? item.label.zh : item.label.en,
+    Icon: item.Icon,
+  }));
 
   return (
     <div
@@ -232,47 +302,97 @@ export default function MobileSidebar({
         </div>
 
         <CommandMenuTrigger />
+
+        <GlassTabs
+          aria-label={isZh ? "切换模块" : "Switch module"}
+          size="sm"
+          options={moduleOptions}
+          value={selectedModule}
+          onValueChange={setSelectedModule}
+          className="grid w-full grid-cols-3 [&>button]:px-2"
+        />
       </header>
 
       <nav
         aria-label={m.guides.contents}
         className="flex flex-col gap-5 px-4 pt-2 pb-10"
       >
-        <InsetGroup
-          label={m.guides.getStarted}
-          rows={getStartedRows}
-          activeHref={pathname}
-          onSelect={onSelect}
-        />
+        {selectedModule === "blocks" ? (
+          <>
+            <InsetGroup
+              label={isZh ? "概览" : "Overview"}
+              rows={blockOverviewRows}
+              activeHref={pathname}
+              onSelect={onSelect}
+            />
+            <InsetGroup
+              label={isZh ? "分类" : "Categories"}
+              rows={blockCategoryRows}
+              activeHref={pathname}
+              onSelect={onSelect}
+            />
+            <InsetGroup
+              label={isZh ? "全部示例" : "Featured"}
+              rows={blockItemRows}
+              activeHref={pathname}
+              onSelect={onSelect}
+            />
+          </>
+        ) : selectedModule === "icons" ? (
+          <>
+            <IconSidebarControls className="border-0 bg-white dark:bg-[#1C1C1E]" />
+            <InsetGroup
+              label={isZh ? "概览" : "Overview"}
+              rows={iconOverviewRows}
+              activeHref={pathname}
+              onSelect={onSelect}
+            />
+            <InsetGroup
+              label={isZh ? "图标分类" : "Categories"}
+              rows={iconCategoryRows}
+              activeHref={pathname}
+              onSelect={onSelect}
+            />
+          </>
+        ) : (
+          <>
+            <InsetGroup
+              label={m.guides.getStarted}
+              rows={getStartedRows}
+              activeHref={pathname}
+              onSelect={onSelect}
+            />
 
-        <InsetGroup
-          label={m.guides.resources}
-          rows={resourceRows}
-          activeHref={pathname}
-          onSelect={onSelect}
-        />
+            <InsetGroup
+              label={m.guides.resources}
+              rows={resourceRows}
+              activeHref={pathname}
+              onSelect={onSelect}
+            />
 
-        <InsetGroup
-          label={m.common.nav.components}
-          rows={allComponentsRows}
-          activeHref={pathname}
-          onSelect={onSelect}
-        />
+            <InsetGroup
+              label={m.common.nav.components}
+              rows={allComponentsRows}
+              activeHref={pathname}
+              onSelect={onSelect}
+            />
 
-        {groups.map((group) => (
-          <InsetGroup
-            key={group.category}
-            label={m.common.categories[group.category]}
-            rows={group.items.map((item) => ({
-              path: item.href,
-              label: item.name,
-              Icon: componentIcons[componentSlug(item.href)] ?? Box,
-              prefetchOnIntent: true,
-            }))}
-            activeHref={pathname}
-            onSelect={onSelect}
-          />
-        ))}
+            {groups.map((group) => (
+              <InsetGroup
+                key={group.category}
+                label={m.common.categories[group.category]}
+                rows={group.items.map((item) => ({
+                  path: item.href,
+                  label: item.name,
+                  Icon: componentIcons[componentSlug(item.href)] ?? Box,
+                  prefetchOnIntent: true,
+                }))}
+                activeHref={pathname}
+                onSelect={onSelect}
+              />
+            ))}
+          </>
+        )}
       </nav>
     </div>
   );

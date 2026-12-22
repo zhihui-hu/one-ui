@@ -212,8 +212,8 @@ export default function HeroCta() {
   }
 
   return (
-    <div className="mt-7 flex min-w-[min(21rem,calc(100vw-3rem))] flex-col items-center justify-center gap-x-3 gap-y-4 sm:flex-row sm:flex-wrap md:mt-10 md:min-w-104 md:gap-y-5">
-      <div className="mb-8 flex h-(--hero-slide-height) w-full basis-full items-center justify-center [--hero-slide-height:4rem] min-[375px]:[--hero-slide-height:5rem] md:mb-[120px]">
+    <div className="mt-5 flex min-w-[min(21rem,calc(100vw-3rem))] flex-col items-center justify-center gap-x-3 gap-y-4 sm:flex-row sm:flex-wrap md:mt-7 md:min-w-104 md:gap-y-5">
+      <div className="mb-4 flex h-(--hero-slide-height) w-full basis-full items-center justify-center [--hero-slide-height:4rem] min-[375px]:[--hero-slide-height:4.75rem] md:mb-8">
         <HeroGlassEntry
           key={sliderKey}
           onOpenDocs={(slider) => openDocs(slider, true)}
@@ -229,8 +229,8 @@ export default function HeroCta() {
       >
         <StretchSquircleBg
           hovered={hovered === "pill"}
-          className="drop-shadow-sm dark:drop-shadow-none"
-          bgClassName="bg-white dark:bg-neutral-900"
+          className="drop-shadow-xs dark:drop-shadow-none"
+          bgClassName="bg-muted/80 ring-1 ring-black/[0.06] dark:bg-neutral-900 dark:ring-white/[0.08]"
         />
         <CopyButton
           value={INSTALL_COMMAND}
