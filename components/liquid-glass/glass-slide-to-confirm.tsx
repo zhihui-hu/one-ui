@@ -903,8 +903,6 @@ export function GlassSlideToConfirm({
       finger = e.pointerId
       grab = at - x.x
       dragGoal = x.x
-      lastTickStep = Math.floor(clamp(x.x / travel) * 14)
-      lastTickAt = performance.now()
       playSound('slideGrab', { volume: 0.7 })
       trail = [{ x: x.x, t: e.timeStamp }]
       // Keeps the slide alive when the finger leaves the track (a scripted pointer cannot be captured).
