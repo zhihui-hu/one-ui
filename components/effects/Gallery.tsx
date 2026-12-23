@@ -6,6 +6,7 @@ import { useGallerySettings } from "@/components/galleries/Settings";
 import { Check, Copy, RotateCw } from "lucide-react";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import InstallCommand from "@/components/Description/InstallCommand";
+import { GlassSlider } from "@/components/ui/glass-slider";
 import { VisualEffect, type EffectKind } from "@/components/ui/visual-effect";
 import { playSound } from "@/lib/sounds";
 import { useClipboard } from "@/lib/use-clipboard";
@@ -67,32 +68,36 @@ export function Demo() {
           text={text}
           aria-label={title + (zh ? "，点击互动" : ", click to interact")}
         />
-        <div className="flex flex-wrap gap-4 rounded-2xl border p-4 text-xs">
-          <label className="flex min-w-44 flex-1 items-center gap-3">{zh ? "速度" : "Speed"}
-            <input
-              className="min-w-0 flex-1 accent-orange-500"
-              type="range"
-              min="0.25"
-              max="2"
-              step="0.05"
+        <div className="flex flex-wrap items-center gap-5 rounded-2xl border p-4 text-xs">
+          <div className="flex min-w-44 flex-1 flex-col gap-2">
+            <div className="flex items-center justify-between">
+              <span className="text-muted-foreground">{zh ? "速度" : "Speed"}</span>
+              <output className="font-mono font-medium tabular-nums">{speed.toFixed(2)}×</output>
+            </div>
+            <GlassSlider
+              aria-label={zh ? "速度" : "Speed"}
+              min={0.25}
+              max={2}
+              step={0.05}
               value={speed}
-              onChange={(e) => setSpeed(e.target.valueAsNumber)}
+              onValueChange={setSpeed}
             />
-            <output className="font-mono">{speed.toFixed(2)}×</output>
-          </label>
+          </div>
           {adjustable && (
-            <label className="flex min-w-44 flex-1 items-center gap-3">{zh ? "强度" : "Intensity"}
-              <input
-                className="min-w-0 flex-1 accent-orange-500"
-                type="range"
-                min="0.1"
-                max="2"
-                step="0.05"
+            <div className="flex min-w-44 flex-1 flex-col gap-2">
+              <div className="flex items-center justify-between">
+                <span className="text-muted-foreground">{zh ? "强度" : "Intensity"}</span>
+                <output className="font-mono font-medium tabular-nums">{intensity.toFixed(2)}</output>
+              </div>
+              <GlassSlider
+                aria-label={zh ? "强度" : "Intensity"}
+                min={0.1}
+                max={2}
+                step={0.05}
                 value={intensity}
-                onChange={(e) => setIntensity(e.target.valueAsNumber)}
+                onValueChange={setIntensity}
               />
-              <output className="font-mono">{intensity.toFixed(2)}</output>
-            </label>
+            </div>
           )}
           {kind === "Type" && (
             <input

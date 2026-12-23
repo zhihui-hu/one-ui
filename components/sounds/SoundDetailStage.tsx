@@ -19,6 +19,7 @@ import {
   useGallerySettings,
 } from "@/components/galleries/Settings";
 import { GlassSlider } from "@/components/ui/glass-slider";
+import { Switch } from "@/components/ui/switch";
 import { useClipboard } from "@/lib/use-clipboard";
 import {
   isSoundEnabled,
@@ -296,15 +297,15 @@ ${action}(${single ? "" : '"' + name + '", '}{ volume: ${settings.volume}, pitch
 
           <div className="space-y-3 border-t border-border/60 pt-4">
             <div className="flex flex-wrap items-center gap-3 text-xs">
-              <label className="inline-flex cursor-pointer items-center gap-1.5 text-muted-foreground">
-                <input
-                  type="checkbox"
-                  className="accent-foreground"
+              <div className="inline-flex items-center gap-2 text-muted-foreground">
+                <Switch
+                  size="sm"
+                  aria-label={zh ? "只安装当前音效" : "Install only this cue"}
                   checked={single}
-                  onChange={(event) => setSingle(event.target.checked)}
+                  onCheckedChange={setSingle}
                 />
-                {zh ? "只安装当前音效" : "Install only this cue"}
-              </label>
+                <span>{zh ? "只安装当前音效" : "Install only this cue"}</span>
+              </div>
               <Link
                 className="ml-auto text-muted-foreground underline underline-offset-2 hover:text-foreground"
                 href={href("/terms")}
