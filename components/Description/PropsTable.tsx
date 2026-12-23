@@ -1,63 +1,133 @@
 "use client";
 
-import { Fragment } from "react";
+import { useState } from "react";
 import type { ComponentProp } from "@/lib/components";
 import { useI18n } from "@/components/i18n/I18nProvider";
+import {
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { cn } from "@/lib/utils";
 
 type PropsTableProps = {
   props: ComponentProp[];
 };
 
-// "a" | "b" unions read better as one option per line,
-// but leave object/generic types alone — their | isn't top-level
-function typeLines(prop: ComponentProp) {
-  if (prop.options) return prop.options;
-  if (/[{<(]/.test(prop.type)) return [prop.type];
-  return prop.type.split(/\s\|\s/);
+function formatType(prop: ComponentProp) {
+  if (prop.options?.length) return prop.options.join(" | ");
+  return prop.type;
+}
+
+function TruncatedCell({
+  text,
+  mono = false,
+  className,
+}: {
+  text: string;
+  mono?: boolean;
+  className?: string;
+}) {
+  const [truncated, setTruncated] = useState(false);
+
+  const checkOverflow = (event: React.MouseEvent<HTMLElement>) => {
+    const el = event.currentTarget;
+    setTruncated(el.scrollWidth > el.clientWidth + 1);
+  };
+
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <span
+          onMouseEnter={checkOverflow}
+          className={cn(
+            "block truncate",
+            mono && "font-mono text-[11px]",
+            truncated && "cursor-help",
+            className,
+          )}
+        >
+          {text}
+        </span>
+      </TooltipTrigger>
+      {truncated && (
+        <TooltipContent
+          side="top"
+          className={cn(
+            "max-w-sm whitespace-normal break-words leading-relaxed",
+            mono && "font-mono text-[11px]",
+          )}
+        >
+          {text}
+        </TooltipContent>
+      )}
+    </Tooltip>
+  );
 }
 
 export default function PropsTable({ props }: PropsTableProps) {
   const { m } = useI18n();
+
   return (
-    <div className="grid min-w-0 grid-cols-1 [overflow-wrap:anywhere] md:grid-cols-[fit-content(12rem)_fit-content(10rem)_minmax(0,1fr)]">
-      {[m.docs.props.prop, m.docs.props.type, m.docs.props.description].map(
-        (label) => (
-          <div
-            key={label}
-            className="group-label hidden border-b border-border/50 px-1 pb-2.5 pr-4 uppercase text-foreground/65 md:block"
-          >
-            {label}
-          </div>
-        ),
-      )}
-
-      {props.map((prop) => (
-        <Fragment key={prop.name}>
-          <div className="min-w-0 pt-4 md:border-b md:border-border/40 md:py-4 md:pl-1 md:pr-4">
-            <code className="inline-block max-w-full rounded-md bg-muted px-2 py-1 font-mono text-xs text-foreground/75">
-              {prop.name}
-              {prop.required && <span className="text-accent-foreground">*</span>}
-            </code>
-          </div>
-
-          <div className="flex min-w-0 flex-col gap-1 pt-2 md:border-b md:border-border/40 md:pb-4 md:pt-5 md:pr-4">
-            {typeLines(prop).map((value) => (
-              <code
-                key={value}
-                className="font-mono text-xs leading-relaxed text-foreground/70"
+    <TooltipProvider delayDuration={120}>
+      <div className="relative w-full">
+        <table data-slot="table" className="w-full table-fixed caption-bottom text-xs">
+          <TableHeader>
+          <TableRow className="border-border/60 hover:bg-transparent">
+            <TableHead className="h-8 w-[140px] px-2 text-[11px] font-medium uppercase text-muted-foreground sm:w-[170px]">
+              {m.docs.props.prop}
+            </TableHead>
+            <TableHead className="h-8 w-[150px] px-2 text-[11px] font-medium uppercase text-muted-foreground sm:w-[200px]">
+              {m.docs.props.type}
+            </TableHead>
+            <TableHead className="h-8 px-2 text-[11px] font-medium uppercase text-muted-foreground">
+              {m.docs.props.description}
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {props.map((prop) => {
+            const typeText = formatType(prop);
+            return (
+              <TableRow
+                key={prop.name}
+                className="border-border/40 hover:bg-foreground/[0.025]"
               >
-                {value}
-              </code>
-            ))}
-          </div>
-
-          <div className="min-w-0 border-b border-border/40 pb-4 pt-1 md:px-1 md:py-4">
-            <p className="pt-0.5 text-sm leading-relaxed text-foreground/90">
-              {prop.description}
-            </p>
-          </div>
-        </Fragment>
-      ))}
-    </div>
+                <TableCell className="py-2 px-2">
+                  <code className="inline-block max-w-full truncate rounded-md bg-muted px-1.5 py-0.5 font-mono text-[11px] text-foreground/85">
+                    {prop.name}
+                    {prop.required && (
+                      <span className="text-accent-foreground">*</span>
+                    )}
+                  </code>
+                </TableCell>
+                <TableCell className="py-2 px-2">
+                  <TruncatedCell
+                    text={typeText}
+                    mono
+                    className="text-muted-foreground"
+                  />
+                </TableCell>
+                <TableCell className="py-2 px-2">
+                  <TruncatedCell
+                    text={prop.description}
+                    className="text-foreground/85"
+                  />
+                </TableCell>
+              </TableRow>
+            );
+          })}
+          </TableBody>
+        </table>
+      </div>
+    </TooltipProvider>
   );
 }
