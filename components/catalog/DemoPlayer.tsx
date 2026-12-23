@@ -108,7 +108,7 @@ export function AutoScalePreview({
         ref={contentRef}
         data-ready={ready || undefined}
         style={{
-          transform: `scale(${scale})`,
+          transform: scale < 0.995 ? `scale(${scale})` : undefined,
           visibility: ready ? "visible" : "hidden",
         }}
         className="demo-scale-enter flex max-w-none shrink-0 origin-center items-center justify-center"

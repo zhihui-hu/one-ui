@@ -79,7 +79,10 @@ export default function PropsTable({ props }: PropsTableProps) {
   return (
     <TooltipProvider delayDuration={120}>
       <div className="relative w-full">
-        <table data-slot="table" className="w-full table-fixed caption-bottom text-xs">
+        <table
+          data-slot="table"
+          className="w-full table-fixed caption-bottom text-xs [&_[data-slot=tooltip]]:flex [&_[data-slot=tooltip]]:w-full [&_[data-slot=tooltip]]:min-w-0 [&_[data-slot=tooltip]]:max-w-full"
+        >
           <TableHeader>
           <TableRow className="border-border/60 hover:bg-transparent">
             <TableHead className="h-8 w-[140px] px-2 text-[11px] font-medium uppercase text-muted-foreground sm:w-[170px]">

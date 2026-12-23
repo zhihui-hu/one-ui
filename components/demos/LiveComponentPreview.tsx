@@ -89,10 +89,33 @@ class PreviewBoundary extends Component<
   }
 }
 
+// compact standalone widgets that measure themselves (e.g. useMeasure clip-path) or fit at 1:1
+const INTRINSIC_DEMOS = new Set([
+  "durationpicker",
+  "deletebutton",
+  "emojireaction",
+  "fluidorb",
+  "matrixorb",
+  "otpinput",
+  "stepper",
+  "themeselector",
+  "glass-tab-bar",
+  "glass-action-button",
+  "morph-popover",
+  "foldercomponent",
+]);
+
 function DemoCanvas({ slug, compact }: { slug: string; compact: boolean }) {
   const CustomDemo = CUSTOM_DEMOS[slug];
   if (CustomDemo) {
     if (compact) {
+      if (INTRINSIC_DEMOS.has(slug)) {
+        return (
+          <AutoScalePreview padding={14}>
+            <CustomDemo />
+          </AutoScalePreview>
+        );
+      }
       return (
         <AutoScalePreview padding={12}>
           <div className="relative h-[340px] w-[440px] overflow-hidden">
