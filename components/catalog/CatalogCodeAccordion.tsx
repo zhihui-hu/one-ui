@@ -22,13 +22,15 @@ import { useI18n } from "@/components/i18n/I18nProvider";
 import {
   installCommand,
   PACKAGE_MANAGERS,
+  type ComponentProp,
   type PackageManager,
 } from "@/lib/components";
+import { buildAiPrompt } from "@/components/catalog/ai-prompt";
 import { playSound } from "@/lib/sounds";
 import { useClipboard } from "@/lib/use-clipboard";
 import { cn } from "@/lib/utils";
 
-type SectionId = "install" | "usage" | "code" | "how";
+type SectionId = "install" | "prompt" | "usage" | "code" | "how";
 
 function inferLanguage(path: string) {
   if (path.endsWith(".css")) return "css";
@@ -185,17 +187,23 @@ function buildHowItWorksCode({
 }
 
 export default function CatalogCodeAccordion({
+  name,
+  description,
   registry,
   initialSource,
   usage,
+  props: componentProps,
   inlineCode,
   inlineLanguage = "tsx",
   howItWorks,
   defaultSection = "install",
 }: {
+  name?: string;
+  description?: string;
   registry?: string;
   initialSource?: SourceEntry | null;
   usage?: string;
+  props?: readonly Pick<ComponentProp, "name" | "type" | "description">[];
   inlineCode?: string;
   inlineLanguage?: string;
   howItWorks?: string;
@@ -257,6 +265,22 @@ export default function CatalogCodeAccordion({
         : [],
     [source],
   );
+  const aiPrompt = useMemo(
+    () =>
+      registry
+        ? buildAiPrompt({
+            name,
+            registry,
+            description,
+            interaction: howItWorks,
+            usage,
+            dependencies,
+            props: componentProps,
+            lang,
+          })
+        : null,
+    [name, registry, description, howItWorks, usage, dependencies, componentProps, lang],
+  );
 
   const pmOptions = useMemo<readonly GlassTabOption<PackageManager>[]>(
     () =>
@@ -299,6 +323,19 @@ export default function CatalogCodeAccordion({
           <div className="overflow-x-auto rounded-xl bg-foreground/[0.045] px-4 py-3 font-mono text-xs text-foreground dark:bg-white/[0.06]">
             <code>{installCmd}</code>
           </div>
+        </AccordionCard>
+      )}
+
+      {aiPrompt && (
+        <AccordionCard
+          title={zh ? "AI 提示词" : "AI Prompt"}
+          open={openSection === "prompt"}
+          onToggle={() => toggle("prompt")}
+          copyValue={aiPrompt}
+        >
+          <pre className="max-h-[38vh] overflow-auto whitespace-pre-wrap rounded-xl bg-foreground/[0.045] px-4 py-3 font-mono text-xs leading-relaxed text-foreground/85 dark:bg-white/[0.06]">
+            <code>{aiPrompt}</code>
+          </pre>
         </AccordionCard>
       )}
 

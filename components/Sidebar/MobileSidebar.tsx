@@ -27,7 +27,6 @@ import ThemeToggle from "@/components/ThemeToggle";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import LanguageSelect from "@/components/i18n/LanguageSelect";
 import { useComponentSections, useLocalPath } from "@/components/i18n/useComponents";
-import { IconSidebarControls } from "@/components/icons/IconSidebarControls";
 import { soundCategories } from "@/components/sounds/catalog";
 import { buildVersion } from "@/components/ui/app-info";
 import {
@@ -345,7 +344,6 @@ export default function MobileSidebar({
           />
         ) : selectedModule === "icons" ? (
           <>
-            <IconSidebarControls className="border-0 bg-white dark:bg-[#1C1C1E]" />
             <InsetGroup
               label={isZh ? "概览" : "Overview"}
               rows={iconOverviewRows}

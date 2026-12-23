@@ -48,7 +48,12 @@ export default function BlockDetailStage({ block }: { block: Block }) {
   const Preview = previews[block.id];
   const group = BLOCK_CATEGORIES.find((entry) => entry.slug === block.category);
   const groupLabel = group?.label[lang] ?? block.category;
-  const item = { name: block.title[lang], href: block.href, registry: block.id };
+  const item = {
+    name: block.title[lang],
+    href: block.href,
+    registry: block.id,
+    description: block.description[lang],
+  };
   const index = BLOCK_NAV_ITEMS.findIndex((entry) => entry.id === block.id);
   const prevItem = BLOCK_NAV_ITEMS[index - 1];
   const nextItem = BLOCK_NAV_ITEMS[index + 1];
@@ -105,6 +110,8 @@ export default function BlockDetailStage({ block }: { block: Block }) {
       codeContent={
         <CatalogCodeAccordion
           key={block.id}
+          name={block.title[lang]}
+          description={block.description[lang]}
           registry={block.id}
           initialSource={source}
           howItWorks={block.description[lang]}

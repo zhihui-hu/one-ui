@@ -93,8 +93,11 @@ export default function ComponentDetailStage({
         item.registry || item.usage ? (
           <CatalogCodeAccordion
             key={item.registry ?? slug}
+            name={item.name}
+            description={item.description}
             registry={item.registry}
             usage={item.usage}
+            props={item.props}
             howItWorks={item.interaction ?? item.description}
             defaultSection={item.registry ? "install" : "usage"}
           />
