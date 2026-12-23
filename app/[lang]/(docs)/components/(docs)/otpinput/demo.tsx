@@ -13,25 +13,27 @@ export default function OtpInputPage() {
   const [status, setStatus] = useState<OtpStatus>("idle");
 
   return (
-    <div className="relative flex h-full flex-col items-center justify-center gap-6">
-      <OtpInput
-        length={6}
-        status={status}
-        size="md"
-        labels={{
-          digit: (position, length) =>
-            format(t.labels.digit, { position, length }),
-          character: (position, length) =>
-            format(t.labels.character, { position, length }),
-        }}
-        onChange={() => setStatus("idle")}
-        onComplete={(code) =>
-          setStatus(code === CORRECT_CODE ? "success" : "error")
-        }
-      />
-      <p className="text-sm text-foreground/50">
-        {format(t.hint, { code: CORRECT_CODE })}
-      </p>
+    <div className="relative flex h-full items-center justify-center p-4">
+      <div className="flex flex-col items-center gap-5 rounded-[24px] bg-background px-7 py-6 shadow-sm ring-1 ring-black/[0.04] dark:bg-[#1a1a1d] dark:ring-white/[0.08]">
+        <OtpInput
+          length={6}
+          status={status}
+          size="md"
+          labels={{
+            digit: (position, length) =>
+              format(t.labels.digit, { position, length }),
+            character: (position, length) =>
+              format(t.labels.character, { position, length }),
+          }}
+          onChange={() => setStatus("idle")}
+          onComplete={(code) =>
+            setStatus(code === CORRECT_CODE ? "success" : "error")
+          }
+        />
+        <p className="text-xs text-foreground/55">
+          {format(t.hint, { code: CORRECT_CODE })}
+        </p>
+      </div>
     </div>
   );
 }

@@ -9,8 +9,10 @@ export default function DeleteButtonPage() {
   const simulate = () => new Promise<void>((resolve) => window.setTimeout(resolve, 480));
 
   return (
-    <div className="flex h-full items-center justify-center">
-      <DeleteButton onConfirm={simulate} onUndo={simulate} labels={m.demos.deletebutton.labels} />
+    <div className="flex h-full items-center justify-center p-4">
+      <div className="rounded-[24px] bg-background px-7 py-6 shadow-sm ring-1 ring-black/[0.04] dark:bg-[#1a1a1d] dark:ring-white/[0.08]">
+        <DeleteButton onConfirm={simulate} onUndo={simulate} labels={m.demos.deletebutton.labels} />
+      </div>
     </div>
   );
 }
