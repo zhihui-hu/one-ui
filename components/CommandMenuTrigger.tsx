@@ -1,6 +1,8 @@
 "use client";
 
 import { useI18n } from "@/components/i18n/I18nProvider";
+import { playSound } from "@/lib/sounds";
+import { cn } from "@/lib/utils";
 
 export const OPEN_EVENT = "oneui:command-menu";
 
@@ -26,8 +28,10 @@ export const SearchIcon = ({ className }: { className?: string }) => (
 
 export function CommandMenuTrigger({
   onClick,
+  className,
 }: {
   onClick?: () => void;
+  className?: string;
 }) {
   const { m } = useI18n();
   return (
@@ -37,16 +41,20 @@ export function CommandMenuTrigger({
       onPointerEnter={preloadCommandMenu}
       onFocus={preloadCommandMenu}
       onClick={() => {
+        playSound("softTap", { volume: 0.5 });
         onClick?.();
         openCommandMenu();
       }}
-      className="nav-text flex h-8 w-full cursor-pointer items-center gap-2 rounded-full border border-sidebar-border bg-sidebar-accent/50 px-2.5 text-left text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground focus-visible:outline-2 focus-visible:outline-sidebar-ring"
+      className={cn(
+        "nav-text flex h-8 w-full cursor-pointer items-center gap-1.5 rounded-full border border-sidebar-border bg-sidebar-accent/50 pr-1 pl-2.5 text-left text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground focus-visible:outline-2 focus-visible:outline-sidebar-ring motion-safe:transition-[color,background-color,transform] motion-safe:active:scale-[0.98]",
+        className,
+      )}
     >
-      <SearchIcon className="size-4 shrink-0" />
+      <SearchIcon className="size-3.5 shrink-0" />
       <span className="min-w-0 flex-1 truncate">{m.common.search.label}</span>
       <kbd
         aria-hidden="true"
-        className="hidden rounded-md border border-sidebar-border px-1.5 font-sans text-xs [@media(hover:hover)]:inline"
+        className="hidden h-6 shrink-0 items-center rounded-full bg-background/85 px-2 font-sans text-[11px] leading-none text-sidebar-foreground/75 dark:bg-white/[0.09] [@media(hover:hover)]:inline-flex"
       >
         ⌘K
       </kbd>

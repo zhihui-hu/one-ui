@@ -1,5 +1,5 @@
 {
-  "description": "在 Claude Code、Cursor、Codex 或 VS Code 中添加 One UI。在 components.json 中加入一个注册表，然后就能请求任意组件。",
+  "description": "在 Claude Code、Cursor、Codex 或 VS Code 中通过 MCP 接入 One UI。",
   "steps": {
     "registry": {
       "heading": "添加注册表",

@@ -82,6 +82,16 @@ export default async function Home({ params }: LocaleParams) {
                 )
               }
               sub={rich(home.sub, {
+                author: (text) => (
+                  <a
+                    href="https://huzhihui.com"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="underline decoration-current/30 underline-offset-4 transition-colors hover:text-black dark:hover:text-white"
+                  >
+                    {text}
+                  </a>
+                ),
                 slider: (text) => (
                   <Link
                     href={localizePath("/components/glass-slider", lang)}

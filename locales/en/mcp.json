@@ -1,5 +1,5 @@
 {
-  "description": "Add One UI from Claude Code, Cursor, Codex, or VS Code. One registry in components.json, then ask for any component.",
+  "description": "Add One UI via MCP from Claude Code, Cursor, Codex, or VS Code.",
   "steps": {
     "registry": {
       "heading": "Add the registry",

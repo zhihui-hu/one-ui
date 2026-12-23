@@ -7,7 +7,7 @@
   "pages": {
     "introduction": {
       "title": "Introduction",
-      "description": "One UI is an open-source shadcn registry for animated React components and Liquid Glass controls.",
+      "description": "Animated React components and Liquid Glass controls for shadcn.",
       "sections": [
         {
           "id": "browse",
@@ -49,7 +49,7 @@
     },
     "building": {
       "title": "Building a screen",
-      "description": "Combine One UI components into a screen with clear controls and predictable interaction.",
+      "description": "Combine One UI components into clear, consistent screens.",
       "sections": [
         {
           "id": "layout",
@@ -70,7 +70,7 @@
     },
     "theming": {
       "title": "Theming",
-      "description": "Adapt One UI components to your project's colors, surfaces, and appearance settings.",
+      "description": "Adapt One UI components to your colors and surfaces.",
       "sections": [
         {
           "id": "colors",

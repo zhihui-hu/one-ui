@@ -7,7 +7,7 @@
   "pages": {
     "introduction": {
       "title": "介绍",
-      "description": "One UI 是开源 shadcn 组件库，包含 React 动效组件和 Liquid Glass 控件。",
+      "description": "面向 shadcn 的 React 动效与液态玻璃组件库。",
       "sections": [
         {
           "id": "browse",

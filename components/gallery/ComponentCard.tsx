@@ -1,19 +1,19 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
+import { Play, Square } from "lucide-react";
 import { Squircle } from "@squircle-js/react";
+import {
+  SyntheticCursorOverlay,
+  isInteractiveTarget,
+} from "@/components/catalog/DemoPlayer";
 import type { ComponentItem } from "@/lib/components";
 import { componentSlug } from "@/lib/components";
 import { cn } from "@/lib/utils";
-import { BaseComponentDemo, hasBaseDemo } from "@/components/demos/base";
-import Showcase from "@/components/demos/Showcase";
-import { hasShowcase } from "@/lib/showcase";
-import { AgentDemo } from "@/components/demos/agent";
-import { isAgentSlug } from "@/lib/agent-components";
-import PreviewFallback from "./PreviewFallback";
-import PreviewVideo from "./PreviewVideo";
+import LiveComponentPreview from "@/components/demos/LiveComponentPreview";
 import { useI18n } from "@/components/i18n/I18nProvider";
+import { playSound } from "@/lib/sounds";
 
 const ArrowIcon = () => (
   <svg
@@ -34,7 +34,6 @@ const ArrowIcon = () => (
 export default function ComponentCard({
   item,
   large = false,
-  autoPlay = false,
   className,
 }: {
   item: ComponentItem;
@@ -42,15 +41,14 @@ export default function ComponentCard({
   autoPlay?: boolean;
   className?: string;
 }) {
-  const [active, setActive] = useState(false);
-  const { m, href } = useI18n();
+  const [playing, setPlaying] = useState(false);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const { lang, href } = useI18n();
+  const zh = lang === "zh";
   const slug = componentSlug(item.href);
-  const hasLivePreview = !item.preview && hasBaseDemo(slug);
 
   return (
     <div
-      onMouseEnter={() => setActive(true)}
-      onMouseLeave={() => setActive(false)}
       className={cn(
         "group relative drop-shadow-[0_1px_2px_rgba(0,0,0,0.04)] drop-shadow-[0_4px_14px_rgba(0,0,0,0.05)] dark:drop-shadow-[0_2px_10px_rgba(0,0,0,0.35)]",
         large && "lg:h-full",
@@ -66,40 +64,55 @@ export default function ComponentCard({
         >
           <Squircle asChild cornerRadius={20} cornerSmoothing={1}>
             <div
+              ref={stageRef}
+              onClick={(event) => {
+                if (isInteractiveTarget(event.target)) return;
+              }}
               className={cn(
                 "relative aspect-4/3 w-full overflow-hidden bg-white shadow-[inset_0_0_0_1px_rgba(0,0,0,0.06)] dark:bg-neutral-950 dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]",
                 large && "lg:aspect-auto lg:flex-1",
               )}
             >
-              {item.preview ? (
-                <PreviewVideo
-                  src={item.preview}
-                  scale={item.previewScale}
-                  playing={active}
-                  autoPlay={autoPlay}
-                />
-              ) : hasShowcase(slug) ? (
-                <Showcase slug={slug} compact />
-              ) : isAgentSlug(slug) ? (
-                <AgentDemo slug={slug} compact />
-              ) : hasLivePreview ? (
-                <div
-                  aria-hidden="true"
-                  inert
-                  className="pointer-events-none flex h-full w-full items-center justify-center overflow-hidden bg-white p-3 select-none dark:bg-neutral-950"
-                >
-                  <div className={cn(
-                    "flex shrink-0 items-center justify-center motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]",
-                    slug === "field"
-                      ? "size-[245%] scale-[0.4] group-hover:scale-[0.42]"
-                      : "size-[135%] scale-[0.74] group-hover:scale-[0.78]",
-                  )}>
-                    <BaseComponentDemo slug={slug} />
-                  </div>
-                </div>
-              ) : (
-                <PreviewFallback />
-              )}
+              <LiveComponentPreview slug={slug} compact />
+
+              <SyntheticCursorOverlay
+                containerRef={stageRef}
+                playing={playing}
+                seed={slug}
+                onStop={() => setPlaying(false)}
+              />
+
+              <button
+                type="button"
+                data-chrome
+                aria-pressed={playing}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  playSound(playing ? "close" : "pop", { volume: 0.45 });
+                  setPlaying((v) => !v);
+                }}
+                aria-label={
+                  playing
+                    ? zh
+                      ? `停止演示 ${item.name}`
+                      : `Stop ${item.name} demo`
+                    : zh
+                      ? `自动演示 ${item.name}`
+                      : `Demonstrate ${item.name}`
+                }
+                className={cn(
+                  "absolute bottom-2.5 right-2.5 z-30 grid size-8 cursor-pointer place-items-center rounded-full bg-background/95 text-foreground shadow-xs backdrop-blur-md transition-all duration-150 hover:scale-95 active:scale-90",
+                  playing
+                    ? "bg-foreground text-background opacity-100"
+                    : "opacity-0 group-hover:opacity-100 focus-visible:opacity-100",
+                )}
+              >
+                {playing ? (
+                  <Square className="size-3 fill-current" />
+                ) : (
+                  <Play className="size-3.5 translate-x-[0.5px] fill-current" />
+                )}
+              </button>
             </div>
           </Squircle>
 
@@ -108,23 +121,20 @@ export default function ComponentCard({
               <h3 className="card-title flex items-center gap-2">
                 <Link
                   href={href(item.href)}
-                  prefetch={active ? null : false}
-                  onFocus={() => setActive(true)}
-                  onBlur={() => setActive(false)}
-                  className="outline-none after:absolute after:inset-0 after:rounded-[28px] focus-visible:after:ring-2 focus-visible:after:ring-ring"
+                  prefetch={false}
+                  className="outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   {item.name}
                 </Link>
-                {item.isNew && (
-                  <span className="rounded-full bg-brand/10 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-accent-foreground">
-                    {m.common.new}
-                  </span>
-                )}
               </h3>
             </div>
-            <span className="flex shrink-0 items-center justify-center text-accent-foreground">
+            <Link
+              href={href(item.href)}
+              aria-label={item.name}
+              className="flex shrink-0 items-center justify-center text-accent-foreground"
+            >
               <ArrowIcon />
-            </span>
+            </Link>
           </div>
         </div>
       </Squircle>

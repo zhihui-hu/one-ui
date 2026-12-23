@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Squircle } from "@squircle-js/react";
 import {
+  AudioLines,
   BookOpen,
   Box,
   ChevronRight,
@@ -11,7 +12,6 @@ import {
   HeartHandshake,
   History,
   LayoutGrid,
-  LayoutTemplate,
   Palette,
   PanelsTopLeft,
   Shapes,
@@ -19,6 +19,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { CommandMenuTrigger } from "@/components/CommandMenuTrigger";
+import { effectPages } from "@/components/effects/catalog";
 import GitHubLink from "@/components/GitHubLink";
 import NavLogo from "@/components/NavLogo";
 import SoundToggle from "@/components/SoundToggle";
@@ -27,7 +28,7 @@ import { useI18n } from "@/components/i18n/I18nProvider";
 import LanguageSelect from "@/components/i18n/LanguageSelect";
 import { useComponentSections, useLocalPath } from "@/components/i18n/useComponents";
 import { IconSidebarControls } from "@/components/icons/IconSidebarControls";
-import { GlassTabs, type GlassTabOption } from "@/components/ui/glass-tab-bar";
+import { soundCategories } from "@/components/sounds/catalog";
 import { buildVersion } from "@/components/ui/app-info";
 import {
   BLOCK_CATEGORIES,
@@ -39,6 +40,7 @@ import { componentSlug } from "@/lib/components";
 import { DOC_TOPICS, GUIDE_PATHS } from "@/lib/guide-pages";
 import { cn } from "@/lib/utils";
 import { blockIcons, componentIcons } from "./icons";
+import SidebarModuleSelect from "./SidebarModuleSelect";
 
 const version = buildVersion(
   process.env.NEXT_PUBLIC_BUILD_TIME,
@@ -172,15 +174,6 @@ export default function MobileSidebar({
     }
   }, [pathname, selectedModule]);
 
-  const moduleOptions = useMemo<readonly GlassTabOption<DocsModule>[]>(
-    () => [
-      { value: "components", label: m.common.nav.components, icon: <LayoutGrid /> },
-      { value: "blocks", label: m.common.nav.blocks, icon: <LayoutTemplate /> },
-      { value: "icons", label: m.common.nav.icons, icon: <Shapes /> },
-    ],
-    [m.common.nav],
-  );
-
   const getStartedRows: CatalogRow[] = [
     ...DOC_TOPICS.map((topic) => ({
       path: GUIDE_PATHS[topic],
@@ -225,6 +218,21 @@ export default function MobileSidebar({
     Icon: item.Icon,
   }));
 
+  const soundOverviewRows: CatalogRow[] = [
+    {
+      path: "/sounds",
+      label: isZh ? "全部音效" : "All Sounds",
+      Icon: AudioLines,
+    },
+  ];
+
+  const effectRows: CatalogRow[] = effectPages.map((item) => ({
+    path: item.path,
+    label: item.label[lang],
+    Icon: Sparkles,
+    prefetchOnIntent: true,
+  }));
+
   return (
     <div
       ref={catalogRef}
@@ -239,18 +247,8 @@ export default function MobileSidebar({
             className="flex min-w-0 items-center gap-2 rounded-md focus-visible:outline-2 focus-visible:outline-sidebar-ring"
           >
             <NavLogo />
-            <span className="flex min-w-0 flex-col">
-              <span className="font-runde text-[20px] leading-tight font-bold tracking-tight whitespace-nowrap">
-                One UI
-              </span>
-              {version !== "unknown" && (
-                <span
-                  className="truncate font-mono text-xs leading-tight text-foreground/65"
-                  title={version}
-                >
-                  {version}
-                </span>
-              )}
+            <span className="font-runde text-[20px] leading-tight font-bold tracking-tight whitespace-nowrap">
+              One UI
             </span>
           </Link>
 
@@ -268,23 +266,36 @@ export default function MobileSidebar({
           </div>
         </div>
 
-        <CommandMenuTrigger />
-
-        <GlassTabs
-          aria-label={isZh ? "切换模块" : "Switch module"}
-          size="sm"
-          options={moduleOptions}
-          value={selectedModule}
-          onValueChange={setSelectedModule}
-          className="grid w-full grid-cols-3 [&>button]:px-2"
-        />
+        <div className="flex items-center gap-2">
+          <SidebarModuleSelect
+            value={selectedModule}
+            onValueChange={setSelectedModule}
+            className="bg-white/90 hover:bg-white dark:bg-[#1C1C1E] dark:hover:bg-[#2C2C2E]"
+          />
+          <CommandMenuTrigger className="min-w-0 flex-1" />
+        </div>
       </header>
 
       <nav
         aria-label={m.guides.contents}
         className="flex flex-col gap-5 px-4 pt-2 pb-10"
       >
-        {selectedModule === "blocks" ? (
+        {selectedModule === "docs" ? (
+          <>
+            <InsetGroup
+              label={m.guides.getStarted}
+              rows={getStartedRows}
+              activeHref={pathname}
+              onSelect={onSelect}
+            />
+            <InsetGroup
+              label={m.guides.resources}
+              rows={resourceRows}
+              activeHref={pathname}
+              onSelect={onSelect}
+            />
+          </>
+        ) : selectedModule === "blocks" ? (
           BLOCK_CATEGORIES.map(({ slug, label, items }) => (
             <InsetGroup
               key={slug}
@@ -300,6 +311,38 @@ export default function MobileSidebar({
               onSelect={onSelect}
             />
           ))
+        ) : selectedModule === "sounds" ? (
+          <>
+            <InsetGroup
+              label={isZh ? "概览" : "Overview"}
+              rows={soundOverviewRows}
+              activeHref={pathname}
+              onSelect={onSelect}
+            />
+            {soundCategories.map(({ slug, label, items }) => (
+              <InsetGroup
+                key={slug}
+                showCount
+                label={label[lang]}
+                rows={items.map((item) => ({
+                  path: item.path,
+                  label: item.label[lang],
+                  Icon: AudioLines,
+                  prefetchOnIntent: true,
+                }))}
+                activeHref={pathname}
+                onSelect={onSelect}
+              />
+            ))}
+          </>
+        ) : selectedModule === "effects" ? (
+          <InsetGroup
+            showCount
+            label={m.common.nav.effects}
+            rows={effectRows}
+            activeHref={pathname === "/effects" ? effectPages[0].path : pathname}
+            onSelect={onSelect}
+          />
         ) : selectedModule === "icons" ? (
           <>
             <IconSidebarControls className="border-0 bg-white dark:bg-[#1C1C1E]" />
@@ -318,20 +361,6 @@ export default function MobileSidebar({
           </>
         ) : (
           <>
-            <InsetGroup
-              label={m.guides.getStarted}
-              rows={getStartedRows}
-              activeHref={pathname}
-              onSelect={onSelect}
-            />
-
-            <InsetGroup
-              label={m.guides.resources}
-              rows={resourceRows}
-              activeHref={pathname}
-              onSelect={onSelect}
-            />
-
             <InsetGroup
               label={m.common.nav.components}
               rows={allComponentsRows}
@@ -355,6 +384,14 @@ export default function MobileSidebar({
               />
             ))}
           </>
+        )}
+        {version !== "unknown" && (
+          <p
+            className="px-3.5 font-mono text-[11px] text-foreground/35 select-none"
+            title={version}
+          >
+            {version}
+          </p>
         )}
       </nav>
     </div>

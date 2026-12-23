@@ -24,14 +24,29 @@ import { BLOCKS, type Block, type BlockCategorySlug } from "./blocks";
 
 export type { BlockCategorySlug } from "./blocks";
 
-export type DocsModule = "components" | "blocks" | "icons";
+export type DocsModule = "docs" | "components" | "blocks" | "icons" | "sounds" | "effects";
 
 export function resolveDocsModule(pathname: string): DocsModule {
+  if (
+    pathname === "/docs" ||
+    pathname.startsWith("/docs/") ||
+    pathname === "/mcp" ||
+    pathname === "/changelog" ||
+    pathname === "/sponsors"
+  ) {
+    return "docs";
+  }
   if (pathname === "/blocks" || pathname.startsWith("/blocks/")) {
     return "blocks";
   }
   if (pathname === "/icons" || pathname.startsWith("/icons/")) {
     return "icons";
+  }
+  if (pathname === "/sounds" || pathname.startsWith("/sounds/")) {
+    return "sounds";
+  }
+  if (pathname === "/effects" || pathname.startsWith("/effects/")) {
+    return "effects";
   }
   return "components";
 }

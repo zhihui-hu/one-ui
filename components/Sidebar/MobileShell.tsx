@@ -10,7 +10,8 @@ import {
   type AnimationPlaybackControls,
 } from "motion/react";
 import { ChevronLeft } from "lucide-react";
-import BlockPanel from "@/components/blocks/BlockPanel";
+import { effectPages } from "@/components/effects/catalog";
+import { soundCategories, soundPages } from "@/components/sounds/catalog";
 import { Card } from "@/components/ui/card";
 import SoundToggle from "@/components/SoundToggle";
 import ThemeToggle from "@/components/ThemeToggle";
@@ -23,8 +24,6 @@ import { BLOCKS } from "@/lib/blocks";
 import { ICON_CATEGORIES, resolveDocsModule } from "@/lib/catalog-modules";
 import { DOC_TOPICS, GUIDE_PATHS } from "@/lib/guide-pages";
 import { cn } from "@/lib/utils";
-import DescriptionContent from "../Description/DescriptionContent";
-import SourceSection from "../Description/SourceSection";
 import MobileSidebar from "./MobileSidebar";
 
 const IOS_SPRING = {
@@ -232,6 +231,14 @@ export default function MobileShell({
     if (iconCat) return isZh ? iconCat.label.zh : iconCat.label.en;
     if (pathname === "/blocks") return m.common.nav.blocks;
     if (pathname === "/icons") return m.common.nav.icons;
+    const soundCue = soundPages.find((entry) => entry.path === pathname);
+    if (soundCue) return soundCue.label[lang];
+    const soundCat = soundCategories.find((entry) => entry.path === pathname);
+    if (soundCat) return soundCat.label[lang];
+    if (pathname === "/sounds") return m.common.nav.sounds;
+    const effectItem = effectPages.find((entry) => entry.path === pathname);
+    if (effectItem) return effectItem.label[lang];
+    if (pathname === "/effects") return m.common.nav.effects;
     if (pathname === "/mcp") return m.common.nav.ai;
     if (pathname === GUIDE_PATHS.changelog) return m.common.nav.changelog;
     if (pathname === GUIDE_PATHS.sponsors) return m.common.nav.sponsors;
@@ -308,34 +315,16 @@ export default function MobileShell({
           key={pathname}
           className="no-scrollbar min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain"
         >
-          <div className="flex flex-col gap-3 px-3 pt-3 pb-6">
-            {block ? (
-              <>
-                {children}
-                <BlockPanel key={block.id} block={block} />
-              </>
+          <div className="flex flex-col gap-3 px-2 pt-2 pb-6">
+            {isPreview || block ? (
+              children
             ) : (
               <Card
                 cornerRadius={24}
-                className={cn(
-                  "relative shrink-0",
-                  isPreview ? "h-[80svh]" : "min-h-[calc(100svh-5rem)]",
-                )}
+                className="relative min-h-[calc(100svh-5rem)] shrink-0"
                 style={{ padding: "1rem", gap: 0 }}
               >
                 {children}
-              </Card>
-            )}
-
-            {isPreview && (
-              <Card cornerRadius={24} style={{ padding: "1.5rem", gap: 0 }}>
-                <DescriptionContent item={item} showSourceHint={false} />
-              </Card>
-            )}
-
-            {item?.registry && (
-              <Card cornerRadius={24} style={{ padding: "1.5rem", gap: 0 }}>
-                <SourceSection key={item.registry} registry={item.registry} />
               </Card>
             )}
           </div>

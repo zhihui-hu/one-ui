@@ -15,6 +15,7 @@ import ThemeToggle from "@/components/ThemeToggle";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import LanguageSelect from "@/components/i18n/LanguageSelect";
 import { useLocalPath } from "@/components/i18n/useComponents";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { GUIDE_PATHS } from "@/lib/guide-pages";
 import { SITE_REPO } from "@/lib/site";
 import { playSound } from "@/lib/sounds";
@@ -24,7 +25,26 @@ type Group = "docs" | "components" | GalleryId;
 type NavigationLink = { path: string; label: string };
 
 const pill =
-  "rounded-full border border-black/[0.06] bg-white shadow-sm dark:border-transparent dark:border-apple dark:bg-neutral-900";
+  "rounded-full border border-black/[0.06] bg-white dark:border-white/[0.08] dark:bg-neutral-900";
+
+const navIconButton = cn(
+  buttonVariants({ variant: "secondary", size: "icon-lg" }),
+  "rounded-full p-0 text-foreground/80 shadow-none hover:text-foreground dark:shadow-none",
+);
+
+const panelWidth: Record<Group, string> = {
+  docs: "w-[min(32.5rem,calc(100vw-2rem))]",
+  components: "w-[min(36rem,calc(100vw-2rem))]",
+  sounds: "w-[min(32.5rem,calc(100vw-2rem))]",
+  effects: "w-[min(32.5rem,calc(100vw-2rem))]",
+};
+
+const panelWidthPx: Record<Group, number> = {
+  docs: 520,
+  components: 576,
+  sounds: 520,
+  effects: 520,
+};
 
 function NavigationPanel({ group, ...props }: {
   group: Group;
@@ -44,8 +64,10 @@ export default function GooeyNavbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [mobileGroup, setMobileGroup] = useState<Group | null>(null);
   const [openGroup, setOpenGroup] = useState<Group | null>(null);
+  const [panelX, setPanelX] = useState(0);
   const [highlightPath, setHighlightPath] = useState<string | null>(null);
   const desktopMenu = useRef<HTMLDivElement>(null);
+  const groupRefs = useRef<Partial<Record<Group, HTMLDivElement | null>>>({});
   const hoverTimer = useRef<number | undefined>(undefined);
   const menuId = useId();
   const reduceMotion = useReducedMotion();
@@ -137,9 +159,23 @@ export default function GooeyNavbar() {
   const spring = { type: "spring", stiffness: 300, damping: 30 } as const;
   const animateLayout = !reduceMotion;
   const navHidden = hidden && !menuOpen && !openGroup;
+  const activateGroup = (group: Group | null) => {
+    if (group) {
+      const trigger = groupRefs.current[group];
+      const menu = desktopMenu.current;
+      if (trigger && menu) {
+        const width = Math.min(panelWidthPx[group], window.innerWidth - 32);
+        const menuLeft = menu.getBoundingClientRect().left;
+        const minX = 16 - menuLeft;
+        const maxX = window.innerWidth - 16 - menuLeft - width;
+        setPanelX(Math.max(minX, Math.min(trigger.offsetLeft, maxX)));
+      }
+    }
+    setOpenGroup(group);
+  };
   const scheduleGroup = (group: Group | null) => {
     window.clearTimeout(hoverTimer.current);
-    hoverTimer.current = window.setTimeout(() => setOpenGroup(group), group ? 80 : 150);
+    hoverTimer.current = window.setTimeout(() => activateGroup(group), group ? 80 : 150);
   };
   const closeGroup = () => {
     window.clearTimeout(hoverTimer.current);
@@ -193,16 +229,21 @@ export default function GooeyNavbar() {
           transition={spring}
           className={cn("flex [&>*]:pointer-events-auto", !scrolled && "xl:flex-1")}
         >
-          <Link
-            href={href("/")}
-            onClick={() => { closeGroup(); setMenuOpen(false); }}
-            className={cn(pill, "flex h-11 items-center gap-1.5 px-3 xl:h-10 [&_img]:size-5")}
+          <Button
+            asChild
+            variant="secondary"
+            className="h-11 gap-1.5 rounded-full px-3 shadow-none xl:h-10 dark:shadow-none [&_img]:size-5"
           >
-            <NavLogo />
-            <span className="font-runde text-sm leading-tight font-semibold text-neutral-900 xl:font-medium xl:tracking-[-0.01em] dark:text-white">
-              One UI
-            </span>
-          </Link>
+            <Link
+              href={href("/")}
+              onClick={() => { closeGroup(); setMenuOpen(false); }}
+            >
+              <NavLogo />
+              <span className="font-runde text-sm leading-tight font-semibold xl:font-medium xl:tracking-[-0.01em]">
+                One UI
+              </span>
+            </Link>
+          </Button>
         </motion.div>
 
         <motion.div
@@ -246,6 +287,7 @@ export default function GooeyNavbar() {
             return (
               <div
                 key={item.path}
+                ref={group ? (el) => { groupRefs.current[group] = el; } : undefined}
                 className={splitTrigger ? "relative flex items-center" : undefined}
                 onPointerEnter={(event) => {
                   if (event.pointerType !== "mouse") return;
@@ -264,13 +306,13 @@ export default function GooeyNavbar() {
                     aria-controls={expanded ? menuId : undefined}
                     onClick={() => {
                       window.clearTimeout(hoverTimer.current);
-                      setOpenGroup(expanded ? null : group);
+                      activateGroup(expanded ? null : group);
                     }}
                     onKeyDown={(event) => {
                       if (event.key !== "ArrowDown") return;
                       event.preventDefault();
                       window.clearTimeout(hoverTimer.current);
-                      setOpenGroup(group);
+                      activateGroup(group);
                       requestAnimationFrame(() => {
                         document.getElementById(menuId)?.querySelector("a")?.focus();
                       });
@@ -306,18 +348,21 @@ export default function GooeyNavbar() {
                   window.clearTimeout(hoverTimer.current);
                   setHighlightPath(openPath);
                 }}
-                initial={reduceMotion ? false : { opacity: 0, y: -4 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -4, pointerEvents: "none" }}
-                transition={{ duration: reduceMotion ? 0 : 0.16 }}
-                className="absolute -inset-x-px top-full z-20 pt-1.5"
+                initial={reduceMotion ? false : { opacity: 0, y: -4, x: panelX }}
+                animate={{ opacity: 1, y: 0, x: panelX }}
+                exit={{ opacity: 0, y: -4, x: panelX, pointerEvents: "none" }}
+                transition={{ duration: reduceMotion ? 0 : 0.16, ease: "easeOut" }}
+                className="absolute left-0 top-full z-20 pt-1.5"
               >
                 <motion.div
                   layout={animateLayout}
                   transition={{ duration: reduceMotion ? 0 : 0.2, ease: "easeOut" }}
-                  className="overflow-hidden rounded-2xl border border-border/70 bg-popover shadow-lg"
+                  className={cn(
+                    "overflow-hidden rounded-2xl border border-border/70 bg-popover shadow-lg",
+                    panelWidth[openGroup],
+                  )}
                 >
-                  <NavigationPanel group={openGroup} className="max-h-[min(26rem,60svh)]" onNavigate={closeGroup} />
+                  <NavigationPanel group={openGroup} className="max-h-[min(34rem,70svh)]" onNavigate={closeGroup} />
                 </motion.div>
               </motion.div>
             )}
@@ -332,33 +377,18 @@ export default function GooeyNavbar() {
             !scrolled && "xl:flex-1 xl:justify-end",
           )}
         >
-          <GitHubLink
-            className={cn(
-              pill,
-              "flex size-10 items-center justify-center text-neutral-900 transition-colors duration-200 ease-out hover:bg-neutral-100 dark:text-white dark:hover:bg-neutral-800",
-            )}
-          />
+          <GitHubLink className={cn(navIconButton, "text-foreground")} />
 
           <LanguageSelect
             className={cn(
-              pill,
-              "h-10 px-2.5 text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 dark:text-white/80 dark:hover:bg-neutral-800 dark:hover:text-white [&>svg:first-child]:size-4 [&>svg:last-child]:size-3",
+              buttonVariants({ variant: "secondary", size: "lg" }),
+              "gap-1.5 rounded-full px-2.5 text-foreground/80 shadow-none hover:text-foreground has-[>svg]:px-2.5 dark:shadow-none [&>svg:first-child]:size-4 [&>svg:last-child]:size-3",
             )}
           />
 
-          <SoundToggle
-            className={cn(
-              pill,
-              "flex size-10 items-center justify-center p-0 text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 dark:text-white/80 dark:hover:bg-neutral-800 dark:hover:text-white [&_svg]:size-4.5",
-            )}
-          />
+          <SoundToggle className={cn(navIconButton, "[&_svg]:size-4.5")} />
 
-          <ThemeToggle
-            className={cn(
-              pill,
-              "flex size-10 items-center justify-center p-0 text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 dark:text-white/80 dark:hover:bg-neutral-800 dark:hover:text-white [&_svg]:size-5",
-            )}
-          />
+          <ThemeToggle className={cn(navIconButton, "[&_svg]:size-5")} />
         </motion.div>
 
         <motion.button
@@ -369,8 +399,8 @@ export default function GooeyNavbar() {
           aria-label={menuOpen ? m.common.nav.closeMenu : m.common.nav.openMenu}
           aria-expanded={menuOpen}
           className={cn(
-            pill,
-            "pointer-events-auto flex size-11 items-center justify-center xl:hidden",
+            navIconButton,
+            "pointer-events-auto size-11 text-foreground xl:hidden",
           )}
         >
           <span className="flex h-4 w-5 flex-col justify-between">
@@ -455,36 +485,33 @@ export default function GooeyNavbar() {
                 }
                 className="mt-4 flex items-center justify-center gap-2"
               >
-                <a
-                  href={SITE_REPO}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label="GitHub"
-                  className={cn(
-                    pill,
-                    "flex h-12 w-12 items-center justify-center text-neutral-900 dark:text-white",
-                  )}
+                <Button
+                  asChild
+                  variant="secondary"
+                  size="icon-lg"
+                  className="size-12 rounded-full shadow-none dark:shadow-none"
                 >
-                  <GithubIcon className="h-6 w-6" />
-                </a>
+                  <a
+                    href={SITE_REPO}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label="GitHub"
+                  >
+                    <GithubIcon className="size-6" />
+                  </a>
+                </Button>
                 <LanguageSelect
                   side="top"
                   className={cn(
-                    pill,
-                    "h-12 px-3.5 text-neutral-600 dark:text-white/80",
+                    buttonVariants({ variant: "secondary", size: "lg" }),
+                    "h-12 gap-1.5 rounded-full px-3.5 text-foreground/80 shadow-none hover:text-foreground has-[>svg]:px-3.5 dark:shadow-none",
                   )}
                 />
                 <SoundToggle
-                  className={cn(
-                    pill,
-                    "flex h-12 w-12 items-center justify-center p-0 text-neutral-600 dark:text-white/80 [&_svg]:h-5 [&_svg]:w-5",
-                  )}
+                  className={cn(navIconButton, "size-12 [&_svg]:size-5")}
                 />
                 <ThemeToggle
-                  className={cn(
-                    pill,
-                    "flex h-12 w-12 items-center justify-center p-0 text-neutral-600 dark:text-white/80 [&_svg]:h-6 [&_svg]:w-6",
-                  )}
+                  className={cn(navIconButton, "size-12 [&_svg]:size-6")}
                 />
               </motion.div>
             </div>

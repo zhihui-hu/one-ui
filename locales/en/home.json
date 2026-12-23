@@ -1,6 +1,6 @@
 {
   "headline": "Tasteful Components, Made to Stand Out.",
-  "sub": "One UI is Huzhihui’s open-source library of animated React components. Try <slider>Glass Slider</slider> and <tabs>Glass Tabs</tabs>, then install them with the shadcn CLI or <mcp>MCP</mcp>.",
+  "sub": "One UI is <author>Huzhihui</author>’s open-source library of animated React components. Try <slider>Glass Slider</slider> and <tabs>Glass Tabs</tabs>, then install them with the shadcn CLI or <mcp>MCP</mcp>.",
   "quickStart": "Quick Start",
   "slideToDocs": "Slide to explore",
   "openingDocs": "Opening docs",

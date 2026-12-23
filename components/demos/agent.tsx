@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import type { ComponentType } from "react";
+import { AutoScalePreview } from "@/components/catalog/DemoPlayer";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import type { Locale } from "@/lib/i18n/config";
 import type { AgentSlug } from "@/lib/agent-components";
@@ -29,11 +30,11 @@ export function AgentDemo({ slug, compact = false }: { slug: AgentSlug; compact?
 
   if (compact) {
     return (
-      <div aria-hidden inert className="pointer-events-none flex size-full items-center justify-center overflow-hidden">
-        <div className="flex w-[148%] shrink-0 scale-[0.62] justify-center">
+      <AutoScalePreview padding={18}>
+        <div className="flex w-[420px] shrink-0 justify-center p-2">
           <Demo lang={lang} />
         </div>
-      </div>
+      </AutoScalePreview>
     );
   }
 

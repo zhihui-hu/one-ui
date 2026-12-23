@@ -11,7 +11,13 @@ export async function fetchSource(registry: string, signal?: AbortSignal): Promi
   const response = await fetch(`/r/${encodeURIComponent(registry)}.json?v=${encodeURIComponent(version)}`, { signal });
   if (!response.ok) throw new Error(String(response.status));
   const item: Partial<SourceEntry> = await response.json();
-  const files = item.files?.filter((file) => typeof file.content === "string" && file.content) ?? [];
+  const files =
+    item.files?.filter(
+      (file) =>
+        typeof file.content === "string" &&
+        file.content &&
+        !/(?:^|\/)LICENSE(?:\.[^/]+)?$/i.test(file.path),
+    ) ?? [];
   if (files.length === 0) throw new Error(registry);
   return {
     name: registry,
