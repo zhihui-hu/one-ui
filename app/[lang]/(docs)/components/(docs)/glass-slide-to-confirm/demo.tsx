@@ -24,7 +24,7 @@ export default function Demo() {
   const time = useSyncExternalStore(subscribeToClock, readClock, () => "");
 
   return (
-    <div className="grid h-full place-items-center px-6">
+    <div className="grid h-full w-full place-items-center px-6">
       <div className="@container w-full max-w-2xl">
         <div className="flex flex-col items-center gap-8 @lg:flex-row @lg:justify-between">
           <div className="flex flex-col items-center @lg:items-start">
@@ -39,7 +39,7 @@ export default function Demo() {
               {time || "00:00"}
             </p>
           </div>
-          <div className="flex w-full max-w-72 flex-col gap-3">
+          <div className="flex w-full min-w-72 max-w-72 flex-col gap-3">
             <button
               type="button"
               className="h-24 w-full cursor-pointer rounded-full bg-primary text-xl font-semibold text-primary-foreground transition-transform duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 motion-safe:active:scale-[0.97]"

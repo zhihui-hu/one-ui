@@ -51,7 +51,9 @@ export default function ComponentDetailStage({
           key={`${slug}-${revision}`}
           className="sfx-view-in no-scrollbar relative flex size-full items-center justify-center overflow-auto px-6 pb-14 pt-16 md:px-12"
         >
-          {preview ?? <LiveComponentPreview slug={slug} />}
+          <div className="flex w-full items-center justify-center">
+            {preview ?? <LiveComponentPreview slug={slug} />}
+          </div>
           <SyntheticCursorOverlay
             containerRef={stageRef}
             playing={playing}
