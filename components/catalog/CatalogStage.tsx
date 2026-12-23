@@ -115,8 +115,8 @@ export function CatalogStage<T extends string = string>({
           style={{ viewTransitionName: "vt-card" }}
           className={cn(
             CARD_SURFACE,
-            "relative flex min-h-[calc(100dvh-2.25rem)] w-full overflow-hidden p-2",
-            panelContent && "min-h-[calc(100dvh-5.5rem)]",
+            "relative flex h-[calc(100dvh-2.25rem)] min-h-[520px] w-full overflow-hidden p-2",
+            panelContent && "h-[calc(100dvh-5.5rem)]",
           )}
         >
           {/* left/main stage area */}

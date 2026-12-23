@@ -94,15 +94,15 @@ function DemoCanvas({ slug, compact }: { slug: string; compact: boolean }) {
   if (CustomDemo) {
     if (compact) {
       return (
-        <AutoScalePreview padding={20}>
-          <div className="flex w-[360px] items-center justify-center p-2">
+        <AutoScalePreview padding={12}>
+          <div className="relative h-[340px] w-[440px] overflow-hidden">
             <CustomDemo />
           </div>
         </AutoScalePreview>
       );
     }
     return (
-      <div className="flex size-full min-h-[380px] items-center justify-center overflow-auto p-4">
+      <div className="relative size-full overflow-hidden">
         <CustomDemo />
       </div>
     );
