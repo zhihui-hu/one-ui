@@ -14,15 +14,16 @@ export default function GravityLettersPage() {
   return (
     <div
       ref={previewRef}
-      className="relative flex h-full items-center justify-center px-4"
+      className="@container relative flex h-full w-full items-center justify-center p-4"
     >
       <GravityLetters
         color={color}
         type="both"
-        className="h-[26rem] w-full max-w-xl rounded-3xl border border-foreground/20 dark:border-foreground/10"
+        data-interactive
+        className="h-[min(26rem,calc(100%-1.5rem))] w-full max-w-xl rounded-3xl border border-foreground/15 bg-background/60 dark:border-foreground/12"
       >
         <div className="pointer-events-none flex h-full items-center justify-center">
-          <span className="text-sm font-medium text-foreground/40">
+          <span className="text-sm font-medium text-foreground/45">
             {m.demos.gravityletters.hint}
           </span>
         </div>
@@ -31,7 +32,7 @@ export default function GravityLettersPage() {
       <ColorSwatches
         draggable
         constraintsRef={previewRef}
-        className="absolute bottom-4 inset-x-0 mx-auto w-fit rounded-2xl bg-muted px-4 py-2.5 shadow-xl backdrop-blur"
+        className="absolute bottom-4 inset-x-0 mx-auto hidden w-fit rounded-2xl bg-muted px-4 py-2.5 shadow-xl backdrop-blur @[36rem]:flex"
       />
     </div>
   );

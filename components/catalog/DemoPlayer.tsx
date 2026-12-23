@@ -40,7 +40,7 @@ export function isInteractiveTarget(target: EventTarget | null) {
   if (!(target instanceof Element)) return false;
   return Boolean(
     target.closest(
-      "button, a, input, select, textarea, label, [role='button'], [role='switch'], [role='tab'], [role='radio'], [role='slider'], [role='checkbox'], [contenteditable='true']",
+      "button, a, input, select, textarea, label, [data-interactive], [role='button'], [role='switch'], [role='tab'], [role='radio'], [role='slider'], [role='checkbox'], [contenteditable='true']",
     ),
   );
 }
@@ -184,16 +184,49 @@ export function SyntheticCursorOverlay({
         const targets = collectTargets();
 
         if (!targets.length) {
-          // gentle center hover pulse if the component has no standard button controls
-          const rect = hostNow.getBoundingClientRect();
-          setPos({ x: rect.width * 0.5, y: rect.height * 0.5, down: false });
-          await wait(520);
+          const canvas = hostNow.querySelector<HTMLElement>("[data-interactive]");
+          const rect = (canvas ?? hostNow).getBoundingClientRect();
+          const hostRect = hostNow.getBoundingClientRect();
+          const rx = 0.25 + ((step * 37) % 50) / 100;
+          const ry = 0.25 + ((step * 23) % 45) / 100;
+          step += 1;
+          const x = rect.left - hostRect.left + rect.width * rx;
+          const y = rect.top - hostRect.top + rect.height * ry;
+          const clientX = rect.left + rect.width * rx;
+          const clientY = rect.top + rect.height * ry;
+
+          setPos({ x, y, down: false });
+          await wait(460);
           if (cancelled) break;
-          setPos({ x: rect.width * 0.5, y: rect.height * 0.5, down: true });
-          await wait(180);
+          setPos({ x, y, down: true });
+          if (canvas) {
+            canvas.dispatchEvent(
+              new PointerEvent("pointerdown", {
+                bubbles: true,
+                clientX,
+                clientY,
+                pointerId: 1,
+                isPrimary: true,
+                button: 0,
+              }),
+            );
+          }
+          await wait(140);
           if (cancelled) break;
-          setPos({ x: rect.width * 0.5, y: rect.height * 0.5, down: false });
-          await wait(900);
+          if (canvas) {
+            canvas.dispatchEvent(
+              new PointerEvent("pointerup", {
+                bubbles: true,
+                clientX,
+                clientY,
+                pointerId: 1,
+                isPrimary: true,
+                button: 0,
+              }),
+            );
+          }
+          setPos({ x, y, down: false });
+          await wait(700);
           continue;
         }
 
