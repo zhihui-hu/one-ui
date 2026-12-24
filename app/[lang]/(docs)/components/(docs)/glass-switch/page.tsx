@@ -1,7 +1,21 @@
-import { redirect } from "next/navigation";
-import { localizePath } from "@/lib/i18n/config";
+import JsonLd from "@/components/JsonLd";
+import { componentJsonLd, componentPageMetadata } from "@/lib/seo";
 import { resolveLocale, type LocaleParams } from "@/lib/i18n/params";
+import Demo from "./demo";
+
+const HREF = "/components/glass-switch";
+
+export async function generateMetadata({ params }: LocaleParams) {
+  return componentPageMetadata(HREF, await resolveLocale(params));
+}
 
 export default async function Page({ params }: LocaleParams) {
-  redirect(localizePath("/components/switch", await resolveLocale(params)));
+  const lang = await resolveLocale(params);
+
+  return (
+    <>
+      <JsonLd data={componentJsonLd(HREF, lang)} />
+      <Demo />
+    </>
+  );
 }

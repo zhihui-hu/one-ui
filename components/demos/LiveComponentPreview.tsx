@@ -73,6 +73,19 @@ const CUSTOM_DEMOS: Record<string, ComponentType> = {
   voicenote: dynamic(() => import("@/app/[lang]/(docs)/components/(docs)/voicenote/demo"), { ssr: false, loading }),
   websearch: dynamic(() => import("@/app/[lang]/(docs)/components/(docs)/websearch/demo"), { ssr: false, loading }),
   "wheel-picker": dynamic(() => import("@/app/[lang]/(docs)/components/(docs)/wheel-picker/demo"), { ssr: false, loading }),
+  "color-picker": dynamic(() => import("@/app/[lang]/(docs)/components/(docs)/color-picker/demo"), { ssr: false, loading }),
+  "direction-aware-tabs": dynamic(() => import("@/app/[lang]/(docs)/components/(docs)/direction-aware-tabs/demo"), { ssr: false, loading }),
+  dock: dynamic(() => import("@/app/[lang]/(docs)/components/(docs)/dock/demo"), { ssr: false, loading }),
+  "terminal-animation": dynamic(() => import("@/app/[lang]/(docs)/components/(docs)/terminal-animation/demo"), { ssr: false, loading }),
+  onboarding: dynamic(() => import("@/app/[lang]/(docs)/components/(docs)/onboarding/demo"), { ssr: false, loading }),
+  "file-icons": dynamic(() => import("@/app/[lang]/(docs)/components/(docs)/file-icons/demo"), { ssr: false, loading }),
+  "glass-menu": dynamic(() => import("@/app/[lang]/(docs)/components/(docs)/glass-menu/demo"), { ssr: false, loading }),
+  "glass-toolbar": dynamic(() => import("@/app/[lang]/(docs)/components/(docs)/glass-toolbar/demo"), { ssr: false, loading }),
+  "glass-segmented": dynamic(() => import("@/app/[lang]/(docs)/components/(docs)/glass-segmented/demo"), { ssr: false, loading }),
+  "glass-switch": dynamic(() => import("@/app/[lang]/(docs)/components/(docs)/glass-switch/demo"), { ssr: false, loading }),
+  "progressive-blur": dynamic(() => import("@/app/[lang]/(docs)/components/(docs)/progressive-blur/demo"), { ssr: false, loading }),
+  "fluted-glass": dynamic(() => import("@/app/[lang]/(docs)/components/(docs)/fluted-glass/demo"), { ssr: false, loading }),
+  lightboard: dynamic(() => import("@/app/[lang]/(docs)/components/(docs)/lightboard/demo"), { ssr: false, loading }),
 };
 
 class PreviewBoundary extends Component<

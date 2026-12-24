@@ -3196,6 +3196,389 @@ export function Example() {
   )
 }`,
   },
+  {
+    href: "/components/color-picker",
+    category: "inputs",
+    isNew: true,
+    registry: "color-picker",
+    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/color-picker.tsx`,
+    dependencies: [{ name: "lucide-react" }],
+    props: [
+      { name: "value", type: "string" },
+      { name: "defaultValue", type: "string", default: '"#0088ff"' },
+      { name: "onValueChange", type: "(value: string) => void" },
+      { name: "presets", type: "readonly string[]" },
+      { name: "showAlpha", type: "boolean", default: "false" },
+    ],
+    usage: `import { useState } from "react"
+import { ColorPicker } from "@/components/ui/color-picker"
+
+export function Demo() {
+  const [color, setColor] = useState("#0088ff")
+  return <ColorPicker value={color} onValueChange={setColor} showAlpha />
+}`,
+  },
+  {
+    href: "/components/direction-aware-tabs",
+    category: "navigation",
+    isNew: true,
+    registry: "direction-aware-tabs",
+    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/direction-aware-tabs.tsx`,
+    dependencies: [
+      { name: "motion", icon: createElement(MotionIcon, { className: "h-4 w-4" }) },
+    ],
+    props: [
+      { name: "tabs", type: "readonly DirectionAwareTab[]", required: true },
+      { name: "value", type: "string" },
+      { name: "defaultValue", type: "string" },
+      { name: "onValueChange", type: "(id: string) => void" },
+      { name: "listClassName", type: "string" },
+      { name: "panelClassName", type: "string" },
+    ],
+    usage: `import { DirectionAwareTabs } from "@/components/ui/direction-aware-tabs"
+
+const tabs = [
+  { id: "overview", label: "Overview", content: <p>Project summary</p> },
+  { id: "activity", label: "Activity", content: <p>Recent updates</p> },
+]
+
+export function Demo() {
+  return <DirectionAwareTabs tabs={tabs} />
+}`,
+  },
+  {
+    href: "/components/dock",
+    category: "navigation",
+    isNew: true,
+    registry: "dock",
+    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/dock.tsx`,
+    dependencies: [
+      { name: "motion", icon: createElement(MotionIcon, { className: "h-4 w-4" }) },
+    ],
+    props: [
+      { name: "magnification", type: "number", default: "64" },
+      { name: "distance", type: "number", default: "140" },
+      { name: "baseSize", type: "number", default: "44" },
+      { name: "label", type: "string", required: true },
+      { name: "active", type: "boolean", default: "false" },
+      { name: "badge", type: "number | string" },
+    ],
+    usage: `import { Home, Settings } from "lucide-react"
+import { Dock, DockItem, DockSeparator } from "@/components/ui/dock"
+
+export function Demo() {
+  return (
+    <Dock>
+      <DockItem label="Home" active><Home /></DockItem>
+      <DockSeparator />
+      <DockItem label="Settings"><Settings /></DockItem>
+    </Dock>
+  )
+}`,
+  },
+  {
+    href: "/components/terminal-animation",
+    category: "display",
+    isNew: true,
+    registry: "terminal-animation",
+    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/terminal-animation.tsx`,
+    dependencies: [
+      { name: "motion", icon: createElement(MotionIcon, { className: "h-4 w-4" }) },
+      { name: "lucide-react" },
+    ],
+    props: [
+      { name: "steps", type: "readonly TerminalStep[]", required: true },
+      { name: "title", type: "string", default: '"Terminal"' },
+      { name: "typingSpeed", type: "number", default: "38" },
+      { name: "autoPlay", type: "boolean", default: "true" },
+      { name: "loop", type: "boolean", default: "false" },
+      { name: "showCopy", type: "boolean", default: "true" },
+      { name: "showReplay", type: "boolean", default: "true" },
+      { name: "onComplete", type: "() => void" },
+    ],
+    usage: `import { TerminalAnimation } from "@/components/ui/terminal-animation"
+
+export function Demo() {
+  return (
+    <TerminalAnimation
+      steps={[
+        {
+          command: "pnpm build",
+          output: [{ text: "Build succeeded in 1.4s", type: "success" }],
+        },
+      ]}
+    />
+  )
+}`,
+  },
+  {
+    href: "/components/onboarding",
+    category: "overlays",
+    isNew: true,
+    registry: "onboarding",
+    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/onboarding.tsx`,
+    dependencies: [
+      { name: "motion", icon: createElement(MotionIcon, { className: "h-4 w-4" }) },
+    ],
+    props: [
+      { name: "steps", type: "readonly OnboardingStep[]", required: true },
+      { name: "step", type: "number" },
+      { name: "defaultStep", type: "number", default: "0" },
+      { name: "onStepChange", type: "(index: number) => void" },
+      { name: "onComplete", type: "() => void" },
+      { name: "onSkip", type: "() => void" },
+      { name: "labels", type: "OnboardingLabels" },
+      { name: "showSkip", type: "boolean", default: "true" },
+    ],
+    usage: `import { Onboarding } from "@/components/ui/onboarding"
+
+const steps = [
+  { id: "one", title: "Welcome", description: "Organize your workspace." },
+  { id: "two", title: "Ready", description: "Start building right away." },
+]
+
+export function Demo() {
+  return <Onboarding steps={steps} onComplete={() => {}} />
+}`,
+  },
+  {
+    href: "/components/file-icons",
+    category: "display",
+    isNew: true,
+    registry: "file-icons",
+    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/file-icons.tsx`,
+    props: [
+      { name: "name", type: "string" },
+      { name: "kind", type: "FileIconKind" },
+      { name: "isFolder", type: "boolean", default: "false" },
+      { name: "isOpen", type: "boolean", default: "false" },
+      { name: "size", type: "number", default: "20" },
+    ],
+    usage: `import { FileIcon } from "@/components/ui/file-icons"
+
+export function Demo() {
+  return (
+    <div className="flex items-center gap-2">
+      <FileIcon name="src" isFolder isOpen size={20} />
+      <FileIcon name="components/Dock.tsx" size={20} />
+      <FileIcon name="Dockerfile" size={20} />
+    </div>
+  )
+}`,
+  },
+  {
+    href: "/components/glass-menu",
+    category: "glass",
+    isNew: true,
+    registry: "glass-menu",
+    source: `${REGISTRY_HOMEPAGE}/blob/main/components/liquid-glass/glass-menu.tsx`,
+    dependencies: [
+      { name: "motion", icon: createElement(MotionIcon, { className: "h-4 w-4" }) },
+      { name: "lucide-react" },
+    ],
+    props: [
+      { name: "open", type: "boolean" },
+      { name: "defaultOpen", type: "boolean", default: "false" },
+      { name: "onOpenChange", type: "(open: boolean) => void" },
+      { name: "align", type: '"start" | "center" | "end"', default: '"start"', options: ["start", "center", "end"] },
+      { name: "side", type: '"bottom" | "top"', default: '"bottom"', options: ["bottom", "top"] },
+      { name: "sideOffset", type: "number", default: "8" },
+      { name: "tint", type: "number", default: "0.72" },
+      { name: "blur", type: "number", default: "8" },
+      { name: "destructive", type: "boolean", default: "false" },
+    ],
+    usage: `import {
+  GlassMenu,
+  GlassMenuTrigger,
+  GlassMenuPopup,
+  GlassMenuHeading,
+  GlassMenuItem,
+  GlassMenuSeparator,
+} from "@/components/liquid-glass/glass-menu"
+
+export function Demo() {
+  return (
+    <GlassMenu>
+      <GlassMenuTrigger>Actions</GlassMenuTrigger>
+      <GlassMenuPopup>
+        <GlassMenuHeading>Document</GlassMenuHeading>
+        <GlassMenuItem detail="Create a copy">Duplicate</GlassMenuItem>
+        <GlassMenuSeparator />
+        <GlassMenuItem destructive>Delete</GlassMenuItem>
+      </GlassMenuPopup>
+    </GlassMenu>
+  )
+}`,
+  },
+  {
+    href: "/components/glass-toolbar",
+    category: "glass",
+    isNew: true,
+    registry: "glass-toolbar",
+    source: `${REGISTRY_HOMEPAGE}/blob/main/components/liquid-glass/glass-toolbar.tsx`,
+    dependencies: [
+      { name: "motion", icon: createElement(MotionIcon, { className: "h-4 w-4" }) },
+    ],
+    props: [
+      { name: "orientation", type: '"horizontal" | "vertical"', default: '"horizontal"', options: ["horizontal", "vertical"] },
+      { name: "size", type: '"sm" | "md" | "lg"', default: '"md"', options: ["sm", "md", "lg"] },
+      { name: "material", type: '"clear" | "tinted"', default: '"clear"', options: ["clear", "tinted"] },
+      { name: "tint", type: "number", default: "0.68" },
+      { name: "blur", type: "number", default: "6" },
+      { name: "active", type: "boolean", default: "false" },
+      { name: "badge", type: "ReactNode | number | boolean" },
+      { name: "tooltip", type: "string" },
+    ],
+    usage: `import { Brush, Crop, Share } from "lucide-react"
+import {
+  GlassToolbar,
+  GlassToolbarButton,
+  GlassToolbarSeparator,
+} from "@/components/liquid-glass/glass-toolbar"
+
+export function Demo() {
+  return (
+    <GlassToolbar aria-label="Editor tools">
+      <GlassToolbarButton active tooltip="Brush"><Brush /></GlassToolbarButton>
+      <GlassToolbarButton tooltip="Crop"><Crop /></GlassToolbarButton>
+      <GlassToolbarSeparator />
+      <GlassToolbarButton badge={3} tooltip="Share"><Share /></GlassToolbarButton>
+    </GlassToolbar>
+  )
+}`,
+  },
+  {
+    href: "/components/glass-segmented",
+    category: "glass",
+    isNew: true,
+    registry: "glass-segmented",
+    source: `${REGISTRY_HOMEPAGE}/blob/main/components/liquid-glass/glass-segmented.tsx`,
+    dependencies: [
+      { name: "motion", icon: createElement(MotionIcon, { className: "h-4 w-4" }) },
+    ],
+    props: [
+      { name: "value", type: "string" },
+      { name: "defaultValue", type: "string" },
+      { name: "onValueChange", type: "(value: string) => void" },
+      { name: "size", type: '"sm" | "md" | "lg"', default: '"md"', options: ["sm", "md", "lg"] },
+      { name: "material", type: '"clear" | "tinted"', default: '"clear"', options: ["clear", "tinted"] },
+      { name: "tint", type: "number", default: "0.55" },
+      { name: "blur", type: "number", default: "5" },
+      { name: "disabled", type: "boolean", default: "false" },
+    ],
+    usage: `import {
+  GlassSegmented,
+  GlassSegmentedItem,
+} from "@/components/liquid-glass/glass-segmented"
+
+export function Demo() {
+  return (
+    <GlassSegmented defaultValue="week" aria-label="Time range">
+      <GlassSegmentedItem value="day">Day</GlassSegmentedItem>
+      <GlassSegmentedItem value="week">Week</GlassSegmentedItem>
+      <GlassSegmentedItem value="month">Month</GlassSegmentedItem>
+    </GlassSegmented>
+  )
+}`,
+  },
+  {
+    href: "/components/glass-switch",
+    category: "glass",
+    isNew: true,
+    registry: "glass-switch",
+    source: `${REGISTRY_HOMEPAGE}/blob/main/components/liquid-glass/glass-switch.tsx`,
+    dependencies: [
+      { name: "motion", icon: createElement(MotionIcon, { className: "h-4 w-4" }) },
+    ],
+    props: [
+      { name: "checked", type: "boolean" },
+      { name: "defaultChecked", type: "boolean", default: "false" },
+      { name: "onCheckedChange", type: "(checked: boolean) => void" },
+      { name: "size", type: '"sm" | "md" | "lg"', default: '"md"', options: ["sm", "md", "lg"] },
+      { name: "tintColor", type: "string", default: '"#34C759"' },
+      { name: "disabled", type: "boolean", default: "false" },
+      { name: "name", type: "string" },
+      { name: "value", type: "string", default: '"on"' },
+    ],
+    usage: `import { GlassSwitch } from "@/components/liquid-glass/glass-switch"
+
+export function Demo() {
+  return <GlassSwitch aria-label="Wi-Fi" defaultChecked tintColor="#34C759" />
+}`,
+  },
+  {
+    href: "/components/progressive-blur",
+    category: "layout",
+    isNew: true,
+    registry: "progressive-blur",
+    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/progressive-blur.tsx`,
+    props: [
+      { name: "position", type: '"top" | "bottom" | "left" | "right" | "both"', default: '"bottom"', options: ["top", "bottom", "left", "right", "both"] },
+      { name: "height", type: "number | string", default: "80" },
+      { name: "blur", type: "number", default: "12" },
+      { name: "layers", type: "number", default: "6" },
+    ],
+    usage: `import { ProgressiveBlur } from "@/components/ui/progressive-blur"
+
+export function Demo() {
+  return (
+    <div className="relative h-64 overflow-hidden rounded-2xl">
+      <ProgressiveBlur position="both" height={72} blur={14} layers={6} />
+      <div className="h-full overflow-y-auto p-6">Scrollable content</div>
+    </div>
+  )
+}`,
+  },
+  {
+    href: "/components/fluted-glass",
+    category: "glass",
+    isNew: true,
+    registry: "fluted-glass",
+    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/fluted-glass.tsx`,
+    dependencies: [
+      { name: "motion", icon: createElement(MotionIcon, { className: "h-4 w-4" }) },
+    ],
+    props: [
+      { name: "flutes", type: "number", default: "18" },
+      { name: "orientation", type: '"vertical" | "horizontal"', default: '"vertical"', options: ["vertical", "horizontal"] },
+      { name: "blur", type: "number", default: "10" },
+      { name: "tint", type: "string", default: '"rgba(255, 255, 255, 0.14)"' },
+      { name: "animate", type: "boolean", default: "false" },
+    ],
+    usage: `import { FlutedGlass } from "@/components/ui/fluted-glass"
+
+export function Demo() {
+  return (
+    <FlutedGlass flutes={18} orientation="vertical" blur={10} animate className="p-6">
+      <p className="text-sm font-medium">Refractive glass panel</p>
+    </FlutedGlass>
+  )
+}`,
+  },
+  {
+    href: "/components/lightboard",
+    category: "display",
+    isNew: true,
+    registry: "lightboard",
+    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/lightboard.tsx`,
+    dependencies: [
+      { name: "motion", icon: createElement(MotionIcon, { className: "h-4 w-4" }) },
+    ],
+    props: [
+      { name: "text", type: "string", default: '"ONE UI"' },
+      { name: "rows", type: "number", default: "9" },
+      { name: "cols", type: "number", default: "36" },
+      { name: "speed", type: "number", default: "90" },
+      { name: "color", type: "string", default: '"#38bdf8"' },
+      { name: "gap", type: "number", default: "3" },
+      { name: "interactive", type: "boolean", default: "false" },
+    ],
+    usage: `import { Lightboard } from "@/components/ui/lightboard"
+
+export function Demo() {
+  return <Lightboard text="ONE UI" rows={9} cols={36} speed={90} color="#38bdf8" interactive />
+}`,
+  },
 ];
 
 const EN_TEXT: Record<string, ComponentTranslation> = { ...enComponents, ...showcaseText("en") };

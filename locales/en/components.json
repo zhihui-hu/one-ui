@@ -1284,5 +1284,183 @@
     "credits": [
       "Interaction inspiration from Beautiful UI (beautifului.dev)"
     ]
+  },
+  "color-picker": {
+    "name": "Color Picker",
+    "description": "A tactile HSV and hex color picker with hue, opacity, presets, and clipboard copy.",
+    "interaction": "Drag across the saturation and brightness field or nudge it with arrow keys. Slide the hue and opacity tracks, type a hex code directly, copy the value, or pick a preset swatch.",
+    "props": {
+      "value": "Controlled hex color value (3, 4, 6, or 8 hex digits).",
+      "defaultValue": "Initial hex color when used uncontrolled.",
+      "onValueChange": "Called with the updated hex string whenever the color changes.",
+      "presets": "Preset swatch hex values shown below the input. Pass an empty array to hide them.",
+      "showAlpha": "Shows the opacity slider and outputs 8-digit hex when opacity is below 100%."
+    }
+  },
+  "direction-aware-tabs": {
+    "name": "Direction-Aware Tabs",
+    "description": "A tab switcher whose content slides left or right based on navigation direction.",
+    "interaction": "Click a tab or move through tabs with Arrow, Home, and End keys. The active pill glides across the bar while the panel slides in from the travel direction and adjusts its height.",
+    "props": {
+      "tabs": "Ordered tab items containing id, label, content, and optional disabled state.",
+      "value": "Controlled active tab id.",
+      "defaultValue": "Initial active tab id when uncontrolled.",
+      "onValueChange": "Called with the selected tab id when the active tab changes.",
+      "listClassName": "Extra classes applied to the tablist container.",
+      "panelClassName": "Extra classes applied to the animated panel container."
+    }
+  },
+  "dock": {
+    "name": "Dock",
+    "description": "A macOS-style icon toolbar with spring-driven pointer magnification and tooltips.",
+    "interaction": "Move the pointer across the dock to magnify nearby icons and reveal tooltips. Tab through items with the keyboard to inspect tooltips and activate actions.",
+    "props": {
+      "magnification": "Peak icon size in pixels when the pointer is directly over a dock item.",
+      "distance": "Horizontal radius in pixels around the pointer that affects item scaling.",
+      "baseSize": "Resting width and height in pixels for each dock item.",
+      "label": "Accessible button label and tooltip text for each DockItem.",
+      "active": "Shows an active dot indicator beneath the dock item.",
+      "badge": "Optional notification counter badge rendered at the top-right corner."
+    }
+  },
+  "terminal-animation": {
+    "name": "Terminal Animation",
+    "description": "An animated command-line window that types commands and streams colored output lines.",
+    "interaction": "Watch each command type out followed by phased output lines. Copy all commands with one click or replay the sequence at any time.",
+    "props": {
+      "steps": "Sequence of commands with optional custom prompts, delays, and typed output lines.",
+      "title": "Title text shown in the terminal header bar.",
+      "typingSpeed": "Milliseconds per typed character.",
+      "autoPlay": "Starts typing automatically on mount; when false, renders completed output until replayed.",
+      "loop": "Restarts the sequence automatically after a short pause when complete.",
+      "showCopy": "Shows the copy-commands button in the header.",
+      "showReplay": "Shows the replay button in the header.",
+      "onComplete": "Called after the final step finishes playing."
+    }
+  },
+  "onboarding": {
+    "name": "Onboarding",
+    "description": "A multi-step onboarding card with progress pills, directional transitions, and step actions.",
+    "interaction": "Step forward or backward using the footer buttons, jump directly by clicking any progress pill, or skip the flow early.",
+    "props": {
+      "steps": "Ordered steps with id, title, description, optional badge, and optional media slot.",
+      "step": "Controlled zero-based active step index.",
+      "defaultStep": "Initial step index when uncontrolled.",
+      "onStepChange": "Called whenever the active step index changes.",
+      "onComplete": "Called when the user clicks the done button on the final step.",
+      "onSkip": "Called when the user clicks the skip button.",
+      "labels": "Custom button labels for skip, back, next, and done.",
+      "showSkip": "Shows the skip button on all steps except the last."
+    }
+  },
+  "file-icons": {
+    "name": "File Icons",
+    "description": "Crisp SVG file-type icons that automatically map filenames and extensions to language badges.",
+    "interaction": "Pass any filename or path to resolve its icon automatically, or inspect the matched kind with getFileIconKind.",
+    "props": {
+      "name": "Filename or path used to infer the icon kind automatically.",
+      "kind": "Explicit icon kind override for the rendered SVG badge.",
+      "isFolder": "Renders a folder icon instead of inferring from a file extension.",
+      "isOpen": "Renders the open folder variant when isFolder is true.",
+      "size": "Icon width and height in pixels."
+    }
+  },
+  "glass-menu": {
+    "name": "Glass Menu",
+    "description": "Dropdown and context menu rendered on a refractive liquid glass surface.",
+    "interaction": "Click the trigger or right-click a context region to spring the menu open. Navigate items with Arrow keys, Home, or End, toggle checkable rows, and dismiss with Escape or an outside click.",
+    "props": {
+      "open": "Controls open state on GlassMenu and GlassContextMenu.",
+      "defaultOpen": "Initial open state when uncontrolled.",
+      "onOpenChange": "Called whenever the menu opens or closes.",
+      "align": "Horizontal alignment of GlassMenuPopup relative to the trigger.",
+      "side": "Preferred side of the trigger where GlassMenuPopup opens.",
+      "sideOffset": "Gap in pixels between the trigger and popup.",
+      "tint": "Glass tint opacity for the popup surface from 0 to 1.",
+      "blur": "Backdrop frost blur radius in pixels for the popup.",
+      "destructive": "Styles a GlassMenuItem in red for destructive actions."
+    }
+  },
+  "glass-toolbar": {
+    "name": "Glass Toolbar",
+    "description": "Floating capsule toolbar on a liquid glass surface with tactile action buttons.",
+    "interaction": "Hover buttons to reveal floating tooltips and press for spring feedback. Active states highlight softly inside the capsule, and badges surface unread counts.",
+    "props": {
+      "orientation": "Layout direction of the toolbar capsule and separators.",
+      "size": "Controls padding and button dimensions across the toolbar.",
+      "material": "Liquid glass surface material.",
+      "tint": "Clear glass tint opacity from 0 to 1.",
+      "blur": "Backdrop blur radius in pixels.",
+      "active": "Highlights GlassToolbarButton and sets aria-pressed.",
+      "badge": "Displays a dot when true or a compact pill badge on the button.",
+      "tooltip": "Tooltip label shown on hover or focus and used as aria-label fallback."
+    }
+  },
+  "glass-segmented": {
+    "name": "Glass Segmented",
+    "description": "Liquid glass segmented control with a spring-animated refractive selection thumb.",
+    "interaction": "Click any segment or use Arrow, Home, and End keys to glide the frosted thumb smoothly between options.",
+    "props": {
+      "value": "Selected option value in controlled mode.",
+      "defaultValue": "Initial selected value in uncontrolled mode.",
+      "onValueChange": "Called when the user selects a different segment.",
+      "size": "Controls segment height, padding, and icon scale.",
+      "material": "Liquid glass surface material for the track.",
+      "tint": "Clear glass tint opacity from 0 to 1.",
+      "blur": "Backdrop blur radius in pixels.",
+      "disabled": "Disables the entire segmented control or a single item."
+    }
+  },
+  "glass-switch": {
+    "name": "Glass Switch",
+    "description": "iOS-style liquid glass toggle switch with a spring-stretched translucent thumb.",
+    "interaction": "Press and hold to watch the translucent thumb stretch into a liquid capsule, then release or press Space or Enter to snap between off and tinted on states.",
+    "props": {
+      "checked": "Checked state in controlled mode.",
+      "defaultChecked": "Initial checked state when uncontrolled.",
+      "onCheckedChange": "Called with the next boolean state on toggle.",
+      "size": "Track and thumb size preset.",
+      "tintColor": "CSS color filling the track when checked.",
+      "disabled": "Prevents toggling and dims the control.",
+      "name": "Renders a hidden checkbox input for native form submission.",
+      "value": "Value submitted when name is set and the switch is checked."
+    }
+  },
+  "progressive-blur": {
+    "name": "Progressive Blur",
+    "description": "Multi-step CSS masked progressive edge blur overlay for scrollable containers and floating bars.",
+    "interaction": "Scroll content underneath the blurred edges to see items soften smoothly toward the container boundary without hard seams.",
+    "props": {
+      "position": "Which edge or edges receive the progressive blur mask.",
+      "height": "Depth of the blur band in pixels or any CSS length.",
+      "blur": "Maximum backdrop blur radius in pixels at the outer edge.",
+      "layers": "Number of stepped blur layers between 2 and 12."
+    }
+  },
+  "fluted-glass": {
+    "name": "Fluted Glass",
+    "description": "A ribbed glass panel that refracts underlying content through vertical or horizontal flutes.",
+    "interaction": "Switch between vertical and horizontal ribs, adjust the flute count, and toggle the specular shimmer sweep across the glass surface.",
+    "props": {
+      "flutes": "Number of glass ribs across the panel, clamped between 4 and 64.",
+      "orientation": "Direction of the fluted ribs.",
+      "blur": "Backdrop blur radius in pixels behind the glass.",
+      "tint": "Surface tint color layered over the blurred backdrop.",
+      "animate": "Drifts a subtle specular highlight across the ribs when enabled."
+    }
+  },
+  "lightboard": {
+    "name": "Lightboard",
+    "description": "An LED dot-matrix board that renders scrolling or static pixel text on a grid.",
+    "interaction": "Watch text scroll across the LED grid, switch between presets and colors, toggle static display, or click and drag cells to paint custom pixels.",
+    "props": {
+      "text": "Message rendered with the built-in 5x7 pixel font.",
+      "rows": "Number of vertical LED rows, clamped between 7 and 24.",
+      "cols": "Number of horizontal LED columns, clamped between 12 and 80.",
+      "speed": "Scroll step interval in milliseconds; set to 0 for static text.",
+      "color": "Active LED dot and glow color.",
+      "gap": "Spacing between LED dots in pixels.",
+      "interactive": "Allows clicking or dragging across cells to paint and erase LED pixels."
+    }
   }
 }

@@ -3522,6 +3522,415 @@
           "type": "registry:lib"
         }
       ]
+    },
+    {
+      "name": "color-picker",
+      "type": "registry:ui",
+      "title": "Color Picker",
+      "description": "A tactile HSV and hex color picker with hue, opacity, presets, and clipboard copy.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/color-picker.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "direction-aware-tabs",
+      "type": "registry:ui",
+      "title": "Direction-Aware Tabs",
+      "description": "A tab switcher whose content slides left or right based on navigation direction.",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/direction-aware-tabs.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "dock",
+      "type": "registry:ui",
+      "title": "Dock",
+      "description": "A macOS-style icon toolbar with spring-driven pointer magnification and tooltips.",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/dock.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "terminal-animation",
+      "type": "registry:ui",
+      "title": "Terminal Animation",
+      "description": "An animated command-line window that types commands and streams colored output lines.",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/terminal-animation.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "onboarding",
+      "type": "registry:ui",
+      "title": "Onboarding",
+      "description": "A multi-step onboarding card with progress pills, directional transitions, and step actions.",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/onboarding.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "file-icons",
+      "type": "registry:ui",
+      "title": "File Icons",
+      "description": "Crisp SVG file-type icons that automatically map filenames and extensions to language badges.",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/file-icons.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "progressive-blur",
+      "type": "registry:ui",
+      "title": "Progressive Blur",
+      "description": "Multi-step CSS masked progressive edge blur overlay for scrollable containers and floating bars.",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/progressive-blur.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "fluted-glass",
+      "type": "registry:ui",
+      "title": "Fluted Glass",
+      "description": "A ribbed glass panel that refracts underlying content through vertical or horizontal flutes.",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/fluted-glass.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "lightboard",
+      "type": "registry:ui",
+      "title": "Lightboard",
+      "description": "An LED dot-matrix board that renders scrolling or static pixel text on a grid.",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/lightboard.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "glass-menu",
+      "type": "registry:block",
+      "title": "Glass Menu",
+      "description": "Dropdown and context menu rendered on a refractive liquid glass surface.",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/liquid-glass/glass-menu.tsx",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/glass-menu.tsx"
+        },
+        {
+          "path": "components/liquid-glass/glass-card.tsx",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/glass-card.tsx"
+        },
+        {
+          "path": "components/liquid-glass/engine.ts",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/engine.ts"
+        },
+        {
+          "path": "components/liquid-glass/dom-snapshot.ts",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/dom-snapshot.ts"
+        },
+        {
+          "path": "components/liquid-glass/glass-layer.tsx",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/glass-layer.tsx"
+        },
+        {
+          "path": "components/liquid-glass/LICENSE",
+          "type": "registry:file",
+          "target": "@components/liquid-glass/LICENSE"
+        }
+      ]
+    },
+    {
+      "name": "glass-toolbar",
+      "type": "registry:block",
+      "title": "Glass Toolbar",
+      "description": "Floating capsule toolbar on a liquid glass surface with tactile action buttons.",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/liquid-glass/glass-toolbar.tsx",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/glass-toolbar.tsx"
+        },
+        {
+          "path": "components/liquid-glass/engine.ts",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/engine.ts"
+        },
+        {
+          "path": "components/liquid-glass/dom-snapshot.ts",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/dom-snapshot.ts"
+        },
+        {
+          "path": "components/liquid-glass/glass-layer.tsx",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/glass-layer.tsx"
+        },
+        {
+          "path": "components/liquid-glass/LICENSE",
+          "type": "registry:file",
+          "target": "@components/liquid-glass/LICENSE"
+        }
+      ]
+    },
+    {
+      "name": "glass-segmented",
+      "type": "registry:block",
+      "title": "Glass Segmented",
+      "description": "Liquid glass segmented control with a spring-animated refractive selection thumb.",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/liquid-glass/glass-segmented.tsx",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/glass-segmented.tsx"
+        },
+        {
+          "path": "components/liquid-glass/engine.ts",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/engine.ts"
+        },
+        {
+          "path": "components/liquid-glass/dom-snapshot.ts",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/dom-snapshot.ts"
+        },
+        {
+          "path": "components/liquid-glass/glass-layer.tsx",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/glass-layer.tsx"
+        },
+        {
+          "path": "components/liquid-glass/LICENSE",
+          "type": "registry:file",
+          "target": "@components/liquid-glass/LICENSE"
+        }
+      ]
+    },
+    {
+      "name": "glass-switch",
+      "type": "registry:block",
+      "title": "Glass Switch",
+      "description": "iOS-style liquid glass toggle switch with a spring-stretched translucent thumb.",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/liquid-glass/glass-switch.tsx",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/glass-switch.tsx"
+        },
+        {
+          "path": "components/liquid-glass/engine.ts",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/engine.ts"
+        },
+        {
+          "path": "components/liquid-glass/dom-snapshot.ts",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/dom-snapshot.ts"
+        },
+        {
+          "path": "components/liquid-glass/glass-layer.tsx",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/glass-layer.tsx"
+        },
+        {
+          "path": "components/liquid-glass/LICENSE",
+          "type": "registry:file",
+          "target": "@components/liquid-glass/LICENSE"
+        }
+      ]
+    },
+    {
+      "name": "prompt-library-01",
+      "type": "registry:block",
+      "title": "Prompt library",
+      "description": "Filter AI prompt templates by category or search, fill live variables, copy the compiled text, and preview it in chat.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/badge.json",
+        "https://ui.huzhihui.com/r/button.json",
+        "https://ui.huzhihui.com/r/card.json",
+        "https://ui.huzhihui.com/r/input.json"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/prompt-library-01.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/prompt-library-01.tsx"
+        }
+      ]
+    },
+    {
+      "name": "feature-voting-01",
+      "type": "registry:block",
+      "title": "Feature voting",
+      "description": "Upvote roadmap ideas with animated counters, filter by status, sort by top or newest, and submit new feature requests inline.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/badge.json",
+        "https://ui.huzhihui.com/r/button.json",
+        "https://ui.huzhihui.com/r/input.json",
+        "https://ui.huzhihui.com/r/textarea.json"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/feature-voting-01.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/feature-voting-01.tsx"
+        }
+      ]
+    },
+    {
+      "name": "collab-toolbar-01",
+      "type": "registry:block",
+      "title": "Collaboration toolbar",
+      "description": "Follow live collaborator cursors, drop and reply to canvas comment pins, and trigger reactions, audio huddles, or share links from a floating toolbar.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/avatar.json",
+        "https://ui.huzhihui.com/r/badge.json",
+        "https://ui.huzhihui.com/r/button.json",
+        "https://ui.huzhihui.com/r/input.json"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/collab-toolbar-01.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/collab-toolbar-01.tsx"
+        }
+      ]
+    },
+    {
+      "name": "feature-sticky-01",
+      "type": "registry:block",
+      "title": "Sticky feature showcase",
+      "description": "Click or scroll through four platform capabilities while a sticky preview stage transitions between live interactive panels.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/badge.json",
+        "https://ui.huzhihui.com/r/button.json"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/feature-sticky-01.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/feature-sticky-01.tsx"
+        }
+      ]
     }
   ]
 }

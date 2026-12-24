@@ -465,6 +465,42 @@ const definitions = [
       zh: "展开胶囊查看实时活动和操作。",
     },
   },
+  {
+    id: "prompt-library-01",
+    category: "ai",
+    label: { en: "Prompt library", zh: "提示词库" },
+    description: {
+      en: "Filter AI prompt templates by category or search, fill live variables, copy the compiled text, and preview it in chat.",
+      zh: "按分类或关键词筛选 AI 提示词模板，实时填充变量，一键复制或载入对话草稿预览。",
+    },
+  },
+  {
+    id: "feature-voting-01",
+    category: "interactive",
+    label: { en: "Feature voting", zh: "功能路线图投票" },
+    description: {
+      en: "Upvote roadmap ideas with animated counters, filter by status, sort by top or newest, and submit new feature requests inline.",
+      zh: "为路线图功能点赞投票，按状态筛选或按票数与时间排序，并内联提交新功能建议。",
+    },
+  },
+  {
+    id: "collab-toolbar-01",
+    category: "interactive",
+    label: { en: "Collaboration toolbar", zh: "实时协同工具栏" },
+    description: {
+      en: "Follow live collaborator cursors, drop and reply to canvas comment pins, and trigger reactions, audio huddles, or share links from a floating toolbar.",
+      zh: "跟随协作者实时光标，在画布上放置并回复评论标注，通过悬浮工具栏发起互动表情、语音或分享链接。",
+    },
+  },
+  {
+    id: "feature-sticky-01",
+    category: "layout",
+    label: { en: "Sticky feature showcase", zh: "吸顶功能展示" },
+    description: {
+      en: "Click or scroll through four platform capabilities while a sticky preview stage transitions between live interactive panels.",
+      zh: "点击或滚动切换四项核心能力，右侧吸顶舞台平滑过渡展示对应的交互式实时预览。",
+    },
+  },
 ] as const satisfies readonly BlockDefinition[];
 
 export type BlockId = (typeof definitions)[number]["id"];

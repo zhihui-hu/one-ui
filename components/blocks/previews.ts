@@ -53,4 +53,8 @@ export const previews: Record<BlockId, ComponentType<{ isZh?: boolean }>> = {
   "chapter-scrubber-01": dynamic(() => import("./examples/chapter-scrubber-01")),
   "status-picker-01": dynamic(() => import("./examples/status-picker-01")),
   "dynamic-island-01": dynamic(() => import("./examples/dynamic-island-01")),
+  "prompt-library-01": dynamic(() => import("./examples/prompt-library-01")),
+  "feature-voting-01": dynamic(() => import("./examples/feature-voting-01")),
+  "collab-toolbar-01": dynamic(() => import("./examples/collab-toolbar-01")),
+  "feature-sticky-01": dynamic(() => import("./examples/feature-sticky-01")),
 };
