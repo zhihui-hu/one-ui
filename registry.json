@@ -736,6 +736,16 @@
           "target": "@components/liquid-glass/glass-layer.tsx"
         },
         {
+          "path": "components/liquid-glass/glass-adapt.ts",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/glass-adapt.ts"
+        },
+        {
+          "path": "components/liquid-glass/glass-surface.tsx",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/glass-surface.tsx"
+        },
+        {
           "path": "components/liquid-glass/LICENSE",
           "type": "registry:file",
           "target": "@components/liquid-glass/LICENSE"
@@ -767,6 +777,16 @@
           "path": "components/liquid-glass/glass-layer.tsx",
           "type": "registry:component",
           "target": "@components/liquid-glass/glass-layer.tsx"
+        },
+        {
+          "path": "components/liquid-glass/glass-adapt.ts",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/glass-adapt.ts"
+        },
+        {
+          "path": "components/liquid-glass/glass-surface.tsx",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/glass-surface.tsx"
         },
         {
           "path": "components/liquid-glass/LICENSE",
@@ -825,6 +845,16 @@
           "target": "@components/liquid-glass/glass-layer.tsx"
         },
         {
+          "path": "components/liquid-glass/glass-adapt.ts",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/glass-adapt.ts"
+        },
+        {
+          "path": "components/liquid-glass/glass-surface.tsx",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/glass-surface.tsx"
+        },
+        {
           "path": "components/liquid-glass/LICENSE",
           "type": "registry:file",
           "target": "@components/liquid-glass/LICENSE"
@@ -856,6 +886,16 @@
           "path": "components/liquid-glass/glass-layer.tsx",
           "type": "registry:component",
           "target": "@components/liquid-glass/glass-layer.tsx"
+        },
+        {
+          "path": "components/liquid-glass/glass-adapt.ts",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/glass-adapt.ts"
+        },
+        {
+          "path": "components/liquid-glass/glass-surface.tsx",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/glass-surface.tsx"
         },
         {
           "path": "components/liquid-glass/LICENSE",
@@ -912,6 +952,16 @@
           "path": "components/liquid-glass/glass-layer.tsx",
           "type": "registry:component",
           "target": "@components/liquid-glass/glass-layer.tsx"
+        },
+        {
+          "path": "components/liquid-glass/glass-adapt.ts",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/glass-adapt.ts"
+        },
+        {
+          "path": "components/liquid-glass/glass-surface.tsx",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/glass-surface.tsx"
         },
         {
           "path": "components/liquid-glass/LICENSE",
@@ -988,6 +1038,16 @@
           "path": "components/liquid-glass/glass-layer.tsx",
           "type": "registry:component",
           "target": "@components/liquid-glass/glass-layer.tsx"
+        },
+        {
+          "path": "components/liquid-glass/glass-adapt.ts",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/glass-adapt.ts"
+        },
+        {
+          "path": "components/liquid-glass/glass-surface.tsx",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/glass-surface.tsx"
         },
         {
           "path": "components/liquid-glass/LICENSE",
@@ -3720,6 +3780,16 @@
           "target": "@components/liquid-glass/glass-layer.tsx"
         },
         {
+          "path": "components/liquid-glass/glass-adapt.ts",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/glass-adapt.ts"
+        },
+        {
+          "path": "components/liquid-glass/glass-surface.tsx",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/glass-surface.tsx"
+        },
+        {
           "path": "components/liquid-glass/LICENSE",
           "type": "registry:file",
           "target": "@components/liquid-glass/LICENSE"
@@ -3757,6 +3827,16 @@
           "path": "components/liquid-glass/glass-layer.tsx",
           "type": "registry:component",
           "target": "@components/liquid-glass/glass-layer.tsx"
+        },
+        {
+          "path": "components/liquid-glass/glass-adapt.ts",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/glass-adapt.ts"
+        },
+        {
+          "path": "components/liquid-glass/glass-surface.tsx",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/glass-surface.tsx"
         },
         {
           "path": "components/liquid-glass/LICENSE",
@@ -3798,6 +3878,16 @@
           "target": "@components/liquid-glass/glass-layer.tsx"
         },
         {
+          "path": "components/liquid-glass/glass-adapt.ts",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/glass-adapt.ts"
+        },
+        {
+          "path": "components/liquid-glass/glass-surface.tsx",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/glass-surface.tsx"
+        },
+        {
           "path": "components/liquid-glass/LICENSE",
           "type": "registry:file",
           "target": "@components/liquid-glass/LICENSE"
@@ -3835,6 +3925,16 @@
           "path": "components/liquid-glass/glass-layer.tsx",
           "type": "registry:component",
           "target": "@components/liquid-glass/glass-layer.tsx"
+        },
+        {
+          "path": "components/liquid-glass/glass-adapt.ts",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/glass-adapt.ts"
+        },
+        {
+          "path": "components/liquid-glass/glass-surface.tsx",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/glass-surface.tsx"
         },
         {
           "path": "components/liquid-glass/LICENSE",

@@ -7,11 +7,16 @@ import type { GlassViewHandle, GlassViewSpec, GlassViewStats } from './runtime'
 /**
  * Registers a canvas with the shared glass renderer. The spec is read fresh every
  * frame, so callers keep animation state in refs and simply return a new spec.
+ *
+ * `failed`: the glass cannot be drawn (no WebGL2, or its context was lost and has not come
+ * back). The control then hides its canvas and shows a plain CSS look in its place.
  */
 export function useGlassCanvas(spec: GlassViewSpec) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const specRef = useRef(spec)
+  specRef.current = spec
   const handle = useRef<GlassViewHandle | null>(null)
+  const [failed, setFailed] = useState(false)
   const [ready, setReady] = useState(false)
 
   useEffect(() => {
@@ -21,7 +26,7 @@ export function useGlassCanvas(spec: GlassViewSpec) {
     // The renderer loads lazily: it is the control's own chunk, fetched when one is on the page.
     import('./runtime')
       .then(({ getGlassRuntime }) => getGlassRuntime())
-      .then((runtime) => runtime.createView(canvas, () => specRef.current))
+      .then((runtime) => runtime.createView(canvas, () => specRef.current, (gone) => !disposed && setFailed(gone)))
       .then((view) => {
         if (disposed) view.dispose()
         else {
@@ -29,7 +34,10 @@ export function useGlassCanvas(spec: GlassViewSpec) {
           setReady(true)
         }
       })
-      .catch((error) => console.warn('Liquid glass renderer unavailable', error))
+      .catch((error) => {
+        console.warn('Liquid glass renderer unavailable', error)
+        if (!disposed) setFailed(true)
+      })
     return () => {
       disposed = true
       handle.current?.dispose()
@@ -40,12 +48,11 @@ export function useGlassCanvas(spec: GlassViewSpec) {
 
   // Any React render (new props, theme, size) repaints once.
   useEffect(() => {
-    specRef.current = spec
     handle.current?.invalidate()
   })
 
   const invalidate = useCallback(() => handle.current?.invalidate(), [])
   /** Running totals of GPU passes for this canvas (zero until the renderer is up). */
   const stats = useCallback((): GlassViewStats => handle.current?.stats() ?? { renders: 0, ms: 0 }, [])
-  return { canvasRef, invalidate, stats, ready }
+  return { canvasRef, invalidate, stats, failed, ready }
 }
