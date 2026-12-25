@@ -19,18 +19,14 @@
   },
   "categories": {
     "new": "New releases",
-    "glass": "Liquid glass",
-    "actions": "Actions",
-    "inputs": "Forms & controls",
-    "navigation": "Navigation",
+    "general": "General",
     "layout": "Layout",
-    "display": "Data & content",
-    "overlays": "Overlays",
-    "feedback": "Status & feedback",
-    "ai": "AI chat & search",
-    "agent": "Agent workflows",
-    "motion": "Visual effects",
-    "project": "Developer tools"
+    "navigation": "Navigation",
+    "inputs": "Data Entry",
+    "display": "Data Display",
+    "feedback": "Feedback",
+    "ai": "AI Primitives",
+    "other": "Global & Utils"
   },
   "language": {
     "label": "Language"

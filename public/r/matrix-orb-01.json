@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "matrix-orb-01",
+  "title": "Matrix Orb",
+  "description": "Dot-matrix orb that transitions across idle, listening, and thinking states.",
+  "registryDependencies": [
+    "https://ui.huzhihui.com/r/matrix-orb.json"
+  ],
+  "files": [
+    {
+      "path": "components/blocks/examples/matrix-orb-01.tsx",
+      "content": "\"use client\";\n\nimport { useRef } from \"react\";\nimport { GlassTabs } from \"@/components/ui/glass-tab-bar\";\nimport { motion, useDragControls, useReducedMotion } from \"motion/react\";\nimport { GripVertical } from \"lucide-react\";\nimport MatrixOrb, { type MatrixOrbState } from \"@/components/ui/matrix-orb\";\nimport { usePreviewControl } from \"@/components/preview/PreviewControls\";\nimport { useI18n } from \"@/components/i18n/I18nProvider\";\n\nconst STATES: MatrixOrbState[] = [\"idle\", \"listening\", \"thinking\"];\n\nexport default function MatrixOrbPage() {\n  const { m, lang } = useI18n();\n  const t = m.demos.matrixorb;\n  const [state, setState] = usePreviewControl(\"state\", \"listening\");\n  const previewRef = useRef<HTMLDivElement>(null);\n  const reduce = useReducedMotion();\n  const dragControls = useDragControls();\n\n  return (\n    <div\n      ref={previewRef}\n      className=\"relative flex h-full items-center justify-center\"\n    >\n      <MatrixOrb state={state as MatrixOrbState} size={200} labels={t.states} />\n      <motion.div\n        drag\n        dragControls={dragControls}\n        dragListener={false}\n        dragConstraints={previewRef}\n        dragMomentum={false}\n        dragElastic={0}\n        whileDrag={reduce ? undefined : { scale: 1.03 }}\n        className=\"absolute inset-x-0 bottom-4 mx-auto flex w-fit max-w-full items-center gap-1 rounded-full border border-black/[0.06] bg-muted p-1 shadow-xl backdrop-blur dark:border-transparent dark:border-apple\"\n      >\n        <span\n          onPointerDown={(event) => dragControls.start(event)}\n          className=\"shrink-0 cursor-grab touch-none pr-0.5 pl-1 text-foreground/30 transition-colors hover:text-foreground/60 active:cursor-grabbing\"\n          aria-hidden\n        >\n          <GripVertical className=\"h-5 w-5\" />\n        </span>\n\n        <GlassTabs\n          aria-label={lang === \"zh\" ? \"光球状态\" : \"Orb state\"}\n          size=\"sm\"\n          value={state}\n          onValueChange={setState}\n          options={STATES.map((value) => ({ value, label: t.states[value] }))}\n          className=\"min-w-0 [&>button]:px-2 sm:[&>button]:px-3\"\n        />\n      </motion.div>\n    </div>\n  );\n}\n",
+      "type": "registry:component",
+      "target": "@components/blocks/matrix-orb-01.tsx"
+    }
+  ],
+  "type": "registry:block"
+}

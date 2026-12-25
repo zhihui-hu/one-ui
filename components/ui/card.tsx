@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Squircle } from "@squircle-js/react";
+import { getSvgPath } from "figma-squircle";
 import { cn } from "@/lib/utils";
 
 export type CardVariant = "default" | "glass";
@@ -12,15 +12,62 @@ export type CardProps = React.ComponentProps<"div"> & {
   cornerSmoothing?: number;
 };
 
+function mergeRefs<T>(
+  ...refs: Array<React.Ref<T> | undefined>
+): React.RefCallback<T> {
+  return (node) => {
+    for (const ref of refs) {
+      if (!ref) continue;
+      if (typeof ref === "function") ref(node);
+      else (ref as React.MutableRefObject<T | null>).current = node;
+    }
+  };
+}
+
 function Card({
   className,
   variant = "default",
   cornerRadius = 24,
   cornerSmoothing = 1,
+  style,
+  ref,
   children,
   ...props
 }: CardProps) {
   const isGlass = variant === "glass";
+  const surfaceRef = React.useRef<HTMLDivElement>(null);
+  const [size, setSize] = React.useState({ width: 0, height: 0 });
+
+  React.useLayoutEffect(() => {
+    const el = surfaceRef.current;
+    if (!el) return;
+    const measure = () => {
+      const width = el.offsetWidth;
+      const height = el.offsetHeight;
+      setSize((prev) =>
+        prev.width === width && prev.height === height
+          ? prev
+          : { width, height },
+      );
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const outline = React.useMemo(
+    () =>
+      size.width > 0 && size.height > 0
+        ? getSvgPath({
+            width: size.width,
+            height: size.height,
+            cornerRadius,
+            cornerSmoothing,
+          })
+        : null,
+    [size.width, size.height, cornerRadius, cornerSmoothing],
+  );
 
   return (
     <div
@@ -34,31 +81,55 @@ function Card({
         className,
       )}
     >
-      <Squircle
-        asChild
-        cornerRadius={cornerRadius}
-        cornerSmoothing={cornerSmoothing}
+      <div
+        ref={mergeRefs(surfaceRef, ref)}
+        data-slot="card"
+        data-variant={variant}
+        style={{
+          borderRadius: cornerRadius,
+          clipPath: outline ? `path('${outline}')` : undefined,
+          ...style,
+        }}
+        className={cn(
+          "relative flex size-full flex-col gap-4 py-5 text-card-foreground has-data-[slot=card-media]:pt-0",
+          isGlass
+            ? "bg-white/62 backdrop-blur-2xl backdrop-saturate-180 dark:bg-[#1E1E22]/60"
+            : "bg-white dark:bg-[#1C1C1E]",
+          !outline &&
+            (isGlass
+              ? "shadow-[inset_0_1px_0_rgba(255,255,255,0.85),inset_0_0_0_1px_rgba(255,255,255,0.45)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.2),inset_0_0_0_1px_rgba(255,255,255,0.12)]"
+              : "shadow-[inset_0_0_0_1px_rgba(0,0,0,0.06)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.09)]"),
+        )}
+        {...props}
       >
-        <div
-          data-slot="card"
-          data-variant={variant}
-          className={cn(
-            "relative flex size-full flex-col gap-4 py-5 text-card-foreground has-data-[slot=card-media]:pt-0",
-            isGlass
-              ? "bg-white/62 backdrop-blur-2xl backdrop-saturate-180 shadow-[inset_0_1px_0_rgba(255,255,255,0.85),inset_0_0_0_1px_rgba(255,255,255,0.45)] dark:bg-[#1E1E22]/60 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.2),inset_0_0_0_1px_rgba(255,255,255,0.12)]"
-              : "bg-white shadow-[inset_0_0_0_1px_rgba(0,0,0,0.06)] dark:bg-[#1C1C1E] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.09)]",
-          )}
-          {...props}
-        >
-          {isGlass ? (
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-[linear-gradient(145deg,rgba(255,255,255,0.42)_0%,rgba(255,255,255,0.06)_42%,transparent_65%,rgba(255,255,255,0.16)_100%)] dark:bg-[linear-gradient(145deg,rgba(255,255,255,0.14)_0%,rgba(255,255,255,0.02)_42%,transparent_65%,rgba(255,255,255,0.07)_100%)]"
+        {isGlass ? (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-[linear-gradient(145deg,rgba(255,255,255,0.42)_0%,rgba(255,255,255,0.06)_42%,transparent_65%,rgba(255,255,255,0.16)_100%)] dark:bg-[linear-gradient(145deg,rgba(255,255,255,0.14)_0%,rgba(255,255,255,0.02)_42%,transparent_65%,rgba(255,255,255,0.07)_100%)]"
+          />
+        ) : null}
+        {outline ? (
+          <svg
+            aria-hidden="true"
+            width={size.width}
+            height={size.height}
+            className="pointer-events-none absolute inset-0 z-10"
+          >
+            {/* outer half of the 2px stroke is clipped by clip-path, leaving a continuous 1px inner hairline */}
+            <path
+              d={outline}
+              fill="none"
+              strokeWidth={2}
+              className={
+                isGlass
+                  ? "stroke-white/45 dark:stroke-white/14"
+                  : "stroke-black/[0.06] dark:stroke-white/[0.09]"
+              }
             />
-          ) : null}
-          {children}
-        </div>
-      </Squircle>
+          </svg>
+        ) : null}
+        {children}
+      </div>
     </div>
   );
 }

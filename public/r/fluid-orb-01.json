@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "fluid-orb-01",
+  "title": "Fluid Orb",
+  "description": "WebGL fluid shader orb inspired by voice assistant visualizers.",
+  "registryDependencies": [
+    "https://ui.huzhihui.com/r/fluid-orb.json"
+  ],
+  "files": [
+    {
+      "path": "components/blocks/examples/fluid-orb-01.tsx",
+      "content": "\"use client\";\n\nimport { useRef } from \"react\";\nimport FluidOrb from \"@/components/ui/fluid-orb\";\nimport ColorSwatches from \"@/components/preview/ColorSwatches\";\nimport { usePreviewControl } from \"@/components/preview/PreviewControls\";\n\nexport default function FluidOrbPage() {\n  const [color] = usePreviewControl(\"color\", \"#1A73F2\");\n  const previewRef = useRef<HTMLDivElement>(null);\n\n  return (\n    <div\n      ref={previewRef}\n      className=\"relative flex h-full items-center justify-center\"\n    >\n      <FluidOrb size={200} color={color} />\n\n      <ColorSwatches\n        draggable\n        constraintsRef={previewRef}\n        className=\"absolute bottom-4 inset-x-0 mx-auto w-fit rounded-2xl bg-muted px-4 py-2.5 shadow-xl backdrop-blur\"\n      />\n    </div>\n  );\n}\n",
+      "type": "registry:component",
+      "target": "@components/blocks/fluid-orb-01.tsx"
+    }
+  ],
+  "type": "registry:block"
+}

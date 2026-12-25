@@ -1,0 +1,18 @@
+{
+  "total": 24598,
+  "counts": {
+    "navigation": 1830,
+    "other": 7398,
+    "system": 1271,
+    "development": 1104,
+    "media": 1001,
+    "actions": 2106,
+    "communication": 1152,
+    "layout": 1443,
+    "files": 1317,
+    "status": 805,
+    "users": 450,
+    "commerce": 970,
+    "brands": 3751
+  }
+}

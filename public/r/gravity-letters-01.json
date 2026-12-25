@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "gravity-letters-01",
+  "title": "Gravity Letters",
+  "description": "Physics gravity canvas where letters, emoji, or elements fall and stack.",
+  "registryDependencies": [
+    "https://ui.huzhihui.com/r/gravity-letters.json"
+  ],
+  "files": [
+    {
+      "path": "components/blocks/examples/gravity-letters-01.tsx",
+      "content": "\"use client\";\n\nimport { useRef } from \"react\";\nimport GravityLetters from \"@/components/ui/gravity-letters\";\nimport ColorSwatches from \"@/components/preview/ColorSwatches\";\nimport { usePreviewControl } from \"@/components/preview/PreviewControls\";\nimport { useI18n } from \"@/components/i18n/I18nProvider\";\n\nexport default function GravityLettersPage() {\n  const { m } = useI18n();\n  const [color] = usePreviewControl(\"color\", \"currentColor\");\n  const previewRef = useRef<HTMLDivElement>(null);\n\n  return (\n    <div\n      ref={previewRef}\n      className=\"@container relative flex h-full w-full items-center justify-center p-4\"\n    >\n      <GravityLetters\n        color={color}\n        type=\"both\"\n        data-interactive\n        className=\"h-[min(26rem,calc(100%-1.5rem))] w-full max-w-xl rounded-3xl border border-foreground/15 bg-background/60 dark:border-foreground/12\"\n      >\n        <div className=\"pointer-events-none flex h-full items-center justify-center\">\n          <span className=\"text-sm font-medium text-foreground/45\">\n            {m.demos.gravityletters.hint}\n          </span>\n        </div>\n      </GravityLetters>\n\n      <ColorSwatches\n        draggable\n        constraintsRef={previewRef}\n        className=\"absolute bottom-4 inset-x-0 mx-auto hidden w-fit rounded-2xl bg-muted px-4 py-2.5 shadow-xl backdrop-blur @[36rem]:flex\"\n      />\n    </div>\n  );\n}\n",
+      "type": "registry:component",
+      "target": "@components/blocks/gravity-letters-01.tsx"
+    }
+  ],
+  "type": "registry:block"
+}

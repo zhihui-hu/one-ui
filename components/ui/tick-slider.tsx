@@ -35,6 +35,9 @@ function useTickWake(count: number, paused: boolean) {
     let cursor = 0;
     let inside = false;
     let pressed = false;
+    let introDone = false;
+    const introStart = performance.now();
+    const INTRO_DURATION = 420;
 
     function render(now: number) {
       frame = 0;
@@ -45,7 +48,18 @@ function useTickWake(count: number, paused: boolean) {
       if (now - lastSample > 22) velocity *= Math.exp(-dt / 62);
       const speed = Math.min(1, Math.abs(velocity) / 1.5);
       const height = (pressed ? 17 : 10) + speed * 6;
-      let moving = inside && (Math.abs(target - cursor) > 0.01 || speed > 0.005);
+      let introActive = false;
+      let introPos = 0;
+      if (!introDone && !inside) {
+        const elapsed = now - introStart;
+        if (elapsed <= INTRO_DURATION) {
+          introActive = true;
+          introPos = (elapsed / INTRO_DURATION) * (count - 1);
+        } else {
+          introDone = true;
+        }
+      }
+      let moving = introActive || (inside && (Math.abs(target - cursor) > 0.01 || speed > 0.005));
 
       for (let i = 0; i < count; i++) {
         const offset = (cursor - i) * Math.sign(velocity);
@@ -53,7 +67,11 @@ function useTickWake(count: number, paused: boolean) {
         const spread = (pressed ? 2.4 : 1.9) + 3.2 * trailing;
         // cover every crossed tick even when the pointer skips a frame
         const distance = Math.max(0, Math.min(previous, cursor) - i, i - Math.max(previous, cursor));
-        const lift = inside ? height * Math.exp(-0.5 * (distance / spread) ** 2) : 0;
+        const lift = inside
+          ? height * Math.exp(-0.5 * (distance / spread) ** 2)
+          : introActive
+            ? 11 * Math.exp(-0.5 * ((i - introPos) / 2.6) ** 2)
+            : 0;
         const tau = lift > heights[i] ? 24 - speed * 9 : 54 + 92 * trailing;
         const next = heights[i] + (lift - heights[i]) * (1 - Math.exp(-dt / tau));
         if (Math.abs(lift - next) > 0.025) moving = true;
@@ -85,6 +103,7 @@ function useTickWake(count: number, paused: boolean) {
         velocity = 0;
         cursor = next;
       }
+      introDone = true;
       inside = true;
       target = next;
       lastSample = event.timeStamp;
@@ -107,6 +126,7 @@ function useTickWake(count: number, paused: boolean) {
     track.addEventListener("pointerup", stop);
     track.addEventListener("pointercancel", stop);
     track.addEventListener("lostpointercapture", stop);
+    schedule();
     return () => {
       cancelAnimationFrame(frame);
       track.removeEventListener("pointerdown", start);

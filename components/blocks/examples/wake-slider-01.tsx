@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { AnimatedCounter } from "@/components/ui/animated-counter";
 import { Card } from "@/components/ui/card";
 import { TickSlider } from "@/components/ui/tick-slider";
 
@@ -18,8 +19,8 @@ export default function WakeSliderBlock({ isZh = false }: { isZh?: boolean }) {
             {isZh ? "滑动刻度感受波浪弹起" : "Scrub across ticks to feel the wake"}
           </p>
         </div>
-        <span className="font-mono text-2xl font-semibold tabular-nums tracking-tight text-foreground">
-          {value}
+        <span className="inline-flex items-baseline font-mono text-2xl font-semibold tabular-nums tracking-tight text-foreground">
+          <AnimatedCounter value={value} />
           <span className="ml-0.5 text-sm font-normal text-muted-foreground">%</span>
         </span>
       </div>

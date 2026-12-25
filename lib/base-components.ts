@@ -66,7 +66,7 @@ export const baseComponentSources: ComponentSource[] = [
   },
   {
     href: "/components/button",
-    category: "actions",
+    category: "general",
     registry: "button",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/button.tsx`,
     dependencies: [{ name: "class-variance-authority" }],
@@ -107,7 +107,7 @@ export const baseComponentSources: ComponentSource[] = [
   },
   {
     href: "/components/dialog",
-    category: "overlays",
+    category: "feedback",
     registry: "dialog",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/dialog.tsx`,
     dependencies: [{ name: "lucide-react" }],
@@ -123,7 +123,7 @@ export const baseComponentSources: ComponentSource[] = [
   },
   {
     href: "/components/drawer",
-    category: "overlays",
+    category: "feedback",
     registry: "drawer",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/drawer.tsx`,
     dependencies: [{ name: "vaul" }],
@@ -136,7 +136,7 @@ export const baseComponentSources: ComponentSource[] = [
   },
   {
     href: "/components/dropdown-menu",
-    category: "overlays",
+    category: "feedback",
     registry: "dropdown-menu",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/dropdown-menu.tsx`,
     dependencies: [{ name: "lucide-react" }],
@@ -241,7 +241,7 @@ export function Example() {
   },
   {
     href: "/components/kbd",
-    category: "actions",
+    category: "general",
     registry: "kbd",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/kbd.tsx`,
     props: [
@@ -263,7 +263,7 @@ export function Example() {
   },
   {
     href: "/components/popover",
-    category: "overlays",
+    category: "feedback",
     registry: "popover",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/popover.tsx`,
     props: [
@@ -361,7 +361,7 @@ export function Example() {
   },
   {
     href: "/components/switch",
-    category: "glass",
+    category: "inputs",
     isNew: true,
     registry: "switch",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/switch.tsx`,
@@ -413,7 +413,7 @@ export function Example() {
   },
   {
     href: "/components/toggle",
-    category: "actions",
+    category: "general",
     registry: "toggle",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/toggle.tsx`,
     dependencies: [{ name: "class-variance-authority" }],
@@ -428,7 +428,7 @@ export function Example() {
   },
   {
     href: "/components/tooltip",
-    category: "overlays",
+    category: "feedback",
     registry: "tooltip",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/tooltip.tsx`,
     props: [

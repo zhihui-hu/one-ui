@@ -30,7 +30,6 @@ import {
   FaceSlightlySmilingPlus,
   FilePenLine,
   Files,
-  Focus,
   Folder,
   FolderTree,
   Gauge,
@@ -158,6 +157,17 @@ export const blockIcons = {
   "feature-voting-01": ListOrdered,
   "collab-toolbar-01": Users,
   "feature-sticky-01": LayoutTemplate,
+  "web-search-01": Globe,
+  "prompt-box-01": MessageSquarePlus,
+  "onboarding-01": Lightbulb,
+  "github-activity-01": CalendarDays,
+  "voice-note-01": Mic,
+  "terminal-01": Terminal,
+  "folder-01": Folder,
+  "fluid-orb-01": Orbit,
+  "matrix-orb-01": Orbit,
+  "gravity-letters-01": CaseSensitive,
+  "lightboard-01": Binary,
 } satisfies Record<BlockId, LucideIcon>;
 
 export const componentIcons: Partial<Record<string, LucideIcon>> = {
@@ -269,7 +279,6 @@ export const componentIcons: Partial<Record<string, LucideIcon>> = {
   updatenotice: Download,
   appinfo: Info,
   "glass-slide-to-confirm": ArrowRightToLine,
-  "glass-lens": Focus,
   "glass-action-button": MousePointerClick,
   "glass-card": Square,
   "glass-sweep": WavesHorizontal,

@@ -26,6 +26,12 @@ export function CardStack({
 }: CardStackProps) {
   const reduced = useReducedMotion();
   const [local, setLocal] = React.useState(defaultIndex);
+  const [entered, setEntered] = React.useState(false);
+
+  React.useEffect(() => {
+    const timer = window.setTimeout(() => setEntered(true), 500);
+    return () => window.clearTimeout(timer);
+  }, []);
   const count = cards.length;
   const current = Math.min(count - 1, Math.max(0, index ?? local));
   const top = cards[current];
@@ -38,6 +44,7 @@ export function CardStack({
 
   function cycle(direction: number, velocity = 0) {
     if (count < 2) return;
+    setEntered(true);
     const next = (current + direction + count) % count;
     if (!reduced) setFlight({ id: top.id, side: -direction, speed: Math.min(1, Math.abs(velocity) / 1400), target: next });
     if (index === undefined) setLocal(next);
@@ -62,7 +69,13 @@ export function CardStack({
               <motion.div
                 key={card.id}
                 aria-hidden
-                initial={outgoing ? { x: start + visible * 14 + "%", y: "-14%", scale: 0.8, opacity: 0, rotateY: -18, skewY: 5 } : false}
+                initial={
+                  reduced
+                    ? false
+                    : outgoing
+                      ? { x: start + visible * 14 + "%", y: "-14%", scale: 0.8, opacity: 0, rotateY: -18, skewY: 5 }
+                      : { x: start + i * 6 + "%", y: 28 - i * 4 + "%", scale: scale * 0.88, opacity: 0, rotateY: -10, skewY: 5 }
+                }
                 animate={throwCard ? {
                   x: [start + "%", side * (72 + speed * 34) + "%", x],
                   y: ["10%", -7 - speed * 16 + "%", y],
@@ -76,7 +89,7 @@ export function CardStack({
                 transition={reduced ? { duration: 0 } : throwCard ? {
                   type: "tween", duration, times: [0, 0.4, 1], ease: "easeInOut",
                   zIndex: { duration, times: [0, 0.4, 0.41, 1] },
-                } : { type: "spring", stiffness: 320, damping: 29, mass: 0.9, zIndex: { duration: 0 } }}
+                } : { type: "spring", stiffness: 320, damping: 29, mass: 0.9, delay: entered ? 0 : i * 0.065, zIndex: { duration: 0 } }}
                 onAnimationComplete={() => {
                   if (throwCard) setFlight((pending) => pending === throwCard ? undefined : pending);
                 }}

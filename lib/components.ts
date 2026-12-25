@@ -4,7 +4,6 @@ import type { ComponentTranslation } from "@/lib/i18n/types";
 import enComponents from "@/locales/en/components.json";
 import { registryItemUrl } from "@/lib/site";
 import { showcaseSources, showcaseText } from "./showcase";
-import { agentComponentSources } from "./agent-components";
 
 export type Dependency = {
   name: string;
@@ -23,18 +22,14 @@ export type ComponentProp = {
 };
 
 export const CATEGORY_ORDER = [
-  "glass",
-  "actions",
-  "inputs",
-  "navigation",
+  "general",
   "layout",
+  "navigation",
+  "inputs",
   "display",
-  "overlays",
   "feedback",
   "ai",
-  "agent",
-  "motion",
-  "project",
+  "other",
 ] as const;
 
 export type ComponentCategory = (typeof CATEGORY_ORDER)[number];
@@ -110,227 +105,6 @@ export function localizeComponent(
 }
 
 const sources: ComponentSource[] = [
-  {
-    href: "/components/foldercomponent",
-    category: "display",
-    registry: "folder-component",
-    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/folder-component.tsx`,
-    preview: "/componentdemos/foldercomponent.mp4",
-    featured: true,
-    dependencies: [
-      {
-        name: "motion",
-        icon: createElement(MotionIcon, { className: "h-4 w-4" }),
-      },
-    ],
-    props: [
-      {
-        name: "color",
-        type: '"black" | "white" | "blue"',
-        default: '"black"',
-        options: ["black", "white", "blue"],
-        control: "swatch",
-        optionColors: {
-          black: "#000000",
-          white: "#ffffff",
-          blue: "#50B1FD",
-        },
-      },
-      {
-        name: "size",
-        type: '"sm" | "md" | "lg"',
-        default: '"md"',
-        options: ["sm", "md", "lg"],
-      },
-    ],
-    usage: `import { Folder } from "@/components/ui/folder-component",
-
-export function Demo() {
-  return <Folder color="blue" size="md" />
-}`,
-  },
-  {
-    href: "/components/bouncesidebar",
-    category: "navigation",
-    registry: "bounce-sidebar",
-    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/bounce-sidebar.tsx`,
-    preview: "/componentdemos/bouncesidebar.mp4",
-    dependencies: [
-      {
-        name: "motion",
-        icon: createElement(MotionIcon, { className: "h-4 w-4" }),
-      },
-    ],
-    props: [
-      {
-        name: "items",
-        type: "Array<string | { label: string; href?: string } | { label: string; heading: true }>",
-        required: true,
-      },
-      {
-        name: "value",
-        type: "number",
-      },
-      {
-        name: "defaultValue",
-        type: "number",
-        default: "0",
-      },
-      {
-        name: "onChange",
-        type: "(index: number) => void",
-      },
-      {
-        name: "dotColor",
-        type: "string",
-        default: '"var(--brand, #0088ff)"',
-      },
-      {
-        name: "className",
-        type: "string",
-      },
-    ],
-    usage: `import { BounceSidebar } from "@/components/ui/bounce-sidebar"
-  
-  const items = [
-    { label: "General", heading: true },
-    { label: "Home", href: "/" },
-    { label: "About", href: "/about" },
-  ]
-  
-  export function Demo() {
-    return <BounceSidebar items={items} />
-  }`,
-  },
-  {
-    href: "/components/hooksidebar",
-    category: "navigation",
-    registry: "hook-sidebar",
-    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/hook-sidebar.tsx`,
-    preview: "/componentdemos/hooksiebarvid.mp4",
-    dependencies: [
-      {
-        name: "motion",
-        icon: createElement(MotionIcon, { className: "h-4 w-4" }),
-      },
-    ],
-    props: [
-      {
-        name: "items",
-        type: "Array<string | { label: string; href?: string }>",
-        required: true,
-      },
-      {
-        name: "label",
-        type: "string",
-      },
-      {
-        name: "value",
-        type: "number",
-      },
-      {
-        name: "defaultValue",
-        type: "number",
-        default: "0",
-      },
-      {
-        name: "onChange",
-        type: "(index: number) => void",
-      },
-      {
-        name: "color",
-        type: "string",
-        default: '"var(--brand, #0088ff)"',
-      },
-      {
-        name: "dashed",
-        type: "boolean",
-        default: "true",
-      },
-      {
-        name: "className",
-        type: "string",
-      },
-    ],
-    usage: `import { HookSidebar } from "@/components/ui/hook-sidebar"
-
-  // any item with an href makes the rail follow the current route
-  const display = [
-    { label: "Folder", href: "/folder" },
-    { label: "Code block", href: "/codeblock" },
-  ]
-
-  const navigation = [{ label: "Gooey nav", href: "/gooeynav" }]
-
-  // one HookSidebar per group, stacked
-  export function Demo() {
-    return (
-      <div className="flex flex-col gap-5">
-        <HookSidebar label="Display" items={display} />
-        <HookSidebar label="Navigation" items={navigation} />
-      </div>
-    )
-  }`,
-  },
-  {
-    href: "/components/proximitysidebar",
-    category: "navigation",
-    registry: "proximity-sidebar",
-    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/proximity-sidebar.tsx`,
-    preview: "/componentdemos/proximitysidebar.mp4",
-    dependencies: [
-      {
-        name: "motion",
-        icon: createElement(MotionIcon, { className: "h-4 w-4" }),
-      },
-    ],
-    props: [
-      {
-        name: "sections",
-        type: 'Array<{ id: string; label: string; kind?: "title" | "subtitle" | "section" | "body"; level?: 1 | 2 | 3 | 4 | 5 | 6 }>',
-        required: true,
-      },
-      {
-        name: "side",
-        type: '"left" | "right"',
-        default: '"left"',
-        options: ["left", "right"],
-      },
-      {
-        name: "activeOffset",
-        type: "number",
-        default: "0.4",
-      },
-      {
-        name: "className",
-        type: "string",
-      },
-      {
-        name: "labels",
-        type: "Partial<ProximitySidebarLabels>",
-      },
-    ],
-    usage: `import ProximitySidebar, { type ProximitySection } from "@/components/ui/proximity-sidebar"
-
-const sections = [
-  { id: "intro", label: "Introduction", level: 1 },
-  { id: "setup", label: "Setup", level: 2 },
-  { id: "api", label: "API", kind: "section" },
-  { id: "faq", label: "FAQ", kind: "body" },
-] satisfies ProximitySection[]
-
-export function Demo() {
-  return (
-    <aside className="sticky top-20 h-[70vh]">
-      <ProximitySidebar
-        sections={sections}
-        side="left"
-        activeOffset={0.4}
-      />
-    </aside>
-  )
-}`,
-  },
   {
     href: "/components/durationpicker",
     category: "inputs",
@@ -427,43 +201,6 @@ export function Demo() {
 
 // Zero-config: it also works fully uncontrolled
 // <DurationPicker onConfirm={(d) => console.log("saved", d)} />`,
-  },
-  {
-    href: "/components/fluidorb",
-    category: "motion",
-    registry: "fluid-orb",
-    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/fluid-orb.tsx`,
-    preview: "/componentdemos/fluidorb.mp4",
-    featured: true,
-    props: [
-      {
-        name: "color",
-        type: "string",
-        default: '"#1A73F2"',
-        options: ["#1A73F2", "#FF3B30", "#F75001", "#34C759"],
-        control: "swatch",
-        optionColors: {
-          "#1A73F2": "#1A73F2",
-          "#FF3B30": "#FF3B30",
-          "#F75001": "#F75001",
-          "#34C759": "#34C759",
-        },
-      },
-      {
-        name: "size",
-        type: "number",
-        default: "240",
-      },
-      {
-        name: "className",
-        type: "string",
-      },
-    ],
-    usage: `import FluidOrb from "@/components/ui/fluid-orb"
-
-export function Demo() {
-  return <FluidOrb size={280} color="#F75001" />
-}`,
   },
   {
     href: "/components/scrollprogressindicator",
@@ -605,7 +342,7 @@ export function Docs() {
   },
   {
     href: "/components/codeblock",
-    category: "project",
+    category: "display",
     registry: "code-block",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/code-block.tsx`,
     preview: "/componentdemos/codeblock.mp4",
@@ -694,82 +431,6 @@ export function Demo() {
     />
   )
 }`,
-  },
-  {
-    href: "/components/gravityletters",
-    category: "motion",
-    registry: "gravity-letters",
-    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/gravity-letters.tsx`,
-    preview: "/componentdemos/gravityletters.mp4",
-    featured: true,
-    props: [
-      {
-        name: "type",
-        type: '"letters" | "numbers" | "both"',
-        default: '"letters"',
-        options: ["letters", "numbers", "both"],
-      },
-      {
-        name: "items",
-        type: "React.ReactNode[]",
-      },
-      {
-        name: "gravity",
-        type: "number",
-        default: "800",
-      },
-      {
-        name: "size",
-        type: "number",
-        default: "28",
-      },
-      {
-        name: "color",
-        type: "string",
-        default: '"currentColor"',
-        options: ["#1A73F2", "#AF52DE", "#FF3B30", "#F75001", "#34C759"],
-        control: "swatch",
-        optionColors: {
-          "#1A73F2": "#1A73F2",
-          "#AF52DE": "#AF52DE",
-          "#FF3B30": "#FF3B30",
-          "#F75001": "#F75001",
-          "#34C759": "#34C759",
-        },
-      },
-      {
-        name: "maxGlyphs",
-        type: "number",
-        default: "Infinity",
-      },
-      {
-        name: "deviceTilt",
-        type: "boolean",
-        default: "true",
-      },
-      {
-        name: "className",
-        type: "string",
-      },
-    ],
-    usage: `import GravityLetters from "@/components/ui/gravity-letters"
-
-export function Demo() {
-  return (
-    <GravityLetters type="letters" className="h-96 w-full rounded-3xl border">
-      {/* anything you render inside stays clickable-through */}
-      <p className="absolute inset-0 grid place-items-center text-sm text-muted-foreground">
-        Click anywhere
-      </p>
-    </GravityLetters>
-  )
-}
-
-// Digits instead:
-// <GravityLetters type="numbers" />
-
-// Or drop your own content: emoji, icons, any component:
-// <GravityLetters items={["🍎", "🍊", "🍇", <Sparkles key="s" className="size-7" />]} />`,
   },
   {
     href: "/components/otpinput",
@@ -951,7 +612,7 @@ export function Demo() {
   },
   {
     href: "/components/themeselector",
-    category: "inputs",
+    category: "other",
     isNew: true,
     registry: "theme-selector",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/theme-selector.tsx`,
@@ -969,13 +630,25 @@ export function Demo() {
       {
         name: "defaultValue",
         type: "string",
+        default: '"system"',
       },
       {
         name: "onChange",
         type: "(value: string) => void",
       },
       {
-        name: "labels",
+        name: "size",
+        type: '"sm" | "md" | "lg"',
+        default: '"md"',
+        options: ["sm", "md", "lg"],
+      },
+      {
+        name: "sound",
+        type: "boolean",
+        default: "true",
+      },
+      {
+        name: "transition",
         type: "boolean",
         default: "true",
       },
@@ -988,41 +661,27 @@ export function Demo() {
         name: "className",
         type: "string",
       },
-      {
-        name: "itemClassName",
-        type: "string",
-      },
     ],
     usage: `"use client"
 
 import { useSyncExternalStore } from "react"
-import { useTheme } from "next-themes"
+import { useTheme } from "@/components/theme-provider"
 import ThemeSelector from "@/components/ui/theme-selector"
 
 const subscribe = () => () => {}
 
 export function Demo() {
-  const { resolvedTheme, setTheme } = useTheme()
+  const { theme, setTheme } = useTheme()
   // the server can't know the theme, so select nothing until hydration is done
   const hydrated = useSyncExternalStore(subscribe, () => true, () => false)
 
   return (
     <ThemeSelector
-      value={hydrated ? (resolvedTheme ?? null) : null}
+      value={hydrated ? theme : null}
       onChange={setTheme}
     />
   )
-}
-
-// No theme library? Toggle the class yourself:
-// const [theme, setTheme] = useState<string | null>(null)
-// useEffect(() => setTheme(localStorage.theme ?? "dark"), [])
-// useEffect(() => {
-//   if (!theme) return
-//   document.documentElement.classList.toggle("dark", theme === "dark")
-//   localStorage.theme = theme
-// }, [theme])
-// <ThemeSelector value={theme} onChange={setTheme} />`,
+}`,
   },
   {
     href: "/components/toast",
@@ -1121,99 +780,8 @@ export function Demo() {
 }`,
   },
   {
-    href: "/components/githubactivity",
-    category: "project",
-    registry: "github-activity",
-    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/github-activity.tsx`,
-    preview: "/componentdemos/githubgraphcomponentblack.mp4",
-    dependencies: [
-      {
-        name: "motion",
-        icon: createElement(MotionIcon, { className: "h-4 w-4" }),
-      },
-    ],
-    props: [
-      {
-        name: "username",
-        type: "string",
-      },
-      {
-        name: "contributions",
-        type: "Contribution[]",
-        default: "[]",
-      },
-      {
-        name: "repos",
-        type: "RepoContribution[]",
-        default: "[]",
-      },
-      {
-        name: "year",
-        type: "number",
-      },
-      {
-        name: "accent",
-        type: "string | string[]",
-        default: '"var(--brand, #0088ff)"',
-      },
-      {
-        name: "cellSize",
-        type: "number",
-        default: "11",
-      },
-      {
-        name: "months",
-        type: "number",
-        default: "12",
-      },
-      {
-        name: "showMonths",
-        type: "boolean",
-        default: "false",
-      },
-      {
-        name: "label",
-        type: "string",
-        default: '"Top contributions in:"',
-      },
-      {
-        name: "defaultOpen",
-        type: "boolean",
-        default: "false",
-      },
-      {
-        name: "open",
-        type: "boolean",
-      },
-      {
-        name: "onOpenChange",
-        type: "(open: boolean) => void",
-      },
-      {
-        name: "className",
-        type: "string",
-      },
-      {
-        name: "labels",
-        type: "Partial<GitHubActivityLabels>",
-      },
-    ],
-    usage: `import GitHubActivity from "@/components/ui/github-activity"
-
-export function Demo() {
-  return <GitHubActivity username="zhihui-hu" />
-}
-
-// or pass everything yourself
-<GitHubActivity
-  contributions={contributions}
-  repos={[{ name: "Zero mail", count: 412, logo: <ZeroIcon /> }]}
-  accent={["#cce7ff", "#85c7ff", "#399fff", "#0088ff"]}
-/>`,
-  },
-  {
     href: "/components/emojireaction",
-    category: "actions",
+    category: "display",
     registry: "emoji-reaction",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/emoji-reaction.tsx`,
     preview: "/componentdemos/emojireaction.mp4",
@@ -1478,7 +1046,7 @@ export function Demo() {
   // },
   {
     href: "/components/gridreveal",
-    category: "motion",
+    category: "feedback",
     registry: "grid-reveal",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/grid-reveal.tsx`,
     preview: "/componentdemos/imagegen.mp4",
@@ -1638,7 +1206,7 @@ export function Demo() {
   },
   {
     href: "/components/deletebutton",
-    category: "actions",
+    category: "general",
     registry: "delete-button",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/delete-button.tsx`,
     preview: "/componentdemos/deletbutton.mp4",
@@ -1753,437 +1321,6 @@ export function Revenue({ total }: { total: number }) {
 // <AnimatedCounter value={seconds} padStart={4} separator="" />`,
   },
   {
-    href: "/components/matrixorb",
-    category: "motion",
-    registry: "matrix-orb",
-    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/matrix-orb.tsx`,
-    preview: "/componentdemos/matrixorb.mp4",
-    props: [
-      {
-        name: "state",
-        type: '"idle" | "listening" | "thinking"',
-        default: '"idle"',
-        options: ["idle", "listening", "thinking"],
-      },
-      {
-        name: "level",
-        type: "number",
-      },
-      {
-        name: "size",
-        type: "number",
-        default: "240",
-      },
-      {
-        name: "color",
-        type: "string",
-        default: '"#0088ff"',
-      },
-      {
-        name: "dots",
-        type: "number",
-        default: "11",
-      },
-      {
-        name: "labels",
-        type: "Partial<Record<MatrixOrbState, string>>",
-      },
-      {
-        name: "className",
-        type: "string",
-      },
-    ],
-    usage: `"use client"
-
-import { useState } from "react"
-import MatrixOrb, { type MatrixOrbState } from "@/components/ui/matrix-orb"
-
-export function Demo() {
-  const [state, setState] = useState<MatrixOrbState>("idle")
-
-  return (
-    <MatrixOrb
-      state={state}
-      onClick={() => setState(state === "idle" ? "listening" : "idle")}
-      className="cursor-pointer"
-    />
-  )
-}
-
-// drive the bloom yourself with any value from 0 to 1
-// <MatrixOrb state="listening" level={level} />`,
-  },
-  {
-    href: "/components/tasklist",
-    category: "display",
-    registry: "task-list",
-    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/task-list.tsx`,
-    preview: "/componentdemos/tasklist.mp4",
-    dependencies: [
-      {
-        name: "motion",
-        icon: createElement(MotionIcon, { className: "h-4 w-4" }),
-      },
-    ],
-    props: [
-      {
-        name: "tasks",
-        type: "Task[]",
-      },
-      {
-        name: "defaultTasks",
-        type: "Task[]",
-        default: "[]",
-      },
-      {
-        name: "onTasksChange",
-        type: "(tasks: Task[]) => void",
-      },
-      {
-        name: "size",
-        type: '"sm" | "md" | "lg"',
-        default: '"md"',
-        options: ["sm", "md", "lg"],
-      },
-      {
-        name: "accent",
-        type: "string",
-        default: '"var(--primary, #0068d0)"',
-      },
-      {
-        name: "onSettled",
-        type: "() => void",
-      },
-      {
-        name: "className",
-        type: "string",
-      },
-      {
-        name: "labels",
-        type: "Partial<TaskListLabels>",
-      },
-    ],
-    usage: `"use client"
-
-import { TaskList } from "@/components/ui/task-list"
-
-export function Demo() {
-  return (
-    <TaskList
-      defaultTasks={[
-        { id: "ship", label: "Ship a new component to the registry", done: true },
-        { id: "preview", label: "Record a preview for the gallery" },
-        { id: "star", label: "Star One UI" },
-      ]}
-    />
-  )
-}
-
-// one row on its own, no list around it
-// <TaskItem label="Star One UI" size="sm" onCheckedChange={setDone} />`,
-  },
-  {
-    href: "/components/voicenote",
-    category: "display",
-    registry: "voice-note",
-    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/voice-note.tsx`,
-    preview: "/componentdemos/voicenote.mp4",
-    dependencies: [
-      {
-        name: "motion",
-        icon: createElement(MotionIcon, { className: "h-4 w-4" }),
-      },
-    ],
-    props: [
-      {
-        name: "src",
-        type: "string",
-      },
-      {
-        name: "duration",
-        type: "number",
-        default: "53",
-      },
-      {
-        name: "waveform",
-        type: "number[]",
-      },
-      {
-        name: "bars",
-        type: "number",
-        default: "40",
-      },
-      {
-        name: "seed",
-        type: "number",
-        default: "7",
-      },
-      {
-        name: "playing",
-        type: "boolean",
-      },
-      {
-        name: "defaultPlaying",
-        type: "boolean",
-        default: "false",
-      },
-      {
-        name: "onPlayingChange",
-        type: "(playing: boolean) => void",
-      },
-      {
-        name: "onEnded",
-        type: "() => void",
-      },
-      {
-        name: "accent",
-        type: "string",
-        default: '"var(--brand, #0088ff)"',
-        options: ["var(--brand, #0088ff)", "#1A73F2", "#4ADE80"],
-        control: "swatch",
-        optionColors: {
-          "var(--brand, #0088ff)": "var(--brand, #0088ff)",
-          "#1A73F2": "#1A73F2",
-          "#4ADE80": "#4ADE80",
-        },
-      },
-      {
-        name: "size",
-        type: '"sm" | "md" | "lg"',
-        default: '"md"',
-        options: ["sm", "md", "lg"],
-      },
-      {
-        name: "speeds",
-        type: "number[]",
-        default: "[1, 1.5, 2]",
-      },
-      {
-        name: "onSpeedChange",
-        type: "(speed: number) => void",
-      },
-      {
-        name: "seekable",
-        type: "boolean",
-        default: "true",
-      },
-      {
-        name: "className",
-        type: "string",
-      },
-      {
-        name: "children",
-        type: "ReactNode",
-      },
-      {
-        name: "labels",
-        type: "Partial<VoiceNoteLabels>",
-      },
-    ],
-    usage: `"use client"
-
-import { VoiceNote } from "@/components/ui/voice-note"
-
-export function Demo() {
-  return <VoiceNote src="/audio/note.mp3" className="w-[340px]" />
-}
-
-// no file yet: pass a length and it runs on a timer
-// <VoiceNote duration={53} accent="#2563EB" />
-
-// wrap a thread in VoiceNoteGroup and starting one stops the rest
-// <VoiceNoteGroup>
-//   <VoiceNote src="/audio/first.mp3" />
-//   <VoiceNote src="/audio/second.mp3" />
-// </VoiceNoteGroup>`,
-  },
-  {
-    href: "/components/faq",
-    category: "display",
-    registry: "faq",
-    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/faq.tsx`,
-    preview: "/componentdemos/faqcomponent.mp4",
-    dependencies: [
-      {
-        name: "motion",
-        icon: createElement(MotionIcon, { className: "h-4 w-4" }),
-      },
-    ],
-    props: [
-      {
-        name: "items",
-        type: "FaqItem[]",
-        required: true,
-      },
-      {
-        name: "value",
-        type: "string | null",
-      },
-      {
-        name: "defaultValue",
-        type: "string | null",
-        default: "null",
-      },
-      {
-        name: "onValueChange",
-        type: "(value: string | null) => void",
-      },
-      {
-        name: "accent",
-        type: "string",
-        default: '"var(--primary, #0068d0)"',
-      },
-      {
-        name: "avatar",
-        type: "ReactNode",
-        default: "One UI logo",
-      },
-      {
-        name: "className",
-        type: "string",
-      },
-    ],
-    usage: `"use client"
-
-import { Faq } from "@/components/ui/faq"
-
-export function Demo() {
-  return (
-    <Faq
-      items={[
-        {
-          id: "free",
-          question: "Is it free?",
-          answer: "Yes, for personal and commercial projects.",
-        },
-        {
-          id: "install",
-          question: "How do I install a component?",
-          answer: "Add it with the shadcn CLI.",
-        },
-      ]}
-    />
-  )
-}`,
-  },
-  {
-    href: "/components/websearch",
-    category: "ai",
-    isNew: true,
-    registry: "web-search",
-    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/web-search.tsx`,
-    preview: "/componentdemos/websearch.mp4",
-    dependencies: [
-      {
-        name: "motion",
-        icon: createElement(MotionIcon, { className: "h-4 w-4" }),
-      },
-    ],
-    props: [
-      {
-        name: "sources",
-        type: "WebSource[]",
-        required: true,
-      },
-      {
-        name: "status",
-        type: '"searching" | "done"',
-        default: '"done"',
-        options: ["searching", "done"],
-      },
-      {
-        name: "query",
-        type: "string",
-      },
-      {
-        name: "label",
-        type: "string",
-      },
-      {
-        name: "progress",
-        type: "number",
-      },
-      {
-        name: "linked",
-        type: "boolean",
-        default: "true",
-      },
-      {
-        name: "open",
-        type: "boolean",
-      },
-      {
-        name: "defaultOpen",
-        type: "boolean",
-        default: "true",
-      },
-      {
-        name: "onOpenChange",
-        type: "(open: boolean) => void",
-      },
-      {
-        name: "play",
-        type: "boolean",
-        default: "true",
-      },
-      {
-        name: "speed",
-        type: "number",
-        default: "80",
-      },
-      {
-        name: "onComplete",
-        type: "() => void",
-      },
-      {
-        name: "source",
-        type: "WebSource",
-      },
-      {
-        name: "index",
-        type: "number",
-      },
-      {
-        name: "className",
-        type: "string",
-      },
-      {
-        name: "labels",
-        type: "Partial<WebSearchLabels>",
-      },
-    ],
-    usage: `"use client"
-
-import {
-  WebSearch,
-  WebSearchAnswer,
-  WebSearchCitation,
-} from "@/components/ui/web-search"
-
-const sources = [
-  {
-    id: "mdn",
-    title: "prefers-reduced-motion",
-    url: "https://developer.mozilla.org/docs/Web/CSS/@media/prefers-reduced-motion",
-    snippet: "Detects if the user asked for less motion.",
-  },
-]
-
-export function Answer() {
-  return (
-    <div>
-      <WebSearch sources={sources} />
-      <WebSearchAnswer>
-        Turn animations off when the user asks for less motion{" "}
-        <WebSearchCitation source={sources[0]} />.
-      </WebSearchAnswer>
-    </div>
-  )
-}
-
-// while results stream in, pass status="searching" and grow the array`,
-  },
-  {
     href: "/components/aistatus",
     category: "ai",
     registry: "ai-status",
@@ -2264,113 +1401,6 @@ export function Status({ step }: { step: string }) {
         // override a built-in label
         done: { label: (time) => (time ? \`Answered in \${time}\` : "Answered"), active: false },
       }}
-    />
-  )
-}`,
-  },
-  {
-    href: "/components/promptbox",
-    category: "ai",
-    isNew: true,
-    registry: "prompt-box",
-    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/prompt-box.tsx`,
-    preview: "/componentdemos/promptbox.mp4",
-    dependencies: [
-      {
-        name: "motion",
-        icon: createElement(MotionIcon, { className: "h-4 w-4" }),
-      },
-    ],
-    props: [
-      {
-        name: "onSubmit",
-        type: "(prompt: string, effort: PromptEffort) => void",
-      },
-      {
-        name: "efforts",
-        type: "PromptEffort[]",
-        default: "Quick, Think, Think deeply",
-      },
-      {
-        name: "status",
-        type: '"idle" | "streaming"',
-        default: '"idle"',
-        options: ["idle", "streaming"],
-      },
-      {
-        name: "onStop",
-        type: "() => void",
-      },
-      {
-        name: "placeholder",
-        type: "string | string[]",
-        default: '"Ask anything"',
-      },
-      {
-        name: "hint",
-        type: "ReactNode",
-        default: '"Hold to think harder"',
-      },
-      { name: "attachments", type: "ReactNode" },
-      { name: "onVoice", type: "() => void" },
-      {
-        name: "actions",
-        type: "ReactNode",
-      },
-      {
-        name: "value",
-        type: "string",
-      },
-      {
-        name: "defaultValue",
-        type: "string",
-        default: '""',
-      },
-      {
-        name: "onValueChange",
-        type: "(value: string) => void",
-      },
-      {
-        name: "disabled",
-        type: "boolean",
-        default: "false",
-      },
-      {
-        name: "inputRef",
-        type: "Ref<HTMLTextAreaElement>",
-      },
-      {
-        name: "inputProps",
-        type: "TextareaHTMLAttributes",
-      },
-      {
-        name: "className",
-        type: "string",
-      },
-      {
-        name: "labels",
-        type: "Partial<PromptBoxLabels>",
-      },
-    ],
-    usage: `"use client"
-
-import { useState } from "react"
-import { PromptBox, type PromptBoxStatus } from "@/components/ui/prompt-box"
-
-export function Chat() {
-  const [status, setStatus] = useState<PromptBoxStatus>("idle")
-
-  return (
-    <PromptBox
-      status={status}
-      placeholder={["Ask anything", "Plan a weekend in Kyoto"]}
-      onSubmit={async (prompt, effort) => {
-        setStatus("streaming")
-        // effort.id is "quick", "think", or "deep"
-        await sendToModel(prompt, effort.id)
-        setStatus("idle")
-      }}
-      onStop={() => setStatus("idle")}
     />
   )
 }`,
@@ -2521,7 +1551,7 @@ export function Toolbar() {
   },
   {
     href: "/components/updatenotice",
-    category: "project",
+    category: "feedback",
     isNew: true,
     registry: "update-notice",
     preview: "/componentdemos/update-notice.mp4",
@@ -2578,7 +1608,7 @@ requestUpdateCheck()`,
   },
   {
     href: "/components/appinfo",
-    category: "project",
+    category: "other",
     isNew: true,
     registry: "app-info",
     preview: "/componentdemos/app-info.mp4",
@@ -2634,7 +1664,8 @@ printInfo("user", user)`,
   },
   {
     href: "/components/glass-slide-to-confirm",
-    category: "glass",
+    category: "inputs",
+    featured: true,
     isNew: true,
     registry: "glass-slide-to-confirm",
     preview: "/componentdemos/glass-slide-to-confirm.mp4",
@@ -2680,61 +1711,8 @@ export function StopSlider() {
 }`,
   },
   {
-    href: "/components/glass-lens",
-    category: "glass",
-    isNew: true,
-    registry: "glass-lens",
-    preview: "/componentdemos/glass-lens.mp4",
-    source: `${REGISTRY_HOMEPAGE}/blob/main/components/liquid-glass/glass-lens.tsx`,
-    props: [
-      { name: "value", type: "string | number | null", required: true },
-      { name: "disabled", type: "boolean", default: "false" },
-    ],
-    usage: `"use client"
-
-import { useState } from "react"
-import { GlassLens } from "@/components/liquid-glass/glass-lens"
-
-const options = ["Day", "Week", "Month"]
-
-export function RangePicker() {
-  const [value, setValue] = useState(0)
-
-  return (
-    <div role="radiogroup" aria-label="Date range" data-glass-host
-      className="relative isolate inline-flex gap-1 rounded-full bg-neutral-100 p-1 text-neutral-900"
-    >
-      <GlassLens value={value} />
-      {options.map((option, index) => (
-        <button key={option} type="button" role="radio" aria-checked={index === value}
-          tabIndex={index === value ? 0 : -1} className="relative rounded-full px-4 py-2"
-          onClick={() => setValue(index)}
-          onKeyDown={(event) => {
-            const step = ["ArrowLeft", "ArrowUp"].includes(event.key) ? -1 :
-              ["ArrowRight", "ArrowDown"].includes(event.key) ? 1 : 0
-            if (!step) return
-            event.preventDefault()
-            const next = (index + step + options.length) % options.length
-            setValue(next)
-            event.currentTarget.parentElement
-              ?.querySelectorAll<HTMLButtonElement>('[role="radio"]')[next]?.focus()
-          }}
-        >
-          {index === value && (
-            <span aria-hidden data-glass-highlight
-              className="absolute inset-0 rounded-full bg-white [[data-glass-moving]_&]:opacity-0"
-            />
-          )}
-          <span className="relative z-20">{option}</span>
-        </button>
-      ))}
-    </div>
-  )
-}`,
-  },
-  {
     href: "/components/glass-action-button",
-    category: "glass",
+    category: "general",
     isNew: true,
     registry: "glass-action-button",
     preview: "/componentdemos/glass-action-button.mp4",
@@ -2771,7 +1749,7 @@ export function CopyAction() {
   },
   {
     href: "/components/glass-card",
-    category: "glass",
+    category: "layout",
     isNew: true,
     registry: "glass-card",
     preview: "/componentdemos/glass-card.mp4",
@@ -2800,7 +1778,7 @@ export function FocusCard() {
   },
   {
     href: "/components/glass-sweep",
-    category: "glass",
+    category: "other",
     isNew: true,
     registry: "glass-sweep",
     preview: "/componentdemos/glass-sweep.mp4",
@@ -2890,38 +1868,9 @@ export function Example() {
 }`,
   },
   {
-    href: "/components/morph-popover",
-    category: "overlays",
-    isNew: true,
-    registry: "morph-popover",
-    preview: "/componentdemos/morph-popover.mp4",
-    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/morph-popover.tsx`,
-    props: [
-      { name: "label", type: "string", required: true },
-      { name: "trigger", type: "ReactNode", required: true },
-      { name: "children", type: "ReactNode | ((close: () => void) => ReactNode)", required: true },
-      { name: "className", type: "string" },
-    ],
-    usage: `"use client"
-
-import { MorphPopover } from "@/components/ui/morph-popover"
-
-export function Example() {
-  return (
-    <MorphPopover label="Keyboard shortcuts" trigger="Shortcuts">
-      {(close) => (
-        <div className="space-y-3 text-sm">
-          <p>Press ⌘K or Ctrl+K to open search.</p>
-          <button type="button" onClick={close}>Done</button>
-        </div>
-      )}
-    </MorphPopover>
-  )
-}`,
-  },
-  {
     href: "/components/glass-tab-bar",
-    category: "glass",
+    category: "navigation",
+    featured: true,
     isNew: true,
     registry: "glass-tab-bar",
     preview: "/componentdemos/glass-tabs.mp4",
@@ -2959,7 +1908,7 @@ export function Example() {
   },
   {
     href: "/components/glass-slider",
-    category: "glass",
+    category: "inputs",
     isNew: true,
     registry: "glass-slider",
     preview: "/componentdemos/glass-slider.mp4",
@@ -3119,7 +2068,7 @@ export function Example() {
   },
   {
     href: "/components/swipe-actions",
-    category: "actions",
+    category: "display",
     isNew: true,
     registry: "swipe-actions",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/swipe-actions.tsx`,
@@ -3249,6 +2198,7 @@ export function Demo() {
   {
     href: "/components/dock",
     category: "navigation",
+    featured: true,
     isNew: true,
     registry: "dock",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/dock.tsx`,
@@ -3277,73 +2227,8 @@ export function Demo() {
 }`,
   },
   {
-    href: "/components/terminal-animation",
-    category: "display",
-    isNew: true,
-    registry: "terminal-animation",
-    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/terminal-animation.tsx`,
-    dependencies: [
-      { name: "motion", icon: createElement(MotionIcon, { className: "h-4 w-4" }) },
-      { name: "lucide-react" },
-    ],
-    props: [
-      { name: "steps", type: "readonly TerminalStep[]", required: true },
-      { name: "title", type: "string", default: '"Terminal"' },
-      { name: "typingSpeed", type: "number", default: "38" },
-      { name: "autoPlay", type: "boolean", default: "true" },
-      { name: "loop", type: "boolean", default: "false" },
-      { name: "showCopy", type: "boolean", default: "true" },
-      { name: "showReplay", type: "boolean", default: "true" },
-      { name: "onComplete", type: "() => void" },
-    ],
-    usage: `import { TerminalAnimation } from "@/components/ui/terminal-animation"
-
-export function Demo() {
-  return (
-    <TerminalAnimation
-      steps={[
-        {
-          command: "pnpm build",
-          output: [{ text: "Build succeeded in 1.4s", type: "success" }],
-        },
-      ]}
-    />
-  )
-}`,
-  },
-  {
-    href: "/components/onboarding",
-    category: "overlays",
-    isNew: true,
-    registry: "onboarding",
-    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/onboarding.tsx`,
-    dependencies: [
-      { name: "motion", icon: createElement(MotionIcon, { className: "h-4 w-4" }) },
-    ],
-    props: [
-      { name: "steps", type: "readonly OnboardingStep[]", required: true },
-      { name: "step", type: "number" },
-      { name: "defaultStep", type: "number", default: "0" },
-      { name: "onStepChange", type: "(index: number) => void" },
-      { name: "onComplete", type: "() => void" },
-      { name: "onSkip", type: "() => void" },
-      { name: "labels", type: "OnboardingLabels" },
-      { name: "showSkip", type: "boolean", default: "true" },
-    ],
-    usage: `import { Onboarding } from "@/components/ui/onboarding"
-
-const steps = [
-  { id: "one", title: "Welcome", description: "Organize your workspace." },
-  { id: "two", title: "Ready", description: "Start building right away." },
-]
-
-export function Demo() {
-  return <Onboarding steps={steps} onComplete={() => {}} />
-}`,
-  },
-  {
     href: "/components/file-icons",
-    category: "display",
+    category: "general",
     isNew: true,
     registry: "file-icons",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/file-icons.tsx`,
@@ -3367,52 +2252,8 @@ export function Demo() {
 }`,
   },
   {
-    href: "/components/glass-menu",
-    category: "glass",
-    isNew: true,
-    registry: "glass-menu",
-    source: `${REGISTRY_HOMEPAGE}/blob/main/components/liquid-glass/glass-menu.tsx`,
-    dependencies: [
-      { name: "motion", icon: createElement(MotionIcon, { className: "h-4 w-4" }) },
-      { name: "lucide-react" },
-    ],
-    props: [
-      { name: "open", type: "boolean" },
-      { name: "defaultOpen", type: "boolean", default: "false" },
-      { name: "onOpenChange", type: "(open: boolean) => void" },
-      { name: "align", type: '"start" | "center" | "end"', default: '"start"', options: ["start", "center", "end"] },
-      { name: "side", type: '"bottom" | "top"', default: '"bottom"', options: ["bottom", "top"] },
-      { name: "sideOffset", type: "number", default: "8" },
-      { name: "tint", type: "number", default: "0.72" },
-      { name: "blur", type: "number", default: "8" },
-      { name: "destructive", type: "boolean", default: "false" },
-    ],
-    usage: `import {
-  GlassMenu,
-  GlassMenuTrigger,
-  GlassMenuPopup,
-  GlassMenuHeading,
-  GlassMenuItem,
-  GlassMenuSeparator,
-} from "@/components/liquid-glass/glass-menu"
-
-export function Demo() {
-  return (
-    <GlassMenu>
-      <GlassMenuTrigger>Actions</GlassMenuTrigger>
-      <GlassMenuPopup>
-        <GlassMenuHeading>Document</GlassMenuHeading>
-        <GlassMenuItem detail="Create a copy">Duplicate</GlassMenuItem>
-        <GlassMenuSeparator />
-        <GlassMenuItem destructive>Delete</GlassMenuItem>
-      </GlassMenuPopup>
-    </GlassMenu>
-  )
-}`,
-  },
-  {
     href: "/components/glass-toolbar",
-    category: "glass",
+    category: "navigation",
     isNew: true,
     registry: "glass-toolbar",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/liquid-glass/glass-toolbar.tsx`,
@@ -3448,65 +2289,6 @@ export function Demo() {
 }`,
   },
   {
-    href: "/components/glass-segmented",
-    category: "glass",
-    isNew: true,
-    registry: "glass-segmented",
-    source: `${REGISTRY_HOMEPAGE}/blob/main/components/liquid-glass/glass-segmented.tsx`,
-    dependencies: [
-      { name: "motion", icon: createElement(MotionIcon, { className: "h-4 w-4" }) },
-    ],
-    props: [
-      { name: "value", type: "string" },
-      { name: "defaultValue", type: "string" },
-      { name: "onValueChange", type: "(value: string) => void" },
-      { name: "size", type: '"sm" | "md" | "lg"', default: '"md"', options: ["sm", "md", "lg"] },
-      { name: "material", type: '"clear" | "tinted"', default: '"clear"', options: ["clear", "tinted"] },
-      { name: "tint", type: "number", default: "0.55" },
-      { name: "blur", type: "number", default: "5" },
-      { name: "disabled", type: "boolean", default: "false" },
-    ],
-    usage: `import {
-  GlassSegmented,
-  GlassSegmentedItem,
-} from "@/components/liquid-glass/glass-segmented"
-
-export function Demo() {
-  return (
-    <GlassSegmented defaultValue="week" aria-label="Time range">
-      <GlassSegmentedItem value="day">Day</GlassSegmentedItem>
-      <GlassSegmentedItem value="week">Week</GlassSegmentedItem>
-      <GlassSegmentedItem value="month">Month</GlassSegmentedItem>
-    </GlassSegmented>
-  )
-}`,
-  },
-  {
-    href: "/components/glass-switch",
-    category: "glass",
-    isNew: true,
-    registry: "glass-switch",
-    source: `${REGISTRY_HOMEPAGE}/blob/main/components/liquid-glass/glass-switch.tsx`,
-    dependencies: [
-      { name: "motion", icon: createElement(MotionIcon, { className: "h-4 w-4" }) },
-    ],
-    props: [
-      { name: "checked", type: "boolean" },
-      { name: "defaultChecked", type: "boolean", default: "false" },
-      { name: "onCheckedChange", type: "(checked: boolean) => void" },
-      { name: "size", type: '"sm" | "md" | "lg"', default: '"md"', options: ["sm", "md", "lg"] },
-      { name: "tintColor", type: "string", default: '"#34C759"' },
-      { name: "disabled", type: "boolean", default: "false" },
-      { name: "name", type: "string" },
-      { name: "value", type: "string", default: '"on"' },
-    ],
-    usage: `import { GlassSwitch } from "@/components/liquid-glass/glass-switch"
-
-export function Demo() {
-  return <GlassSwitch aria-label="Wi-Fi" defaultChecked tintColor="#34C759" />
-}`,
-  },
-  {
     href: "/components/progressive-blur",
     category: "layout",
     isNew: true,
@@ -3531,7 +2313,7 @@ export function Demo() {
   },
   {
     href: "/components/fluted-glass",
-    category: "glass",
+    category: "layout",
     isNew: true,
     registry: "fluted-glass",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/fluted-glass.tsx`,
@@ -3555,30 +2337,6 @@ export function Demo() {
   )
 }`,
   },
-  {
-    href: "/components/lightboard",
-    category: "display",
-    isNew: true,
-    registry: "lightboard",
-    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/lightboard.tsx`,
-    dependencies: [
-      { name: "motion", icon: createElement(MotionIcon, { className: "h-4 w-4" }) },
-    ],
-    props: [
-      { name: "text", type: "string", default: '"ONE UI"' },
-      { name: "rows", type: "number", default: "9" },
-      { name: "cols", type: "number", default: "36" },
-      { name: "speed", type: "number", default: "90" },
-      { name: "color", type: "string", default: '"#38bdf8"' },
-      { name: "gap", type: "number", default: "3" },
-      { name: "interactive", type: "boolean", default: "false" },
-    ],
-    usage: `import { Lightboard } from "@/components/ui/lightboard"
-
-export function Demo() {
-  return <Lightboard text="ONE UI" rows={9} cols={36} speed={90} color="#38bdf8" interactive />
-}`,
-  },
 ];
 
 const EN_TEXT: Record<string, ComponentTranslation> = { ...enComponents, ...showcaseText("en") };
@@ -3586,7 +2344,6 @@ const EN_TEXT: Record<string, ComponentTranslation> = { ...enComponents, ...show
 export const components: ComponentItem[] = [
   ...baseComponentSources,
   ...sources,
-  ...agentComponentSources,
   ...showcaseSources,
 ].map((item) => withText(item, EN_TEXT[componentSlug(item.href)]));
 

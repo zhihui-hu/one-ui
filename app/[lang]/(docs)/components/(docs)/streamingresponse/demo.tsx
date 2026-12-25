@@ -36,7 +36,7 @@ type Phase = "thinking" | StreamingResponseStatus;
 export default function StreamingResponseDemo() {
   const { m, href } = useI18n();
   const t = m.demos.streamingresponse;
-  const answer = format(t.answer, { href: href("/components/promptbox") });
+  const answer = format(t.answer, { href: href("/blocks/ai/prompt-box-01") });
   const plan = useMemo(() => chunks(answer), [answer]);
   const states: Record<string, AiStatusStateConfig> = {
     thinking: { label: t.status.thinking },

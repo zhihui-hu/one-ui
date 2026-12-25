@@ -24,8 +24,11 @@ import { soundCategories } from "@/components/sounds/catalog";
 import {
   BLOCK_CATEGORIES,
   ICON_CATEGORIES,
+  TOTAL_UNIFIED_ICONS,
   resolveDocsModule,
 } from "@/lib/catalog-modules";
+import { classifyIconScenario } from "@/lib/icon-classifier";
+import { isIconPack } from "@/components/icons/packs";
 import { componentSlug, type ComponentItem } from "@/lib/components";
 import { DOC_TOPICS, GUIDE_PATHS } from "@/lib/guide-pages";
 import { playSound } from "@/lib/sounds";
@@ -154,6 +157,7 @@ const SidebarNav = ({
     if (
       pathname.startsWith("/components/") ||
       pathname.startsWith("/blocks/") ||
+      pathname.startsWith("/icons/") ||
       pathname.startsWith("/sounds/") ||
       pathname.startsWith("/effects/")
     ) return;
@@ -293,7 +297,10 @@ const SidebarNav = ({
             <p className={GROUP_LABEL}>{isZh ? "概览" : "Overview"}</p>
             <Link
               href={href("/icons")}
-              onClick={onNavigate}
+              onClick={() => {
+                if (pathname !== "/icons") playSound("softTap", { volume: 0.45 });
+                onNavigate?.();
+              }}
               aria-current={pathname === "/icons" ? "page" : undefined}
               className={cn(ROW_CLASS, pathname === "/icons" && ACTIVE_ROW)}
             >
@@ -301,22 +308,48 @@ const SidebarNav = ({
               <span className="min-w-0 flex-1 truncate">
                 {isZh ? "全部图标" : "All Icons"}
               </span>
+              <span className="font-mono text-[11px] tabular-nums text-sidebar-foreground/55">
+                {TOTAL_UNIFIED_ICONS.toLocaleString()}
+              </span>
             </Link>
           </div>
 
-          <div>
-            <p className={GROUP_LABEL}>{isZh ? "图标分类" : "Categories"}</p>
+          <details open className="group/section">
+            <summary className="group-label flex min-h-7 cursor-pointer list-none items-center gap-1.5 rounded-lg px-2 text-sidebar-foreground/70 hover:bg-sidebar-accent/60 focus-visible:outline-2 focus-visible:outline-sidebar-ring [&::-webkit-details-marker]:hidden">
+              <span className="min-w-0 flex-1 truncate">
+                {isZh ? "使用场景" : "By Scenario"}
+              </span>
+              <span className="font-mono text-[11px] tracking-normal tabular-nums">
+                {ICON_CATEGORIES.length}
+              </span>
+              <ChevronRight
+                aria-hidden
+                className="size-3.5 group-open/section:rotate-90 motion-safe:transition-transform"
+              />
+            </summary>
             <ul className="flex flex-col gap-px">
-              {ICON_CATEGORIES.map(({ slug, href: catHref, label, Icon }) => {
-                const isActive = pathname === catHref;
+              {ICON_CATEGORIES.map(({ slug, href: catHref, label, Icon, count }) => {
+                // Highlight the matching scenario both on /icons/[scenario] and on /icons/[pack]/[name] detail pages
+                const detailParts = pathname.startsWith("/icons/")
+                  ? pathname.slice("/icons/".length).split("/")
+                  : [];
+                const detailScenario =
+                  detailParts.length === 2 && isIconPack(detailParts[0])
+                    ? classifyIconScenario(detailParts[0], detailParts[1])
+                    : null;
+                const isActive =
+                  pathname === catHref ||
+                  pathname.startsWith(`${catHref}/`) ||
+                  detailScenario === slug;
                 return (
                   <li key={slug}>
                     <Link
                       href={href(catHref)}
+                      prefetch={false}
                       onClick={() => {
-                  if (!isActive) playSound("softTap", { volume: 0.45 });
-                  onNavigate?.();
-                }}
+                        if (!isActive) playSound("softTap", { volume: 0.45 });
+                        onNavigate?.();
+                      }}
                       aria-current={isActive ? "page" : undefined}
                       className={cn(ROW_CLASS, isActive && ACTIVE_ROW)}
                     >
@@ -324,12 +357,15 @@ const SidebarNav = ({
                       <span className="min-w-0 flex-1 truncate">
                         {isZh ? label.zh : label.en}
                       </span>
+                      <span className="font-mono text-[11px] tabular-nums text-sidebar-foreground/55">
+                        {count.toLocaleString()}
+                      </span>
                     </Link>
                   </li>
                 );
               })}
             </ul>
-          </div>
+          </details>
         </>
       ) : (
         <>

@@ -2,7 +2,6 @@
 
 import {
   useEffect,
-  useLayoutEffect,
   useRef,
   useState,
   type ReactNode,
@@ -67,12 +66,14 @@ export function AutoScalePreview({
   const [scale, setScale] = useState(1);
   const [ready, setReady] = useState(false);
 
-  useLayoutEffect(() => {
+  useEffect(() => {
     const container = containerRef.current;
     const content = contentRef.current;
     if (!container || !content) return;
 
+    let raf = 0;
     const measure = () => {
+      raf = 0;
       const availW = Math.max(40, container.clientWidth - padding * 2);
       const availH = Math.max(40, container.clientHeight - padding * 2);
       const naturalW = Math.max(1, content.scrollWidth, content.offsetWidth);
@@ -81,16 +82,21 @@ export function AutoScalePreview({
         minScale,
         Math.min(maxScale, availW / naturalW, availH / naturalH),
       );
-      setScale(Number.isFinite(next) ? next : 1);
+      const resolved = Number.isFinite(next) ? next : 1;
+      setScale((prev) => (Math.abs(prev - resolved) < 0.005 ? prev : resolved));
       setReady(true);
     };
+    const schedule = () => {
+      if (!raf) raf = requestAnimationFrame(measure);
+    };
 
-    measure();
-    const ro = new ResizeObserver(measure);
+    schedule();
+    const ro = new ResizeObserver(schedule);
     ro.observe(container);
     ro.observe(content);
-    const timer = window.setTimeout(measure, 120);
+    const timer = window.setTimeout(schedule, 120);
     return () => {
+      if (raf) cancelAnimationFrame(raf);
       ro.disconnect();
       window.clearTimeout(timer);
     };

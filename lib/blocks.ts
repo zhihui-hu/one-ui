@@ -20,7 +20,7 @@ const definitions = [
   },
   {
     id: "ai-agent-01",
-    category: "agent",
+    category: "ai",
     label: { en: "Agent console", zh: "Agent 执行工作台" },
     description: {
       en: "Run a podcast production plan, inspect tool calls and approve the final handoff.",
@@ -38,7 +38,7 @@ const definitions = [
   },
   {
     id: "ai-code-01",
-    category: "agent",
+    category: "ai",
     label: { en: "Code review", zh: "代码变更审阅" },
     description: {
       en: "Inspect proposed changes by file and choose which edits to apply.",
@@ -47,7 +47,7 @@ const definitions = [
   },
   {
     id: "ai-research-01",
-    category: "knowledge",
+    category: "ai",
     label: { en: "Research brief", zh: "深度研究" },
     description: {
       en: "Explore a research summary, inspect its sources and ask a follow-up.",
@@ -56,7 +56,7 @@ const definitions = [
   },
   {
     id: "sidebar-07",
-    category: "layout",
+    category: "workspace",
     label: { en: "Collapsible workspace", zh: "可收缩工作区" },
     description: {
       en: "Switch teams and collapse the navigation to an icon rail.",
@@ -74,7 +74,7 @@ const definitions = [
   },
   {
     id: "ai-knowledge-01",
-    category: "knowledge",
+    category: "ai",
     label: { en: "Knowledge base", zh: "知识库问答" },
     description: {
       en: "Ask about a document and inspect the passages behind the answer.",
@@ -83,7 +83,7 @@ const definitions = [
   },
   {
     id: "ai-agent-02",
-    category: "agent",
+    category: "ai",
     label: { en: "Approval inbox", zh: "操作审批中心" },
     description: {
       en: "Review pending actions, check their scope and approve or decline each request.",
@@ -92,7 +92,7 @@ const definitions = [
   },
   {
     id: "ai-editor-01",
-    category: "knowledge",
+    category: "ai",
     label: { en: "Writing assistant", zh: "划词写作助手" },
     description: {
       en: "Select a passage, preview a rewrite and apply the change to your draft.",
@@ -101,7 +101,7 @@ const definitions = [
   },
   {
     id: "sidebar-09",
-    category: "layout",
+    category: "workspace",
     label: { en: "Inbox and detail", zh: "双栏收件箱" },
     description: {
       en: "Browse folders and open a conversation from a nested inbox.",
@@ -110,7 +110,7 @@ const definitions = [
   },
   {
     id: "sidebar-11",
-    category: "layout",
+    category: "workspace",
     label: { en: "File explorer", zh: "文件浏览器" },
     description: {
       en: "Expand folders, edit a file and restore its original contents.",
@@ -119,7 +119,7 @@ const definitions = [
   },
   {
     id: "sidebar-13",
-    category: "settings",
+    category: "workspace",
     label: { en: "Settings dialog", zh: "弹窗设置中心" },
     description: {
       en: "Open workspace preferences and switch sections inside a dialog.",
@@ -156,7 +156,7 @@ const definitions = [
   },
   {
     id: "billing-01",
-    category: "management",
+    category: "workspace",
     label: { en: "Usage & Billing", zh: "用量与账单" },
     title: { en: "Billing & Usage", zh: "账单与用量" },
     description: {
@@ -166,7 +166,7 @@ const definitions = [
   },
   {
     id: "team-01",
-    category: "management",
+    category: "workspace",
     label: { en: "Team & Roles", zh: "团队与角色" },
     title: { en: "Team Members & Roles", zh: "团队成员与角色" },
     description: {
@@ -176,7 +176,7 @@ const definitions = [
   },
   {
     id: "hero-01",
-    category: "pricing",
+    category: "marketing",
     label: { en: "Product Hero", zh: "产品主视觉" },
     title: { en: "Product Hero Banner", zh: "产品主视觉横幅" },
     description: {
@@ -186,7 +186,7 @@ const definitions = [
   },
   {
     id: "pricing-01",
-    category: "pricing",
+    category: "marketing",
     label: { en: "Pricing Plans", zh: "定价方案" },
     description: {
       en: "Monthly and yearly billing switch paired with two squircle plan cards.",
@@ -195,7 +195,7 @@ const definitions = [
   },
   {
     id: "faq-01",
-    category: "pricing",
+    category: "marketing",
     label: { en: "Interactive FAQ", zh: "常见问题" },
     title: { en: "Interactive FAQ", zh: "常见问题解答" },
     description: {
@@ -205,7 +205,7 @@ const definitions = [
   },
   {
     id: "appearance-01",
-    category: "settings",
+    category: "workspace",
     label: { en: "Appearance Controls", zh: "外观与显示" },
     title: { en: "Appearance & Display", zh: "外观与显示控制" },
     description: {
@@ -215,7 +215,7 @@ const definitions = [
   },
   {
     id: "budget-donut-01",
-    category: "interactive",
+    category: "dashboard",
     label: { en: "Budget Donut", zh: "预算环形图" },
     description: {
       en: "Isometric 3D and flat donut chart with category isolation and rolling digit counter.",
@@ -224,7 +224,7 @@ const definitions = [
   },
   {
     id: "stacked-bars-01",
-    category: "interactive",
+    category: "dashboard",
     label: { en: "Stacked Traffic Bars", zh: "分段流量柱图" },
     description: {
       en: "Day and week traffic switch paired with multi-segment pill bars and a rolling counter.",
@@ -233,7 +233,7 @@ const definitions = [
   },
   {
     id: "asset-swap-01",
-    category: "interactive",
+    category: "controls",
     label: { en: "Asset Swap", zh: "资产兑换卡片" },
     description: {
       en: "Dual pay and receive cards with a spinning reverse button and inline token picker.",
@@ -242,7 +242,7 @@ const definitions = [
   },
   {
     id: "card-swap-01",
-    category: "interactive",
+    category: "visual",
     label: { en: "Card Swap", zh: "扇形卡片轮换" },
     description: {
       en: "Fanned stack of tilted visual cards that cycle front to back on click or drag.",
@@ -251,7 +251,7 @@ const definitions = [
   },
   {
     id: "wake-slider-01",
-    category: "interactive",
+    category: "controls",
     label: { en: "Wake Slider", zh: "指针拖尾滑块" },
     description: {
       en: "Thumbless vertical-tick scrubber whose bars spring upward in a wake behind the pointer.",
@@ -260,7 +260,7 @@ const definitions = [
   },
   {
     id: "image-compare-01",
-    category: "interactive",
+    category: "media",
     label: { en: "Image Compare", zh: "前后对比滑块" },
     description: {
       en: "Interactive before and after split canvas with a draggable handle and keyboard support.",
@@ -269,7 +269,7 @@ const definitions = [
   },
   {
     id: "huddle-01",
-    category: "interactive",
+    category: "collaboration",
     label: { en: "Huddle", zh: "语音协作条" },
     description: {
       en: "Overlapping avatars with an active waveform and an in-place morphing join control.",
@@ -278,7 +278,7 @@ const definitions = [
   },
   {
     id: "signature-pad-01",
-    category: "interactive",
+    category: "controls",
     label: { en: "Signature Pad", zh: "手写签名板" },
     description: {
       en: "A pressure-sensitive drawing surface with undo, ink colors and transparent PNG export.",
@@ -287,7 +287,7 @@ const definitions = [
   },
   {
     id: "metallic-card-01",
-    category: "interactive",
+    category: "visual",
     label: { en: "Metallic 3D Card", zh: "金属光泽 3D 卡" },
     description: {
       en: "Brushed metallic foil card with pointer-reactive 3D tilt, specular sheen, and flip.",
@@ -296,7 +296,7 @@ const definitions = [
   },
   {
     id: "dot-cube-01",
-    category: "interactive",
+    category: "visual",
     label: { en: "Dot Matrix Wake", zh: "点阵光标涟漪" },
     description: {
       en: "3D projected dot field that morphs between cube and sphere with pointer ripple physics.",
@@ -323,7 +323,7 @@ const definitions = [
   },
   {
     id: "task-board-01",
-    category: "management",
+    category: "collaboration",
     label: { en: "Task board", zh: "任务看板" },
     description: {
       en: "Move tasks between columns and see when a lane reaches capacity.",
@@ -332,7 +332,7 @@ const definitions = [
   },
   {
     id: "upload-center-01",
-    category: "management",
+    category: "collaboration",
     label: { en: "Upload center", zh: "文件上传中心" },
     description: {
       en: "Drop local files into a simulated queue, cancel a transfer or try again.",
@@ -341,7 +341,7 @@ const definitions = [
   },
   {
     id: "roadmap-01",
-    category: "management",
+    category: "collaboration",
     label: { en: "Project roadmap", zh: "项目时间线" },
     description: {
       en: "Drag or resize a task to adjust its schedule.",
@@ -350,7 +350,7 @@ const definitions = [
   },
   {
     id: "progress-tracker-01",
-    category: "management",
+    category: "auth",
     label: { en: "Setup checklist", zh: "引导进度" },
     description: {
       en: "Track setup progress as you complete each task.",
@@ -359,7 +359,7 @@ const definitions = [
   },
   {
     id: "date-range-01",
-    category: "interactive",
+    category: "controls",
     label: { en: "Date range", zh: "日期区间" },
     description: {
       en: "Pick two dates and preview the days in between.",
@@ -368,7 +368,7 @@ const definitions = [
   },
   {
     id: "time-scrubber-01",
-    category: "interactive",
+    category: "controls",
     label: { en: "Time ruler", zh: "时间刻度尺" },
     description: {
       en: "Scrub to a time and let the ruler snap to the nearest interval.",
@@ -377,7 +377,7 @@ const definitions = [
   },
   {
     id: "pull-refresh-01",
-    category: "interactive",
+    category: "controls",
     label: { en: "Pull to refresh", zh: "下拉刷新" },
     description: {
       en: "Pull down or use the refresh control to update a local feed.",
@@ -395,7 +395,7 @@ const definitions = [
   },
   {
     id: "automation-flow-01",
-    category: "agent",
+    category: "ai",
     label: { en: "Automation workflow", zh: "自动化工作流" },
     description: {
       en: "Compose an automation, inspect its steps and review a simulated run.",
@@ -404,7 +404,7 @@ const definitions = [
   },
   {
     id: "access-request-01",
-    category: "management",
+    category: "workspace",
     label: { en: "Access requests", zh: "协作审批" },
     description: {
       en: "Expand a queue and decide who can join a shared workspace.",
@@ -449,7 +449,7 @@ const definitions = [
   },
   {
     id: "status-picker-01",
-    category: "media",
+    category: "collaboration",
     label: { en: "Presence picker", zh: "在线状态" },
     description: {
       en: "Choose a presence badge for your avatar.",
@@ -476,7 +476,7 @@ const definitions = [
   },
   {
     id: "feature-voting-01",
-    category: "interactive",
+    category: "collaboration",
     label: { en: "Feature voting", zh: "功能路线图投票" },
     description: {
       en: "Upvote roadmap ideas with animated counters, filter by status, sort by top or newest, and submit new feature requests inline.",
@@ -485,7 +485,7 @@ const definitions = [
   },
   {
     id: "collab-toolbar-01",
-    category: "interactive",
+    category: "collaboration",
     label: { en: "Collaboration toolbar", zh: "实时协同工具栏" },
     description: {
       en: "Follow live collaborator cursors, drop and reply to canvas comment pins, and trigger reactions, audio huddles, or share links from a floating toolbar.",
@@ -494,11 +494,110 @@ const definitions = [
   },
   {
     id: "feature-sticky-01",
-    category: "layout",
+    category: "marketing",
     label: { en: "Sticky feature showcase", zh: "吸顶功能展示" },
     description: {
       en: "Click or scroll through four platform capabilities while a sticky preview stage transitions between live interactive panels.",
       zh: "点击或滚动切换四项核心能力，右侧吸顶舞台平滑过渡展示对应的交互式实时预览。",
+    },
+  },
+  {
+    id: "web-search-01",
+    category: "ai",
+    label: { en: "AI Web Search", zh: "AI 网页搜索" },
+    description: {
+      en: "Search pill, source cards, streamed answer, and inline citations behind an AI response.",
+      zh: "AI 回答背后的搜索胶囊、来源卡片、流式回答与行内引用完整区块。",
+    },
+  },
+  {
+    id: "prompt-box-01",
+    category: "ai",
+    label: { en: "AI Prompt Box", zh: "AI 输入框" },
+    description: {
+      en: "Chat prompt composer where holding the send button sets the AI reasoning depth.",
+      zh: "聊天输入框区块，按住发送键的时长决定 AI 思考深度。",
+    },
+  },
+  {
+    id: "onboarding-01",
+    category: "auth",
+    label: { en: "Onboarding Flow", zh: "多步引导卡片" },
+    description: {
+      en: "Multi-step onboarding card with progress pills, directional transitions, and step controls.",
+      zh: "带有进度胶囊、方向切换动画与步骤操作的多步引导卡片。",
+    },
+  },
+  {
+    id: "github-activity-01",
+    category: "dashboard",
+    label: { en: "GitHub Activity", zh: "GitHub 活动热力图" },
+    description: {
+      en: "Contribution heatmap with an expandable bottom drawer ranking top repositories.",
+      zh: "贡献热力图与可展开底部热门仓库排名面板。",
+    },
+  },
+  {
+    id: "voice-note-01",
+    category: "media",
+    label: { en: "Voice Note Player", zh: "语音消息播放器" },
+    description: {
+      en: "Voice message bar with a scrubbable waveform and playback controls.",
+      zh: "带有可拖动定位波形和播放控件的语音消息条。",
+    },
+  },
+  {
+    id: "terminal-01",
+    category: "visual",
+    label: { en: "Terminal Animation", zh: "动画终端窗口" },
+    description: {
+      en: "Animated terminal window with typed commands and staged log output.",
+      zh: "支持逐字输入命令与分阶段输出日志的动画终端窗口。",
+    },
+  },
+  {
+    id: "folder-01",
+    category: "visual",
+    label: { en: "Interactive Folder", zh: "3D 交互文件夹" },
+    description: {
+      en: "Animated folder whose cards fan out on hover and lift open with 3D flap tilt.",
+      zh: "悬停时卡片呈扇形展开、点击时 3D 掀开的交互式文件夹。",
+    },
+  },
+  {
+    id: "fluid-orb-01",
+    category: "visual",
+    label: { en: "Fluid Orb", zh: "流体光球" },
+    description: {
+      en: "WebGL fluid shader orb inspired by voice assistant visualizers.",
+      zh: "带有流动流体着色的 WebGL 动画光球。",
+    },
+  },
+  {
+    id: "matrix-orb-01",
+    category: "visual",
+    label: { en: "Matrix Orb", zh: "点阵光球" },
+    description: {
+      en: "Dot-matrix orb that transitions across idle, listening, and thinking states.",
+      zh: "可在空闲、聆听和思考状态之间动画切换的点阵光球。",
+    },
+  },
+  {
+    id: "gravity-letters-01",
+    category: "visual",
+    label: { en: "Gravity Letters", zh: "重力字母" },
+    description: {
+      en: "Physics gravity canvas where letters, emoji, or elements fall and stack.",
+      zh: "字母、数字、emoji 像真实物体一样落下并堆积的物理重力画布。",
+    },
+  },
+  {
+    id: "lightboard-01",
+    category: "visual",
+    label: { en: "LED Lightboard", zh: "LED 点阵屏" },
+    description: {
+      en: "Pixel-grid LED marquee displaying scrolling or static dot-matrix text.",
+      zh: "在网格上展示滚动或静止像素文字的 LED 点阵看板。",
     },
   },
 ] as const satisfies readonly BlockDefinition[];

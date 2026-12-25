@@ -2,11 +2,12 @@
 
 import { useState, type ReactNode } from "react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { ArrowLeft, PanelRightClose, PanelRightOpen } from "lucide-react";
+import { ArrowLeft, Check, Copy, PanelRightClose, PanelRightOpen } from "lucide-react";
 import { TransitionLink } from "@/components/catalog/RouteTransition";
 import { GlassTabs, type GlassTabOption } from "@/components/ui/glass-tab-bar";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import { playSound } from "@/lib/sounds";
+import { useClipboard } from "@/lib/use-clipboard";
 import { cn } from "@/lib/utils";
 
 export const CATALOG_EASE = [0.22, 1, 0.36, 1] as const;
@@ -94,6 +95,7 @@ export function CatalogStage<T extends string = string>({
   const zh = lang === "zh";
   const [view, setView] = useState<"preview" | "code">("preview");
   const [sideOpen, setSideOpen] = useState(defaultSideOpen);
+  const { copied: titleCopied, copy: copyTitle } = useClipboard();
 
   const customTabOptions: readonly GlassTabOption<T>[] | undefined = tabs?.map(
     (item) => ({
@@ -189,14 +191,52 @@ export function CatalogStage<T extends string = string>({
               >
                 {topRightExtra}
 
-                <span
+                <button
+                  type="button"
+                  onClick={() => {
+                    playSound("copy", { volume: 0.5 });
+                    void copyTitle(panelTitle);
+                  }}
+                  title={
+                    titleCopied
+                      ? zh
+                        ? "已复制"
+                        : "Copied"
+                      : zh
+                        ? `点击复制 ${panelTitle}`
+                        : `Copy "${panelTitle}"`
+                  }
+                  aria-label={
+                    titleCopied
+                      ? zh
+                        ? "已复制名称"
+                        : "Copied name"
+                      : zh
+                        ? `复制 ${panelTitle}`
+                        : `Copy ${panelTitle}`
+                  }
                   className={cn(
                     FLOATING_CHROME,
-                    "inline-flex h-10 items-center rounded-full px-4 text-xs font-medium text-foreground",
+                    "group inline-flex h-10 cursor-pointer items-center rounded-full px-4 text-xs font-medium text-foreground transition-transform hover:scale-[0.98] active:scale-95",
                   )}
                 >
-                  {panelTitle}
-                </span>
+                  <span>{panelTitle}</span>
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      "inline-flex items-center overflow-hidden transition-[width,margin,opacity] duration-150",
+                      titleCopied
+                        ? "ml-1.5 w-3.5 opacity-100"
+                        : "ml-0 w-0 opacity-0 group-hover:ml-1.5 group-hover:w-3.5 group-hover:opacity-100 group-focus-visible:ml-1.5 group-focus-visible:w-3.5 group-focus-visible:opacity-100",
+                    )}
+                  >
+                    {titleCopied ? (
+                      <Check className="size-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                    ) : (
+                      <Copy className="size-3 shrink-0 text-muted-foreground" />
+                    )}
+                  </span>
+                </button>
 
                 {sidePanel && (
                   <button

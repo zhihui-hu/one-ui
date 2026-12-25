@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "lightboard-01",
+  "title": "LED Lightboard",
+  "description": "Pixel-grid LED marquee displaying scrolling or static dot-matrix text.",
+  "registryDependencies": [
+    "https://ui.huzhihui.com/r/lightboard.json"
+  ],
+  "files": [
+    {
+      "path": "components/blocks/examples/lightboard-01.tsx",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { useI18n } from \"@/components/i18n/I18nProvider\";\nimport { Button } from \"@/components/ui/button\";\nimport { Lightboard } from \"@/components/ui/lightboard\";\n\nconst COLORS = [\"#38bdf8\", \"#34d399\", \"#fbbf24\", \"#fb7185\"] as const;\nconst PRESETS = [\"ONE UI\", \"SHIP FAST\", \"READY 24/7\"] as const;\n\nexport default function Demo() {\n  const { lang } = useI18n();\n  const isZh = lang === \"zh\";\n  const [text, setText] = React.useState<string>(PRESETS[0]);\n  const [color, setColor] = React.useState<string>(COLORS[0]);\n  const [speed, setSpeed] = React.useState(85);\n  const [interactive, setInteractive] = React.useState(true);\n\n  return (\n    <div className=\"flex h-full flex-col items-center justify-center gap-5 px-6 py-4\">\n      <div className=\"w-full max-w-xl\">\n        <Lightboard\n          text={text}\n          rows={9}\n          cols={36}\n          speed={speed}\n          color={color}\n          interactive={interactive}\n        />\n      </div>\n\n      <div className=\"flex flex-wrap items-center justify-center gap-2\">\n        {PRESETS.map((preset) => (\n          <Button\n            key={preset}\n            type=\"button\"\n            size=\"sm\"\n            variant={text === preset ? \"default\" : \"outline\"}\n            onClick={() => setText(preset)}\n          >\n            {preset}\n          </Button>\n        ))}\n\n        <Button\n          type=\"button\"\n          size=\"sm\"\n          variant={speed === 0 ? \"outline\" : \"secondary\"}\n          onClick={() => setSpeed((prev) => (prev === 0 ? 85 : 0))}\n        >\n          {speed === 0\n            ? isZh\n              ? \"静止显示\"\n              : \"Static\"\n            : isZh\n              ? \"滚动显示\"\n              : \"Scrolling\"}\n        </Button>\n\n        <Button\n          type=\"button\"\n          size=\"sm\"\n          variant={interactive ? \"secondary\" : \"outline\"}\n          onClick={() => setInteractive((prev) => !prev)}\n        >\n          {interactive\n            ? isZh\n              ? \"可绘制点阵\"\n              : \"Paint on\"\n            : isZh\n              ? \"仅展示\"\n              : \"Paint off\"}\n        </Button>\n\n        <div className=\"flex items-center gap-1.5 pl-1\">\n          {COLORS.map((swatch) => (\n            <button\n              key={swatch}\n              type=\"button\"\n              aria-label={swatch}\n              onClick={() => setColor(swatch)}\n              className=\"size-5 cursor-pointer rounded-full ring-offset-2 ring-offset-background motion-safe:transition-transform motion-safe:hover:scale-110\"\n              style={{\n                backgroundColor: swatch,\n                boxShadow:\n                  color === swatch ? `0 0 0 2px ${swatch}` : undefined,\n              }}\n            />\n          ))}\n        </div>\n      </div>\n    </div>\n  );\n}\n",
+      "type": "registry:component",
+      "target": "@components/blocks/lightboard-01.tsx"
+    }
+  ],
+  "type": "registry:block"
+}

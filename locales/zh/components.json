@@ -187,17 +187,18 @@
   },
   "themeselector": {
     "name": "主题选择器",
-    "description": "一排迷你应用预览，每个主题一个，用圆环标记你选中的那个。",
-    "interaction": "悬停预览时会显示淡淡的圆环；点击后实线圆环将其标记为已选中。方向键可在主题之间移动并随之选中；Home 和 End 跳到第一个和最后一个。",
+    "description": "基于液态玻璃标签栏与图标的三态主题切换器，支持跟随系统、浅色和深色。",
+    "interaction": "点击或拖动玻璃透镜在跟随系统、浅色和深色图标间切换；切到浅色时从点击位置圆形展开，切到深色时圆形收起。",
     "props": {
-      "themes": "要显示的主题，每个包含 value、label 以及用于预览的六色调色板。默认为 dark 和 light。",
-      "value": "选中的主题。传入即可自行控制选择器；省略则由组件自行跟踪状态。在主题尚未确定时（例如服务端渲染期间）传入 null，此时不选中任何项。",
-      "defaultValue": "非受控时的初始主题。回退为第一个主题。",
+      "themes": "要显示的主题列表，每项包含 value、label 和 icon。默认为 system、light 和 dark。",
+      "value": "受控选中的主题值。在客户端水合完成前可传入 null。",
+      "defaultValue": "非受控时的初始主题。默认为 system。",
       "onChange": "选中不同主题时触发，参数为新的 value。",
-      "labels": "在每个预览下方显示主题标签，选中项的标签会更亮。",
-      "disabled": "禁止选择并调暗所有预览。",
-      "className": "包裹各预览的行容器的额外 class。",
-      "itemClassName": "每个预览的额外 class，用于设置尺寸。默认每个为 w-40、4:3 比例，内部所有内容随之缩放。"
+      "size": "图标按钮尺寸，可选 sm、md 或 lg。",
+      "sound": "切换主题时播放音效反馈。默认为 true。",
+      "transition": "使用圆形展开与收起的 View Transition 切换明暗主题。默认为 true。",
+      "disabled": "禁用选择并调暗整个控件。",
+      "className": "合并到根容器（data-slot=\"theme-selector\"）上的额外 class。"
     }
   },
   "toast": {
@@ -568,18 +569,6 @@
       "fillClassName": "滑轨填充和确认后滑块的背景与文字颜色样式。",
       "mirror": "拖动时在滑块边缘映出周围的颜色。",
       "disabled": "禁用滑动确认。"
-    },
-    "credits": [
-      "Liquid Glass UI，作者 Bilal Abdullah Gürşen，MIT 许可证。"
-    ]
-  },
-  "glass-lens": {
-    "name": "玻璃选中透镜",
-    "description": "用于分段控件的滑动玻璃选中效果。",
-    "interaction": "切换选项，观察高亮沿分段控件滑动。也可以拖动透镜，或用方向键切换。",
-    "props": {
-      "value": "宿主控件的已选值。没有选项被选中时传 null。",
-      "disabled": "关闭玻璃透镜，宿主控件可以继续显示普通高亮。"
     },
     "credits": [
       "Liquid Glass UI，作者 Bilal Abdullah Gürşen，MIT 许可证。"

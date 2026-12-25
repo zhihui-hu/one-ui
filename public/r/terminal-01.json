@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "terminal-01",
+  "title": "Terminal Animation",
+  "description": "Animated terminal window with typed commands and staged log output.",
+  "registryDependencies": [
+    "https://ui.huzhihui.com/r/terminal-animation.json"
+  ],
+  "files": [
+    {
+      "path": "components/blocks/examples/terminal-01.tsx",
+      "content": "\"use client\";\n\nimport { useMemo } from \"react\";\nimport { useI18n } from \"@/components/i18n/I18nProvider\";\nimport { TerminalAnimation, type TerminalStep } from \"@/components/ui/terminal-animation\";\n\nexport default function Demo() {\n  const { lang } = useI18n();\n  const zh = lang === \"zh\";\n\n  const steps = useMemo<TerminalStep[]>(\n    () => [\n      {\n        command: \"npx shadcn@latest add https://one-ui.dev/r/dock.json\",\n        output: [\n          { text: zh ? \"正在检查组件注册表...\" : \"Checking registry...\", type: \"muted\" },\n          { text: zh ? \"已解析依赖: motion, lucide-react\" : \"Resolved dependencies: motion, lucide-react\", type: \"info\" },\n          { text: zh ? \"已写入 components/ui/dock.tsx\" : \"Created components/ui/dock.tsx\", type: \"success\" },\n        ],\n      },\n      {\n        command: \"pnpm build\",\n        output: [\n          { text: zh ? \"正在编译 12 个路由...\" : \"Compiling 12 routes...\", type: \"output\" },\n          { text: zh ? \"构建完成，用时 1.4s\" : \"Build succeeded in 1.4s\", type: \"success\" },\n        ],\n      },\n    ],\n    [zh],\n  );\n\n  return (\n    <div className=\"grid h-full place-items-center p-6\">\n      <TerminalAnimation\n        steps={steps}\n        title={zh ? \"zsh : one-ui\" : \"zsh : one-ui\"}\n        className=\"max-w-lg\"\n      />\n    </div>\n  );\n}\n",
+      "type": "registry:component",
+      "target": "@components/blocks/terminal-01.tsx"
+    }
+  ],
+  "type": "registry:block"
+}

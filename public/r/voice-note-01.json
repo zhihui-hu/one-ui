@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "voice-note-01",
+  "title": "Voice Note Player",
+  "description": "Voice message bar with a scrubbable waveform and playback controls.",
+  "registryDependencies": [
+    "https://ui.huzhihui.com/r/voice-note.json"
+  ],
+  "files": [
+    {
+      "path": "components/blocks/examples/voice-note-01.tsx",
+      "content": "\"use client\";\n\nimport { useRef } from \"react\";\nimport { VoiceNote } from \"@/components/ui/voice-note\";\nimport ColorSwatches from \"@/components/preview/ColorSwatches\";\nimport { usePreviewControl } from \"@/components/preview/PreviewControls\";\nimport { useI18n } from \"@/components/i18n/I18nProvider\";\nimport { format } from \"@/lib/i18n/format\";\n\nexport default function VoiceNotePage() {\n  const { m } = useI18n();\n  const t = m.demos.voicenote.labels;\n  const [accent] = usePreviewControl(\"accent\", \"var(--brand, #0088ff)\");\n  const previewRef = useRef<HTMLDivElement>(null);\n\n  return (\n    <div\n      ref={previewRef}\n      className=\"relative flex h-full items-center justify-center p-6\"\n    >\n      <VoiceNote\n        accent={accent}\n        className=\"w-[340px]\"\n        labels={{\n          play: t.play,\n          pause: t.pause,\n          seek: t.seek,\n          position: (elapsed, total) => format(t.position, { elapsed, total }),\n          speed: (speed) => format(t.speed, { speed }),\n        }}\n      />\n\n      <ColorSwatches\n        draggable\n        constraintsRef={previewRef}\n        className=\"absolute inset-x-0 bottom-4 mx-auto w-fit rounded-2xl bg-muted px-4 py-2.5 shadow-xl backdrop-blur\"\n      />\n    </div>\n  );\n}\n",
+      "type": "registry:component",
+      "target": "@components/blocks/voice-note-01.tsx"
+    }
+  ],
+  "type": "registry:block"
+}

@@ -187,17 +187,18 @@
   },
   "themeselector": {
     "name": "Theme selector",
-    "description": "A row of miniature app previews, one per theme, with a ring that marks the one you pick.",
-    "interaction": "Hover a preview and a faint ring shows around it; click it and a solid ring marks it as selected. Arrow keys move between themes and select as they go; Home and End jump to the first and last.",
+    "description": "An icon glass tab switcher for system, light, and dark themes with circular reveal transitions.",
+    "interaction": "Click or drag the glass lens across system, light, and dark icons. Switching to light expands a circle from the button; switching to dark collapses it.",
     "props": {
-      "themes": "The themes to show, each with a value, a label and a palette of six colors for its preview. Defaults to dark and light.",
-      "value": "The selected theme. Pass it to control the selector yourself; leave it out to let the component track its own state. Pass null until your theme is known, like during server rendering, so nothing is selected yet.",
-      "defaultValue": "Starting theme when uncontrolled. Falls back to the first theme.",
-      "onChange": "Fires with the new value when a different theme is picked.",
-      "labels": "Shows each theme's label under its preview, brightened on the selected one.",
-      "disabled": "Blocks selection and dims every preview.",
-      "className": "Extra classes for the row that wraps the previews.",
-      "itemClassName": "Extra classes for each preview, for sizing. Each one is w-40 at a 4:3 ratio by default, and everything inside scales with it."
+      "themes": "Themes to render, each with value, label, and icon. Defaults to system, light, and dark.",
+      "value": "Controlled selected theme value. Pass null until client hydration completes.",
+      "defaultValue": "Initial theme when uncontrolled. Defaults to system.",
+      "onChange": "Called with the new theme value when selection changes.",
+      "size": "Icon button size: sm, md, or lg.",
+      "sound": "Plays audio feedback when switching themes. Defaults to true.",
+      "transition": "Runs the circular expand and collapse View Transition when the effective color scheme changes. Defaults to true.",
+      "disabled": "Disables selection and dims the control.",
+      "className": "Extra classes merged onto the root element (data-slot=\"theme-selector\")."
     }
   },
   "toast": {
@@ -568,18 +569,6 @@
       "fillClassName": "The background and text color classes for the fill and success thumb.",
       "mirror": "Reflects nearby colors around the rim of the thumb while dragging.",
       "disabled": "Prevents interaction with the slider."
-    },
-    "credits": [
-      "Liquid Glass UI by Bilal Abdullah Gürşen (MIT)."
-    ]
-  },
-  "glass-lens": {
-    "name": "Glass Lens",
-    "description": "A travelling glass highlight for a segmented control.",
-    "interaction": "Pick another segment to watch the highlight cross the track. You can drag the lens or use the arrow keys to change the selection.",
-    "props": {
-      "value": "The selected value of the host control. Pass null when no option is selected.",
-      "disabled": "Turns off the lens. The host control can still use its ordinary highlight."
     },
     "credits": [
       "Liquid Glass UI by Bilal Abdullah Gürşen (MIT)."

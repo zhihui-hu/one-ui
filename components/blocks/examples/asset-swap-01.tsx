@@ -125,10 +125,16 @@ function Logo({ coin, size }: { coin: Coin; size: number }) {
 
 export default function AssetSwapBlock({ isZh = false }: { isZh?: boolean }) {
   const reduced = useReducedMotion() ?? false;
-  const [coins, setCoins] = React.useState<[string, string]>(["BTC", "HYPE"]);
+  const [coins, setCoins] = React.useState<[string, string]>(["BTC", "ETH"]);
   const [turns, setTurns] = React.useState(0);
   const [pick, setPick] = React.useState<number | null>(null);
   const [lifted, setLifted] = React.useState<number | null>(null);
+  const [entered, setEntered] = React.useState(false);
+
+  React.useEffect(() => {
+    const timer = window.setTimeout(() => setEntered(true), 450);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   const up = turns % 2 === 1;
   const payer = up ? 1 : 0;
@@ -207,10 +213,23 @@ export default function AssetSwapBlock({ isZh = false }: { isZh?: boolean }) {
         return (
           <motion.div
             key={i}
-            initial={false}
+            initial={
+              reduced
+                ? false
+                : {
+                    top: i * PITCH,
+                    height: CARD,
+                    y: 14 + i * 6,
+                    scale: 0.96,
+                    scaleY: 1,
+                    opacity: 0,
+                  }
+            }
             animate={{
               top: on ? 0 : i * PITCH,
               height: on ? H : CARD,
+              y: 0,
+              scale: 1,
               scaleY: squeezed ? 0.02 : 1,
               opacity: squeezed ? 0 : 1,
             }}
@@ -219,13 +238,15 @@ export default function AssetSwapBlock({ isZh = false }: { isZh?: boolean }) {
               zIndex: lifted === i ? 3 : 1,
             }}
             transition={{
-              default: growSpring,
+              default: entered ? growSpring : { ...growSpring, delay: i * 0.09 },
               scaleY: reduced ? { duration: 0 } : { type: "spring", duration: 0.6, bounce: 0 },
               opacity: reduced
                 ? { duration: 0 }
-                : squeezed
-                  ? { delay: 0.1, duration: 0.16 }
-                  : { delay: 0.06, duration: 0.22 },
+                : !entered
+                  ? { delay: i * 0.09, duration: 0.28 }
+                  : squeezed
+                    ? { delay: 0.1, duration: 0.16 }
+                    : { delay: 0.06, duration: 0.22 },
             }}
             onAnimationComplete={(def) => {
               if ((def as { height?: number }).height === CARD && pick === null) {
@@ -328,20 +349,26 @@ export default function AssetSwapBlock({ isZh = false }: { isZh?: boolean }) {
 
       <motion.button
         type="button"
-        initial={false}
+        initial={reduced ? false : { rotate: -90, scale: 0.5, opacity: 0 }}
         animate={{
           rotate: turns * 180,
           scale: lifted === null ? 1 : 0.5,
           opacity: lifted === null ? 1 : 0,
         }}
         transition={{
-          default: arrowSpring,
+          default: entered ? arrowSpring : { ...arrowSpring, delay: 0.14 },
           scale: reduced
             ? { duration: 0 }
-            : lifted === null
-              ? { type: "spring", duration: 0.42, bounce: 0.35 }
-              : { duration: 0.16 },
-          opacity: reduced ? { duration: 0 } : { duration: lifted === null ? 0.18 : 0.1 },
+            : !entered
+              ? { type: "spring", duration: 0.45, bounce: 0.35, delay: 0.14 }
+              : lifted === null
+                ? { type: "spring", duration: 0.42, bounce: 0.35 }
+                : { duration: 0.16 },
+          opacity: reduced
+            ? { duration: 0 }
+            : !entered
+              ? { duration: 0.22, delay: 0.14 }
+              : { duration: lifted === null ? 0.18 : 0.1 },
         }}
         whileTap={reduced ? undefined : { scale: 0.9 }}
         onClick={() => {

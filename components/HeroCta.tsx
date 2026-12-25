@@ -33,6 +33,11 @@ const SIDE_SHIFT = GROW_PX / 2;
 
 function waitForDocs(navigate: () => void, signal: AbortSignal) {
   return new Promise<void>((resolve) => {
+    const hasDocs = () => Boolean(document.querySelector('[data-slot="component-docs"]'));
+    if (hasDocs()) {
+      resolve();
+      return;
+    }
     const finish = () => {
       observer.disconnect();
       window.clearTimeout(timeout);
@@ -40,7 +45,7 @@ function waitForDocs(navigate: () => void, signal: AbortSignal) {
       resolve();
     };
     const observer = new MutationObserver(() => {
-      if (document.getElementById("component-docs")) finish();
+      if (hasDocs()) finish();
     });
     const timeout = window.setTimeout(finish, DOCS_RENDER_TIMEOUT);
     observer.observe(document.body, { childList: true, subtree: true });

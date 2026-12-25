@@ -51,6 +51,7 @@ const nextConfig: NextConfig = {
       { source: "/componentdemos/:path*", headers: IMMUTABLE_CACHE },
       { source: "/og/:path*", headers: PUBLIC_CACHE },
       { source: "/flags/:path*", headers: PUBLIC_CACHE },
+      { source: "/icons-data/:path*", headers: PUBLIC_CACHE },
       { source: "/r/:path*", headers: REGISTRY_CACHE },
       // polled by the update checker, so a stale copy would hide new deploys
       {

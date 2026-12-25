@@ -2,7 +2,8 @@
   "title": "主题",
   "description": "选择界面的外观。",
   "themes": {
-    "dark": "深色",
-    "light": "浅色"
+    "system": "跟随系统",
+    "light": "浅色",
+    "dark": "深色"
   }
 }

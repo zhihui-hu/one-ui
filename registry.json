@@ -301,9 +301,14 @@
       "name": "theme-selector",
       "type": "registry:ui",
       "title": "Theme Selector",
-      "description": "A row of miniature app previews, one per theme, with a ring that marks the one you pick.",
+      "description": "An icon glass tab switcher for system, light, and dark themes with circular reveal transitions.",
+      "dependencies": [
+        "lucide-react"
+      ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "glass-tab-bar",
+        "sounds"
       ],
       "files": [
         {
@@ -719,49 +724,6 @@
           "path": "components/liquid-glass/glass-slide-to-confirm.tsx",
           "type": "registry:component",
           "target": "@components/liquid-glass/glass-slide-to-confirm.tsx"
-        },
-        {
-          "path": "components/liquid-glass/engine.ts",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/engine.ts"
-        },
-        {
-          "path": "components/liquid-glass/dom-snapshot.ts",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/dom-snapshot.ts"
-        },
-        {
-          "path": "components/liquid-glass/glass-layer.tsx",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/glass-layer.tsx"
-        },
-        {
-          "path": "components/liquid-glass/glass-adapt.ts",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/glass-adapt.ts"
-        },
-        {
-          "path": "components/liquid-glass/glass-surface.tsx",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/glass-surface.tsx"
-        },
-        {
-          "path": "components/liquid-glass/LICENSE",
-          "type": "registry:file",
-          "target": "@components/liquid-glass/LICENSE"
-        }
-      ]
-    },
-    {
-      "name": "glass-lens",
-      "type": "registry:block",
-      "title": "Glass Lens",
-      "description": "A travelling glass highlight for a segmented control.",
-      "files": [
-        {
-          "path": "components/liquid-glass/glass-lens.tsx",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/glass-lens.tsx"
         },
         {
           "path": "components/liquid-glass/engine.ts",
@@ -1235,7 +1197,7 @@
         }
       ],
       "dependencies": [
-        "@squircle-js/react"
+        "figma-squircle"
       ]
     },
     {
@@ -2029,11 +1991,12 @@
       ],
       "registryDependencies": [
         "https://ui.huzhihui.com/r/ai-status.json",
+        "https://ui.huzhihui.com/r/avatar.json",
         "https://ui.huzhihui.com/r/badge.json",
         "https://ui.huzhihui.com/r/button.json",
         "https://ui.huzhihui.com/r/context-meter.json",
-        "https://ui.huzhihui.com/r/fluid-orb.json",
         "https://ui.huzhihui.com/r/model-picker.json",
+        "https://ui.huzhihui.com/r/popover.json",
         "https://ui.huzhihui.com/r/prompt-box.json",
         "https://ui.huzhihui.com/r/streaming-response.json",
         "https://ui.huzhihui.com/r/sounds.json"
@@ -4030,6 +3993,182 @@
           "path": "components/blocks/examples/feature-sticky-01.tsx",
           "type": "registry:component",
           "target": "@components/blocks/feature-sticky-01.tsx"
+        }
+      ]
+    },
+    {
+      "name": "web-search-01",
+      "type": "registry:block",
+      "title": "AI Web Search",
+      "description": "Search pill, source cards, streamed answer, and inline citations behind an AI response.",
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/web-search.json"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/web-search-01.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/web-search-01.tsx"
+        }
+      ]
+    },
+    {
+      "name": "prompt-box-01",
+      "type": "registry:block",
+      "title": "AI Prompt Box",
+      "description": "Chat prompt composer where holding the send button sets the AI reasoning depth.",
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/prompt-box.json"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/prompt-box-01.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/prompt-box-01.tsx"
+        }
+      ]
+    },
+    {
+      "name": "onboarding-01",
+      "type": "registry:block",
+      "title": "Onboarding Flow",
+      "description": "Multi-step onboarding card with progress pills, directional transitions, and step controls.",
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/onboarding.json"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/onboarding-01.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/onboarding-01.tsx"
+        }
+      ]
+    },
+    {
+      "name": "github-activity-01",
+      "type": "registry:block",
+      "title": "GitHub Activity",
+      "description": "Contribution heatmap with an expandable bottom drawer ranking top repositories.",
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/github-activity.json"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/github-activity-01.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/github-activity-01.tsx"
+        }
+      ]
+    },
+    {
+      "name": "voice-note-01",
+      "type": "registry:block",
+      "title": "Voice Note Player",
+      "description": "Voice message bar with a scrubbable waveform and playback controls.",
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/voice-note.json"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/voice-note-01.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/voice-note-01.tsx"
+        }
+      ]
+    },
+    {
+      "name": "terminal-01",
+      "type": "registry:block",
+      "title": "Terminal Animation",
+      "description": "Animated terminal window with typed commands and staged log output.",
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/terminal-animation.json"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/terminal-01.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/terminal-01.tsx"
+        }
+      ]
+    },
+    {
+      "name": "folder-01",
+      "type": "registry:block",
+      "title": "Interactive Folder",
+      "description": "Animated folder whose cards fan out on hover and lift open with 3D flap tilt.",
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/folder-component.json"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/folder-01.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/folder-01.tsx"
+        }
+      ]
+    },
+    {
+      "name": "fluid-orb-01",
+      "type": "registry:block",
+      "title": "Fluid Orb",
+      "description": "WebGL fluid shader orb inspired by voice assistant visualizers.",
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/fluid-orb.json"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/fluid-orb-01.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/fluid-orb-01.tsx"
+        }
+      ]
+    },
+    {
+      "name": "matrix-orb-01",
+      "type": "registry:block",
+      "title": "Matrix Orb",
+      "description": "Dot-matrix orb that transitions across idle, listening, and thinking states.",
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/matrix-orb.json"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/matrix-orb-01.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/matrix-orb-01.tsx"
+        }
+      ]
+    },
+    {
+      "name": "gravity-letters-01",
+      "type": "registry:block",
+      "title": "Gravity Letters",
+      "description": "Physics gravity canvas where letters, emoji, or elements fall and stack.",
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/gravity-letters.json"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/gravity-letters-01.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/gravity-letters-01.tsx"
+        }
+      ]
+    },
+    {
+      "name": "lightboard-01",
+      "type": "registry:block",
+      "title": "LED Lightboard",
+      "description": "Pixel-grid LED marquee displaying scrolling or static dot-matrix text.",
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/lightboard.json"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/lightboard-01.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/lightboard-01.tsx"
         }
       ]
     }

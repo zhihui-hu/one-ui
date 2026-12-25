@@ -121,13 +121,15 @@ import {
 export type IconCategory =
   | "navigation"
   | "actions"
-  | "media"
   | "communication"
+  | "media"
   | "files"
+  | "layout"
   | "system"
   | "status"
   | "commerce"
-  | "layout";
+  | "development"
+  | "users";
 
 export type CategoryFilter = "all" | IconCategory;
 export type CopyFormat = "jsx" | "import" | "name";
@@ -159,13 +161,15 @@ export const ICON_CATEGORY_LIST: readonly {
   { id: "all", en: "All", zh: "全部" },
   { id: "navigation", en: "Navigation", zh: "导航" },
   { id: "actions", en: "Actions", zh: "操作" },
-  { id: "media", en: "Media", zh: "媒体" },
   { id: "communication", en: "Communication", zh: "通信" },
+  { id: "media", en: "Media", zh: "媒体" },
   { id: "files", en: "Files", zh: "文件" },
+  { id: "layout", en: "Layout", zh: "布局" },
   { id: "system", en: "System", zh: "系统" },
   { id: "status", en: "Status", zh: "状态" },
   { id: "commerce", en: "Commerce", zh: "商业" },
-  { id: "layout", en: "Layout", zh: "布局" },
+  { id: "development", en: "Development", zh: "开发" },
+  { id: "users", en: "Users", zh: "用户" },
 ];
 
 export const ICONS: readonly IconEntry[] = [
@@ -229,8 +233,10 @@ export const ICONS: readonly IconEntry[] = [
   { name: "Inbox", component: Inbox, category: "communication", keywords: ["messages", "tray", "收件箱"] },
   { name: "AtSign", component: AtSign, category: "communication", keywords: ["mention", "email", "提及", "艾特"] },
   { name: "Globe", component: Globe, category: "communication", keywords: ["web", "world", "language", "地球", "语言", "网络"] },
-  { name: "Users", component: Users, category: "communication", keywords: ["team", "group", "people", "团队", "成员"] },
-  { name: "User", component: User, category: "communication", keywords: ["profile", "account", "person", "用户", "个人"] },
+
+  // users
+  { name: "Users", component: Users, category: "users", keywords: ["team", "group", "people", "团队", "成员"] },
+  { name: "User", component: User, category: "users", keywords: ["profile", "account", "person", "用户", "个人"] },
 
   // files
   { name: "File", component: File, category: "files", keywords: ["document", "page", "文件", "文档"] },
@@ -243,8 +249,12 @@ export const ICONS: readonly IconEntry[] = [
   { name: "Bookmark", component: Bookmark, category: "files", keywords: ["save", "favorite", "书签", "收藏"] },
   { name: "Archive", component: Archive, category: "files", keywords: ["box", "store", "归档", "压缩"] },
   { name: "BookOpen", component: BookOpen, category: "files", keywords: ["docs", "read", "guide", "阅读", "文档"] },
-  { name: "Code", component: Code, category: "files", keywords: ["brackets", "dev", "代码", "开发"] },
-  { name: "Terminal", component: Terminal, category: "files", keywords: ["cli", "shell", "console", "终端", "命令行"] },
+
+  // development
+  { name: "Code", component: Code, category: "development", keywords: ["brackets", "dev", "代码", "开发"] },
+  { name: "Terminal", component: Terminal, category: "development", keywords: ["cli", "shell", "console", "终端", "命令行"] },
+  { name: "Cpu", component: Cpu, category: "development", keywords: ["chip", "processor", "hardware", "处理器", "芯片"] },
+  { name: "Database", component: Database, category: "development", keywords: ["storage", "sql", "server", "数据库", "存储"] },
 
   // system
   { name: "Settings", component: Settings, category: "system", keywords: ["gear", "preferences", "config", "设置", "配置"] },
@@ -257,8 +267,6 @@ export const ICONS: readonly IconEntry[] = [
   { name: "Wifi", component: Wifi, category: "system", keywords: ["network", "wireless", "无线", "网络"] },
   { name: "Bluetooth", component: Bluetooth, category: "system", keywords: ["wireless", "pair", "蓝牙"] },
   { name: "Battery", component: Battery, category: "system", keywords: ["power", "charge", "电池", "电量"] },
-  { name: "Cpu", component: Cpu, category: "system", keywords: ["chip", "processor", "hardware", "处理器", "芯片"] },
-  { name: "Database", component: Database, category: "system", keywords: ["storage", "sql", "server", "数据库", "存储"] },
   { name: "Lock", component: Lock, category: "system", keywords: ["security", "private", "password", "锁定", "加密"] },
   { name: "Unlock", component: Unlock, category: "system", keywords: ["open", "access", "解锁", "开放"] },
 

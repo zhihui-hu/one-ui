@@ -170,101 +170,9 @@
     ]
   },
   {
-    "slug": "tick-slider",
-    "component": "TickSlider",
-    "category": "inputs",
-    "example": "defaultValue={70} aria-label=\"Intensity\"",
-    "en": {
-      "name": "Tick Slider",
-      "description": "A range input with a row of responsive tick marks.",
-      "interaction": "Sweep across the scale to lift the ticks. Faster movements leave a longer trail that settles behind the pointer. Drag or use the keyboard to adjust the value.",
-      "props": {
-        "value": "Controlled numeric value.",
-        "defaultValue": "Initial value when uncontrolled.",
-        "onValueChange": "Receives the new value.",
-        "min": "Lower bound.",
-        "max": "Upper bound.",
-        "step": "Distance between allowed values.",
-        "ticks": "Number of visible marks, independent of the step.",
-        "disabled": "Prevents changes.",
-        "name": "Field name for form submission.",
-        "sound": "Enables interaction sounds when global sound is on."
-      }
-    },
-    "zh": {
-      "name": "刻度滑块",
-      "description": "用一排起伏的刻度显示数值的滑块。",
-      "interaction": "划过刻度时，指针后方的刻度依次回落。滑动越快，拖尾越长。拖动或用键盘调整数值。",
-      "props": {
-        "value": "受控数值。",
-        "defaultValue": "非受控模式下的初始值。",
-        "onValueChange": "接收调整后的数值。",
-        "min": "最小值。",
-        "max": "最大值。",
-        "step": "相邻可选数值的间隔。",
-        "ticks": "可见刻度数量，与步长独立。",
-        "disabled": "禁止修改数值。",
-        "name": "提交表单时使用的字段名。",
-        "sound": "全局音效开启时，允许播放操作音。"
-      }
-    },
-    "props": [
-      {
-        "name": "value",
-        "type": "number"
-      },
-      {
-        "name": "defaultValue",
-        "type": "number",
-        "default": "min"
-      },
-      {
-        "name": "onValueChange",
-        "type": "(value: number) => void"
-      },
-      {
-        "name": "min",
-        "type": "number",
-        "default": "0"
-      },
-      {
-        "name": "max",
-        "type": "number",
-        "default": "100"
-      },
-      {
-        "name": "step",
-        "type": "number",
-        "default": "1"
-      },
-      {
-        "name": "ticks",
-        "type": "number",
-        "default": "36"
-      },
-      {
-        "name": "disabled",
-        "type": "boolean",
-        "default": "false"
-      },
-      {
-        "name": "name",
-        "type": "string"
-      },
-      {
-        "name": "sound",
-        "type": "boolean",
-        "default": "true"
-      }
-    ],
-    "dependencies": [
-      "motion"
-    ]
-  },
-  {
     "slug": "card-stack",
     "component": "CardStack",
-    "category": "motion",
+    "category": "display",
     "example": "cards={[{ id: \"a\", label: \"Sky\", content: <div className=\"size-full rounded-3xl bg-sky-500\" /> }, { id: \"b\", label: \"Sun\", content: <div className=\"size-full rounded-3xl bg-amber-400\" /> }]}",
     "en": {
       "name": "Card Stack",
@@ -322,7 +230,7 @@
   {
     "slug": "tilt-card",
     "component": "TiltCard",
-    "category": "motion",
+    "category": "display",
     "example": "front={<div className=\"size-full bg-slate-200 p-6 text-slate-900\">Front</div>} back={<div className=\"size-full bg-slate-800 p-6 text-white\">Back</div>}",
     "en": {
       "name": "Tilt Card",
@@ -384,45 +292,6 @@
         "name": "sound",
         "type": "boolean",
         "default": "true"
-      }
-    ],
-    "dependencies": [
-      "motion"
-    ]
-  },
-  {
-    "slug": "dot-field",
-    "component": "DotField",
-    "category": "motion",
-    "example": "shape=\"sphere\"",
-    "en": {
-      "name": "Dot Field",
-      "description": "A three-dimensional point cloud shaped like a cube or sphere.",
-      "interaction": "Move the pointer across the surface to scatter nearby dots. They return to the shape as the pointer moves away.",
-      "props": {
-        "shape": "Target shape of the point cloud.",
-        "paused": "Displays a static frame without pointer effects."
-      }
-    },
-    "zh": {
-      "name": "三维点阵",
-      "description": "由粒子组成的立方体或球体。",
-      "interaction": "指针划过时，附近的点向外散开。移开指针后，粒子回到原来的位置。",
-      "props": {
-        "shape": "点阵的目标形状。",
-        "paused": "显示静态画面并暂停指针交互。"
-      }
-    },
-    "props": [
-      {
-        "name": "shape",
-        "type": "\"cube\" | \"sphere\"",
-        "default": "cube"
-      },
-      {
-        "name": "paused",
-        "type": "boolean",
-        "default": "false"
       }
     ],
     "dependencies": [

@@ -41,7 +41,8 @@ export function ImageCompare({
   const [local, setLocal] = React.useState(defaultValue);
   const percent = clamp(value ?? local);
   const drag = React.useRef<{ id: number; last: number; at: number; speed: number } | null>(null);
-  const position = useMotionValue(percent);
+  const entered = React.useRef(false);
+  const position = useMotionValue(reduced ? percent : Math.max(16, percent - 32));
   const tail = useSpring(position, { stiffness: 620, damping: 44 });
   const left = useMotionTemplate`${position}%`;
   const curve = useTransform(() => {
@@ -53,10 +54,19 @@ export function ImageCompare({
 
   React.useLayoutEffect(() => {
     if (drag.current || reduced) {
+      entered.current = true;
       position.jump(percent);
       return;
     }
-    const tween = animate(position, percent, { type: "spring", stiffness: 320, damping: 32 });
+    const isIntro = !entered.current;
+    entered.current = true;
+    const tween = animate(
+      position,
+      percent,
+      isIntro
+        ? { type: "spring", stiffness: 170, damping: 24, delay: 0.14 }
+        : { type: "spring", stiffness: 320, damping: 32 },
+    );
     return () => tween.stop();
   }, [position, percent, reduced]);
 
@@ -148,7 +158,14 @@ export function ImageCompare({
           )}
         >{text}</span>
       ))}
-      <motion.span aria-hidden className="pointer-events-none absolute top-1/2 grid size-9 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white text-neutral-900 shadow-md motion-safe:transition-transform motion-safe:group-hover:scale-105 motion-safe:group-active:scale-90" style={{ left }}>
+      <motion.span
+        aria-hidden
+        initial={reduced ? false : { scale: 0.6, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 340, damping: 24, delay: 0.08 }}
+        className="pointer-events-none absolute top-1/2 grid size-9 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white text-neutral-900 shadow-md motion-safe:transition-transform motion-safe:group-hover:scale-105 motion-safe:group-active:scale-90"
+        style={{ left }}
+      >
         <svg width="16" height="10" viewBox="0 0 16 10">
           <path d="M5 1 1 5l4 4M11 1l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
         </svg>

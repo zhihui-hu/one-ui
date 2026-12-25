@@ -38,17 +38,28 @@ const WEEK_BARS: BarPoint[] = [
   { period: { en: "Oct 5 - Oct 11", zh: "10月5日 - 10月11日" }, direct: 2480, search: 2120, social: 1090, referral: 980, bounced: 90 },
 ];
 
-const DAY_BARS: BarPoint[] = WEEK_BARS.map((bar, index) => ({
-  period: {
-    en: `Oct ${index + 1}`,
-    zh: `10月${index + 1}日`,
-  },
-  direct: Math.round(bar.direct * 0.165),
-  search: Math.round(bar.search * 0.165),
-  social: Math.round(bar.social * 0.165),
-  referral: Math.round(bar.referral * 0.165),
-  bounced: Math.round(bar.bounced * 0.35),
-}));
+const DAY_BARS: BarPoint[] = [
+  { period: { en: "Oct 1", zh: "10月1日" }, direct: 520, search: 340, social: 190, referral: 140, bounced: 28 },
+  { period: { en: "Oct 2", zh: "10月2日" }, direct: 610, search: 410, social: 260, referral: 185, bounced: 22 },
+  { period: { en: "Oct 3", zh: "10月3日" }, direct: 580, search: 455, social: 220, referral: 165, bounced: 31 },
+  { period: { en: "Oct 4", zh: "10月4日" }, direct: 310, search: 245, social: 150, referral: 95, bounced: 42 },
+  { period: { en: "Oct 5", zh: "10月5日" }, direct: 285, search: 210, social: 175, referral: 110, bounced: 38 },
+  { period: { en: "Oct 6", zh: "10月6日" }, direct: 640, search: 490, social: 310, referral: 210, bounced: 24 },
+  { period: { en: "Oct 7", zh: "10月7日" }, direct: 790, search: 560, social: 420, referral: 295, bounced: 19 },
+  { period: { en: "Oct 8", zh: "10月8日" }, direct: 860, search: 620, social: 540, referral: 360, bounced: 16 },
+  { period: { en: "Oct 9", zh: "10月9日" }, direct: 710, search: 515, social: 380, referral: 245, bounced: 25 },
+  { period: { en: "Oct 10", zh: "10月10日" }, direct: 595, search: 440, social: 265, referral: 190, bounced: 29 },
+  { period: { en: "Oct 11", zh: "10月11日" }, direct: 340, search: 260, social: 195, referral: 120, bounced: 45 },
+  { period: { en: "Oct 12", zh: "10月12日" }, direct: 295, search: 230, social: 160, referral: 105, bounced: 41 },
+  { period: { en: "Oct 13", zh: "10月13日" }, direct: 560, search: 430, social: 240, referral: 175, bounced: 27 },
+  { period: { en: "Oct 14", zh: "10月14日" }, direct: 635, search: 475, social: 295, referral: 215, bounced: 21 },
+  { period: { en: "Oct 15", zh: "10月15日" }, direct: 690, search: 525, social: 340, referral: 260, bounced: 18 },
+  { period: { en: "Oct 16", zh: "10月16日" }, direct: 615, search: 485, social: 280, referral: 205, bounced: 26 },
+  { period: { en: "Oct 17", zh: "10月17日" }, direct: 540, search: 395, social: 235, referral: 160, bounced: 33 },
+  { period: { en: "Oct 18", zh: "10月18日" }, direct: 325, search: 240, social: 180, referral: 115, bounced: 39 },
+  { period: { en: "Oct 19", zh: "10月19日" }, direct: 365, search: 275, social: 210, referral: 130, bounced: 34 },
+  { period: { en: "Oct 20", zh: "10月20日" }, direct: 675, search: 510, social: 325, referral: 240, bounced: 20 },
+];
 
 const RANGE_META = {
   week: {
@@ -93,7 +104,6 @@ export default function StackedBarsBlock({ isZh = false }: { isZh?: boolean }) {
         <span className="text-[15px] text-muted-foreground">{isZh ? "次访问" : "visits"}</span>
       </div>
       <StackedBarChart
-        key={range}
         aria-label={isZh ? "各渠道访问量" : "Visits by source"}
         className="mt-5"
         data={data}

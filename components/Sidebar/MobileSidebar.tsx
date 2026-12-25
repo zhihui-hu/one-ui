@@ -213,7 +213,7 @@ export default function MobileSidebar({
 
   const iconCategoryRows: CatalogRow[] = ICON_CATEGORIES.map((item) => ({
     path: item.href,
-    label: isZh ? item.label.zh : item.label.en,
+    label: `${isZh ? item.label.zh : item.label.en} (${item.count.toLocaleString()})`,
     Icon: item.Icon,
   }));
 
@@ -351,7 +351,8 @@ export default function MobileSidebar({
               onSelect={onSelect}
             />
             <InsetGroup
-              label={isZh ? "图标分类" : "Categories"}
+              showCount
+              label={isZh ? "使用场景" : "By Scenario"}
               rows={iconCategoryRows}
               activeHref={pathname}
               onSelect={onSelect}

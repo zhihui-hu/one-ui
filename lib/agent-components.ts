@@ -144,7 +144,7 @@ export function isAgentSlug(slug: string): slug is AgentSlug {
 export const agentComponentSources: ComponentSource[] = Object.entries(agents).map(
   ([slug, { component, example, props }]) => ({
     href: `/components/${slug}`,
-    category: ["automation-sentence", "context-cards", "selection-actions"].includes(slug) ? "ai" : "agent",
+    category: "ai",
     isNew: true,
     registry: slug,
     source: `${SITE_REPO}/blob/main/components/ui/${slug}.tsx`,

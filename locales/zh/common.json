@@ -19,18 +19,14 @@
   },
   "categories": {
     "new": "最新发布",
-    "glass": "液态玻璃",
-    "actions": "按钮与操作",
-    "inputs": "表单与选择",
-    "navigation": "导航与侧栏",
-    "layout": "布局与容器",
-    "display": "数据与内容",
-    "overlays": "弹窗与浮层",
-    "feedback": "状态与反馈",
-    "ai": "AI 对话与检索",
-    "agent": "Agent 工作流",
-    "motion": "视觉动效",
-    "project": "开发与集成"
+    "general": "通用",
+    "layout": "布局",
+    "navigation": "导航",
+    "inputs": "数据录入",
+    "display": "数据展示",
+    "feedback": "反馈",
+    "ai": "AI 原子",
+    "other": "全局与工具"
   },
   "language": {
     "label": "语言"

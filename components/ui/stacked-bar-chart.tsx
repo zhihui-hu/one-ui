@@ -52,39 +52,45 @@ export function StackedBarChart({
   return (
     <div {...props} data-slot="stacked-bar-chart" className={cn("relative w-full", className)}>
       <div {...cursor} className="relative flex cursor-crosshair touch-pan-y rounded-lg outline-none select-none focus-visible:ring-2 focus-visible:ring-ring">
-        {rows.map((row, i) => (
-          <motion.div key={i} aria-hidden initial={false}
-            animate={{
-              opacity: active === null ? 1 : Math.max(0.35, 1 - Math.abs(active - i) * 0.25),
-              y: active === null || reduced ? 0 : -3 * Math.exp(-0.6 * (active - i) ** 2),
-            }}
-            transition={follow}
-            className="pointer-events-none relative flex min-w-0 flex-1 flex-col items-center">
-            <div className="flex h-[116px] w-[64%] max-w-6 flex-col-reverse gap-px">
-              {row.values.map((value, j) => value > 0 && (
-                <motion.span
-                  key={j}
-                  initial={false}
-                  animate={{ height: `${100 * value / max}%` }}
-                  transition={transition}
-                  style={{ backgroundColor: series[j].color }}
-                  className="w-full rounded-[4px]"
-                />
-              ))}
-            </div>
-            {comparison && (
-              <div className="mt-2 flex h-6 w-[64%] max-w-6">
-                <motion.span
-                  initial={false}
-                  animate={{ height: `${100 * row.secondary / reference}%` }}
-                  transition={transition}
-                  style={{ backgroundColor: comparison.color }}
-                  className="w-full rounded-[4px]"
-                />
+        {rows.map((row, i) => {
+          const barTransition = reduced
+            ? { duration: 0 }
+            : { ...transition, delay: i * 0.016 };
+          return (
+            <motion.div key={i} aria-hidden
+              initial={reduced ? false : { opacity: 0, y: 6 }}
+              animate={{
+                opacity: active === null ? 1 : Math.max(0.35, 1 - Math.abs(active - i) * 0.25),
+                y: active === null || reduced ? 0 : -3 * Math.exp(-0.6 * (active - i) ** 2),
+              }}
+              transition={active === null ? barTransition : follow}
+              className="pointer-events-none relative flex min-w-0 flex-1 flex-col items-center">
+              <div className="flex h-[116px] w-[64%] max-w-6 flex-col-reverse gap-px">
+                {row.values.map((value, j) => value > 0 && (
+                  <motion.span
+                    key={j}
+                    initial={reduced ? false : { height: "0%" }}
+                    animate={{ height: `${100 * value / max}%` }}
+                    transition={barTransition}
+                    style={{ backgroundColor: series[j].color }}
+                    className="w-full rounded-[4px]"
+                  />
+                ))}
               </div>
-            )}
-          </motion.div>
-        ))}
+              {comparison && (
+                <div className="mt-2 flex h-6 w-[64%] max-w-6">
+                  <motion.span
+                    initial={reduced ? false : { height: "0%" }}
+                    animate={{ height: `${100 * row.secondary / reference}%` }}
+                    transition={barTransition}
+                    style={{ backgroundColor: comparison.color }}
+                    className="w-full rounded-[4px]"
+                  />
+                </div>
+              )}
+            </motion.div>
+          );
+        })}
         <span aria-hidden className={cn("pointer-events-none absolute inset-x-0 h-px bg-foreground/10", comparison ? "bottom-7" : "bottom-0")} />
         {current && (
           <motion.span

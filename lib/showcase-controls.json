@@ -523,7 +523,7 @@
   {
     "slug": "reorder-list",
     "component": "ReorderList",
-    "category": "layout",
+    "category": "display",
     "example": "defaultItems={[{ id: \"a\", label: \"Overview\" }, { id: \"b\", label: \"Notes\" }]}",
     "en": {
       "name": "Reorder List",
@@ -625,119 +625,6 @@
       {
         "name": "children",
         "type": "ReactNode"
-      },
-      {
-        "name": "lang",
-        "type": "\"en\" | \"zh\"",
-        "default": "\"en\""
-      },
-      {
-        "name": "className",
-        "type": "string"
-      }
-    ],
-    "dependencies": [
-      "lucide-react"
-    ]
-  },
-  {
-    "slug": "copy-field",
-    "component": "CopyField",
-    "category": "actions",
-    "example": "value=\"https://example.com\"",
-    "en": {
-      "name": "Copy Field",
-      "description": "A read-only value with a clipboard button.",
-      "interaction": "Press Copy to copy the complete value. The icon shows success or failure.",
-      "props": {
-        "value": "Text written to the clipboard.",
-        "children": "Optional display content in place of the value.",
-        "disabled": "Disable the copy action.",
-        "lang": "Language for control labels. Defaults to English.",
-        "className": "Additional classes on the root."
-      }
-    },
-    "zh": {
-      "name": "复制字段",
-      "description": "带复制按钮的只读字段。",
-      "interaction": "点击复制完整内容，图标提示成功或失败。",
-      "props": {
-        "value": "写入剪贴板的文本。",
-        "children": "替代原值显示的内容。",
-        "disabled": "禁用复制操作。",
-        "lang": "控件文字的语言，默认为英文。",
-        "className": "应用于根元素的额外样式类。"
-      }
-    },
-    "props": [
-      {
-        "name": "value",
-        "type": "string"
-      },
-      {
-        "name": "children",
-        "type": "ReactNode"
-      },
-      {
-        "name": "disabled",
-        "type": "boolean"
-      },
-      {
-        "name": "lang",
-        "type": "\"en\" | \"zh\"",
-        "default": "\"en\""
-      },
-      {
-        "name": "className",
-        "type": "string"
-      }
-    ],
-    "dependencies": [
-      "lucide-react"
-    ]
-  },
-  {
-    "slug": "secret-field",
-    "component": "SecretField",
-    "category": "actions",
-    "example": "value=\"demo_only_preview_7248\"",
-    "en": {
-      "name": "Secret Field",
-      "description": "A visually masked value with temporary reveal and copying.",
-      "interaction": "Hold the eye, Space or Enter to reveal the value. Release, switch away or press Escape to hide it.",
-      "props": {
-        "value": "Text to mask and copy. Masking is visual only.",
-        "revealMs": "Maximum hold duration in milliseconds.",
-        "disabled": "Disable revealing and copying.",
-        "lang": "Language for control labels. Defaults to English.",
-        "className": "Additional classes on the root."
-      }
-    },
-    "zh": {
-      "name": "按住查看密钥",
-      "description": "可短暂显示及复制完整内容的遮罩字段。",
-      "interaction": "按住眼睛按钮、空格或回车查看。松开、切换页面或按 Escape 后隐藏。",
-      "props": {
-        "value": "需要遮挡和复制的文本。遮挡只影响显示。",
-        "revealMs": "最长显示时间，单位为毫秒。",
-        "disabled": "禁止显示和复制。",
-        "lang": "控件文字的语言，默认为英文。",
-        "className": "应用于根元素的额外样式类。"
-      }
-    },
-    "props": [
-      {
-        "name": "value",
-        "type": "string"
-      },
-      {
-        "name": "revealMs",
-        "type": "number",
-        "default": "4000"
-      },
-      {
-        "name": "disabled",
-        "type": "boolean"
       },
       {
         "name": "lang",

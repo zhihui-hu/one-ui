@@ -1,21 +1,54 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Feather, MessageSquare, Orbit, Plus, Zap } from "lucide-react";
+import {
+  ArrowUp,
+  AudioLines,
+  Code2,
+  Compass,
+  Feather,
+  FolderKanban,
+  Gauge,
+  Library,
+  ListFilter,
+  MessageCircle,
+  Mic,
+  Orbit,
+  PanelLeft,
+  Plug,
+  Plus,
+  Search,
+  Sparkles,
+  Square,
+  Zap,
+} from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { AiStatus } from "@/components/ui/ai-status";
-import { Button } from "@/components/ui/button";
-import { ContextMeter } from "@/components/ui/context-meter";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import {
+  ContextMeter,
+  type ContextMeterSegment,
+} from "@/components/ui/context-meter";
+import { GlassTabs } from "@/components/ui/glass-tab-bar";
 import { ModelPicker, type PickerModel } from "@/components/ui/model-picker";
-import { PromptBox, type PromptEffort } from "@/components/ui/prompt-box";
-import { StreamingResponse, type StreamingResponseStatus } from "@/components/ui/streaming-response";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import {
+  StreamingResponse,
+  type StreamingResponseStatus,
+} from "@/components/ui/streaming-response";
 import { playSound } from "@/lib/sounds";
+import { cn } from "@/lib/utils";
 
 type Turn = {
   id: string;
   prompt: string;
   model: string;
-  effort?: string;
+  mode: "chat" | "cowork";
   answer: string;
   status: StreamingResponseStatus;
 };
@@ -28,88 +61,211 @@ type Thread = {
   compacted?: boolean;
 };
 
-const SPRING = { type: "spring", stiffness: 320, damping: 30, mass: 0.9 } as const;
+const SPRING = {
+  type: "spring",
+  stiffness: 340,
+  damping: 32,
+  mass: 0.9,
+} as const;
 
-function writeDraft(topic: string, model: string, zh: boolean, effortId?: string) {
-  const deep = effortId === "high" || effortId === "deep";
-  if (model === "Swift") {
+function writeReply(
+  topic: string,
+  model: string,
+  mode: "chat" | "cowork",
+  zh: boolean,
+) {
+  if (mode === "cowork") {
     return zh
-      ? `**「${topic}」现已上线**\n\n在工作区右上角打开菜单即可体验新能力，响应耗时控制在毫秒级。`
-      : `**${topic} is live**\n\nOpen the workspace menu in the top right to try it right away with instant feedback.`;
+      ? `### ${topic} · 协作执行计划\n\n- **第一步**：梳理当前工作区上下文与相关文件依赖\n- **第二步**：生成最小改动方案并在预览环境验证\n- **第三步**：汇总变更说明，等待你的最终确认`
+      : `### ${topic} · Cowork plan\n\n- **Step 1**: Inspect active workspace context and dependencies\n- **Step 2**: Draft the minimal change set and verify in preview\n- **Step 3**: Summarize changes and wait for sign-off`;
   }
-  if (model === "Atlas") {
+  if (model === "One Fast") {
     return zh
-      ? `### ${topic} 发布说明\n\n- **入口位置**：项目右上角操作菜单\n- **适用范围**：所有已同步的团队空间\n\n体验后欢迎在反馈栏告诉我们哪一步还可以更顺手。`
-      : `### ${topic} release note\n\n- **Where to find it**: top-right project menu\n- **Availability**: all synced team workspaces\n\nAfter a quick spin, let us know which step we can streamline next.`;
+      ? `**${topic}** 已整理完毕：核心路径已精简为一步触发，响应延迟保持在毫秒级。`
+      : `**${topic}** is ready: streamlined into a single action with instant response.`;
   }
-  if (deep) {
+  if (model === "One Ultra") {
     return zh
-      ? `从今天起，你可以在工作区体验**「${topic}」**。\n\n- 打开任意项目，从右上角菜单直接启动\n- 支持键盘快捷操作与自动保存进度\n\n用完后告诉我们，哪一步还能再快一点？`
-      : `Meet **${topic}**, now in your workspace.\n\n- Open any project and start from the top-right menu\n- Works with keyboard shortcuts and automatic draft saves\n\nAfter a quick spin, tell us which step we could make even faster.`;
+      ? `### ${topic}\n\n- **核心结论**：保持主链路简洁，将低频配置折叠进二级浮层\n- **实现建议**：用统一的状态机管理流式输出与中断恢复\n\n需要我继续展开具体代码结构吗？`
+      : `### ${topic}\n\n- **Key takeaway**: keep the primary flow quiet and tuck secondary controls into a popover\n- **Implementation**: drive streaming and cancellation from one state machine\n\nWant me to sketch the component structure next?`;
   }
   return zh
-    ? `从今天起，你可以在工作区体验**「${topic}」**。打开一个项目，从右上角的菜单开始。用完后告诉我们，哪一步还能再快一点？`
-    : `Meet **${topic}**, now in your workspace. Open a project and start from the menu in the top right. After a quick spin, tell us which step we could make even faster.`;
+    ? `关于**「${topic}」**，建议先明确核心交互边界，再补齐状态过渡与异常兜底。如果你有具体的页面或数据结构，可以直接贴给我继续细化。`
+    : `For **${topic}**, start by tightening the core interaction boundary, then layer in transitions and edge-case handling. Share any layout or data constraints and we can refine it together.`;
 }
 
 export default function ChatWorkspace({ isZh = false }: { isZh?: boolean }) {
   const models: PickerModel[] = [
     {
-      id: "Muse",
-      name: "Muse",
-      provider: "One Studio",
-      description: isZh ? "语气自然，适合产品文案与润色" : "Natural tone for product copy and polish",
+      id: "One Pro",
+      name: "One Pro",
+      provider: "One AI",
+      description: isZh
+        ? "日常对话、写作与代码的均衡主力模型"
+        : "Balanced default for everyday writing and code",
       speed: 4,
       intelligence: 5,
       icon: <Feather className="size-4 text-primary" />,
     },
     {
-      id: "Swift",
-      name: "Swift",
-      provider: "One Studio",
-      description: isZh ? "极速精简，适合短通知与摘要" : "Fast and concise for brief updates",
-      speed: 5,
-      intelligence: 3,
-      icon: <Zap className="size-4 text-primary" />,
-    },
-    {
-      id: "Atlas",
-      name: "Atlas",
-      provider: "One Studio",
-      description: isZh ? "结构清晰，适合清单与发布说明" : "Structured output for release checklists",
+      id: "One Ultra",
+      name: "One Ultra",
+      provider: "One AI",
+      description: isZh
+        ? "深度推理与复杂架构设计"
+        : "Deep reasoning for complex architecture and planning",
       speed: 3,
       intelligence: 5,
       icon: <Orbit className="size-4 text-primary" />,
     },
+    {
+      id: "One Fast",
+      name: "One Fast",
+      provider: "One AI",
+      description: isZh
+        ? "轻量极速，适合快速问答与摘要"
+        : "Fast and lightweight for quick answers",
+      speed: 5,
+      intelligence: 3,
+      icon: <Zap className="size-4 text-primary" />,
+    },
   ];
 
-  const [threads, setThreads] = useState<Thread[]>(() =>
-    (isZh ? ["团队共享链接", "离线笔记"] : ["Team links", "Offline notes"]).map((title, i) => {
-      const m = models[i].id;
-      return {
-        id: `thread-${i}`,
-        title,
-        draft: "",
-        turns: [{ id: `turn-${i}-0`, prompt: title, model: m, answer: writeDraft(title, m, isZh), status: "done" }],
-      };
-    }),
-  );
+  const [threads, setThreads] = useState<Thread[]>(() => [
+    {
+      id: "thread-new",
+      title: isZh ? "新对话" : "New chat",
+      draft: "",
+      turns: [],
+    },
+    {
+      id: "thread-1",
+      title: isZh ? "GPUI 渲染管线实现原理" : "How GPUI rendering works",
+      draft: "",
+      turns: [
+        {
+          id: "turn-1-0",
+          prompt: isZh ? "GPUI 渲染管线实现原理" : "How GPUI rendering works",
+          model: "One Pro",
+          mode: "chat",
+          answer: writeReply(
+            isZh ? "GPUI 渲染管线实现原理" : "How GPUI rendering works",
+            "One Pro",
+            "chat",
+            isZh,
+          ),
+          status: "done",
+        },
+      ],
+    },
+    {
+      id: "thread-2",
+      title: isZh ? "WebView 与原生混合架构对比" : "WebView vs native hybrid",
+      draft: "",
+      turns: [
+        {
+          id: "turn-2-0",
+          prompt: isZh
+            ? "WebView 与原生混合架构对比"
+            : "WebView vs native hybrid",
+          model: "One Ultra",
+          mode: "chat",
+          answer: writeReply(
+            isZh ? "WebView 与原生混合架构对比" : "WebView vs native hybrid",
+            "One Ultra",
+            "chat",
+            isZh,
+          ),
+          status: "done",
+        },
+      ],
+    },
+    {
+      id: "thread-3",
+      title: isZh ? "分布式数据库一致性保证" : "Database consistency models",
+      draft: "",
+      turns: [
+        {
+          id: "turn-3-0",
+          prompt: isZh
+            ? "分布式数据库一致性保证"
+            : "Database consistency models",
+          model: "One Pro",
+          mode: "cowork",
+          answer: writeReply(
+            isZh ? "分布式数据库一致性保证" : "Database consistency models",
+            "One Pro",
+            "cowork",
+            isZh,
+          ),
+          status: "done",
+        },
+      ],
+    },
+    {
+      id: "thread-4",
+      title: isZh ? "组件库设计 Token 规范" : "Design token taxonomy",
+      draft: "",
+      turns: [
+        {
+          id: "turn-4-0",
+          prompt: isZh ? "组件库设计 Token 规范" : "Design token taxonomy",
+          model: "One Fast",
+          mode: "chat",
+          answer: writeReply(
+            isZh ? "组件库设计 Token 规范" : "Design token taxonomy",
+            "One Fast",
+            "chat",
+            isZh,
+          ),
+          status: "done",
+        },
+      ],
+    },
+    {
+      id: "thread-5",
+      title: isZh ? "首屏加载与代码分包策略" : "Initial bundle & code splitting",
+      draft: "",
+      turns: [
+        {
+          id: "turn-5-0",
+          prompt: isZh
+            ? "首屏加载与代码分包策略"
+            : "Initial bundle & code splitting",
+          model: "One Pro",
+          mode: "chat",
+          answer: writeReply(
+            isZh ? "首屏加载与代码分包策略" : "Initial bundle & code splitting",
+            "One Pro",
+            "chat",
+            isZh,
+          ),
+          status: "done",
+        },
+      ],
+    },
+  ]);
+
   const [active, setActive] = useState(0);
-  const [model, setModel] = useState("Muse");
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [mode, setMode] = useState<"chat" | "cowork">("chat");
+  const [model, setModel] = useState("One Pro");
   const [streamingTurnId, setStreamingTurnId] = useState<string | null>(null);
-  const [streamPhase, setStreamPhase] = useState<"thinking" | "writing" | "done">("done");
+  const [streamPhase, setStreamPhase] = useState<
+    "thinking" | "writing" | "done"
+  >("done");
   const reduced = useReducedMotion() ?? false;
-  const log = useRef<HTMLDivElement>(null);
+  const logRef = useRef<HTMLDivElement>(null);
   const pinned = useRef(true);
-  const nextId = useRef(0);
+  const nextId = useRef(10);
+
   const thread = threads[active];
   const streaming = streamingTurnId !== null;
-  const placeholder = isZh
-    ? ["输入新功能名称，生成发布文案…", "试试「版本回溯」或「划词翻译」…"]
-    : ["Name a feature for a launch note…", "Try Version history or Batch export…"];
+  const isEmpty = thread.turns.length === 0;
+
   const suggestions = isZh
-    ? ["版本回溯", "划词翻译", "批量导出"]
-    : ["Version history", "Translate selection", "Batch export"];
+    ? ["梳理组件架构", "优化首屏性能", "撰写发布说明"]
+    : ["Audit component API", "Optimize load time", "Draft release notes"];
 
   useEffect(() => {
     if (!streamingTurnId || reduced) return;
@@ -118,14 +274,20 @@ export default function ChatWorkspace({ isZh = false }: { isZh?: boolean }) {
       setThreads((all) =>
         all.map((item, i) =>
           i === active
-            ? { ...item, turns: item.turns.map((t) => (t.id === streamingTurnId ? { ...t, status: "done" } : t)) }
+            ? {
+                ...item,
+                turns: item.turns.map((turn) =>
+                  turn.id === streamingTurnId
+                    ? { ...turn, status: "done" }
+                    : turn,
+                ),
+              }
             : item,
         ),
       );
-      setStreamPhase("done");
       setStreamingTurnId(null);
-      playSound("answerReady", { volume: 0.5 });
-    }, 1850);
+      setStreamPhase("done");
+    }, 2200);
     return () => {
       window.clearTimeout(writeTimer);
       window.clearTimeout(doneTimer);
@@ -133,78 +295,99 @@ export default function ChatWorkspace({ isZh = false }: { isZh?: boolean }) {
   }, [streamingTurnId, active, reduced]);
 
   useEffect(() => {
-    const viewport = log.current;
-    const content = viewport?.firstElementChild;
-    if (!viewport || !content) return;
-    pinned.current = true;
-    const observer = new ResizeObserver(() => {
-      if (pinned.current) viewport.scrollTop = viewport.scrollHeight;
-    });
-    observer.observe(content);
-    return () => observer.disconnect();
-  }, [active, thread.turns.length]);
+    const el = logRef.current;
+    if (!el || !pinned.current) return;
+    el.scrollTop = el.scrollHeight;
+  }, [thread.turns.length, streamPhase, active]);
 
   function update(patch: Partial<Thread>) {
-    setThreads((all) => all.map((item, index) => (index === active ? { ...item, ...patch } : item)));
-  }
-
-  function select(index: number) {
-    if (index === active) return;
-    playSound("softTap", { volume: 0.55 });
-    setStreamingTurnId(null);
-    setStreamPhase("done");
-    setActive(index);
-  }
-
-  function stopStreaming() {
-    if (!streamingTurnId) return;
-    playSound("close", { volume: 0.6 });
-    const targetId = streamingTurnId;
     setThreads((all) =>
-      all.map((item, i) =>
-        i === active
-          ? { ...item, turns: item.turns.map((t) => (t.id === targetId ? { ...t, status: "stopped" } : t)) }
-          : item,
-      ),
+      all.map((item, i) => (i === active ? { ...item, ...patch } : item)),
     );
-    setStreamingTurnId(null);
-    setStreamPhase("done");
   }
 
-  function send(rawPrompt: string, effort?: PromptEffort) {
-    const prompt = rawPrompt.trim();
+  function select(i: number) {
+    if (i === active) return;
+    playSound("softTap", { volume: 0.45 });
+    setStreamingTurnId(null);
+    setStreamPhase("done");
+    pinned.current = true;
+    setActive(i);
+  }
+
+  function startNewChat() {
+    const empty = threads.findIndex((t) => !t.turns.length);
+    if (empty >= 0) return select(empty);
+    playSound("pop", { volume: 0.5 });
+    setStreamingTurnId(null);
+    setStreamPhase("done");
+    setThreads([
+      {
+        id: `thread-${++nextId.current}`,
+        title: isZh ? "新对话" : "New chat",
+        turns: [],
+        draft: "",
+      },
+      ...threads,
+    ]);
+    setActive(0);
+  }
+
+  function send(raw: string) {
+    const prompt = raw.trim();
     if (!prompt || streaming) return;
-    playSound("send", { volume: 0.7 });
-    const answer = writeDraft(prompt, model, isZh, effort?.id);
+    playSound("pop", { volume: 0.55 });
+    pinned.current = true;
     const id = `turn-${++nextId.current}`;
+    const answer = writeReply(prompt, model, mode, isZh);
     const turn: Turn = {
       id,
       prompt,
       model,
-      effort: effort?.label,
+      mode,
       answer,
       status: reduced ? "done" : "streaming",
     };
     update({
-      title: thread.turns.length ? thread.title : prompt,
-      turns: [...thread.turns, turn],
+      title: thread.turns.length ? thread.title : prompt.slice(0, 22),
       draft: "",
-      compacted: false,
+      turns: [...thread.turns, turn],
     });
     if (!reduced) {
       setStreamPhase("thinking");
       setStreamingTurnId(id);
     }
+  }
+
+  function stopStreaming() {
+    if (!streamingTurnId) return;
+    playSound("close", { volume: 0.5 });
+    update({
+      turns: thread.turns.map((turn) =>
+        turn.id === streamingTurnId ? { ...turn, status: "stopped" } : turn,
+      ),
+    });
+    setStreamingTurnId(null);
+    setStreamPhase("done");
   }
 
   function retryTurn(turn: Turn) {
     if (streaming) return;
     playSound("reset", { volume: 0.55 });
-    const answer = writeDraft(turn.prompt, model, isZh);
+    const answer = writeReply(turn.prompt, model, mode, isZh);
     const id = `turn-${++nextId.current}`;
     update({
       turns: thread.turns.map((t) =>
-        t.id === turn.id ? { ...t, id, model, answer, status: reduced ? "done" : "streaming" } : t,
+        t.id === turn.id
+          ? {
+              ...t,
+              id,
+              model,
+              mode,
+              answer,
+              status: reduced ? "done" : "streaming",
+            }
+          : t,
       ),
     });
     if (!reduced) {
@@ -213,167 +396,413 @@ export default function ChatWorkspace({ isZh = false }: { isZh?: boolean }) {
     }
   }
 
-  const chatTokens = thread.compacted ? 8.4 : Number((14.2 + thread.turns.length * 11.6).toFixed(1));
-  const contextSegments = [
+  const chatTokens = thread.compacted
+    ? 24.2
+    : Number((58.4 + thread.turns.length * 16.5).toFixed(1));
+  const contextSegments: ContextMeterSegment[] = [
     { id: "chat", label: isZh ? "对话" : "Chat", tokens: chatTokens },
-    { id: "style", label: isZh ? "语料" : "Brand", tokens: 12.4 },
+    { id: "files", label: isZh ? "文件" : "Files", tokens: 34.2 },
+    { id: "tools", label: isZh ? "工具" : "Tools", tokens: 12.6 },
     { id: "system", label: isZh ? "系统" : "System", tokens: 4.8 },
+    { id: "memory", label: isZh ? "记忆" : "Memory", tokens: 3.9 },
+  ];
+  const totalUsed = contextSegments.reduce((sum, s) => sum + s.tokens, 0);
+  const usedPercent = Math.min(100, Math.round((totalUsed / 200) * 100));
+
+  const navItems = [
+    { icon: Search, label: isZh ? "搜索" : "Search" },
+    { icon: FolderKanban, label: isZh ? "项目" : "Projects" },
+    { icon: Library, label: isZh ? "资料库" : "Library" },
+    { icon: Compass, label: isZh ? "探索" : "Explore", badge: "Beta" },
+    { icon: Plug, label: isZh ? "插件" : "Plugins" },
   ];
 
-  const enter = (delay: number) =>
-    reduced
-      ? {}
-      : {
-          initial: { opacity: 0, y: 8 },
-          animate: { opacity: 1, y: 0 },
-          transition: { ...SPRING, delay },
-        };
+  const composer = (
+    <div className="w-full max-w-[540px] overflow-visible rounded-[18px] border border-black/[0.1] bg-background shadow-[0_2px_12px_-4px_rgba(0,0,0,0.06)] transition-shadow focus-within:border-black/[0.18] focus-within:shadow-[0_4px_20px_-6px_rgba(0,0,0,0.1)] dark:border-white/[0.11] dark:bg-[#232325] dark:focus-within:border-white/[0.2]">
+      <textarea
+        rows={isEmpty ? 2 : 1}
+        value={thread.draft}
+        onChange={(e) => update({ draft: e.target.value })}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+            e.preventDefault();
+            send(thread.draft);
+          }
+        }}
+        placeholder={isZh ? "输入任何问题或任务…" : "Ask anything or start a task…"}
+        aria-label={isZh ? "输入消息" : "Message"}
+        className="w-full resize-none bg-transparent px-3.5 pt-3 pb-1.5 text-[13.5px] leading-relaxed text-foreground outline-none placeholder:text-muted-foreground/70"
+      />
+      <div className="flex items-center justify-between gap-2 px-2.5 pb-2 pt-0.5">
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => playSound("softTap", { volume: 0.4 })}
+            aria-label={isZh ? "添加附件" : "Attach"}
+            className="grid size-7 cursor-pointer place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-foreground/[0.06] hover:text-foreground"
+          >
+            <Plus className="size-3.5" />
+          </button>
+          <GlassTabs<"chat" | "cowork">
+            aria-label={isZh ? "工作模式" : "Mode"}
+            size="sm"
+            value={mode}
+            onValueChange={setMode}
+            options={[
+              { value: "chat", label: isZh ? "对话" : "Chat" },
+              { value: "cowork", label: isZh ? "协作" : "Cowork" },
+            ]}
+            className="bg-foreground/[0.045] p-0.5 [&>button]:h-6 [&>button]:px-2.5 [&>button]:text-[11px] [&>button]:font-medium"
+          />
+        </div>
+
+        <div className="flex items-center gap-1">
+          <ModelPicker
+            models={models}
+            value={model}
+            onChange={(next) => {
+              playSound("softTap", { volume: 0.5 });
+              setModel(next);
+            }}
+            searchable
+            labels={
+              isZh
+                ? {
+                    trigger: (name) => name,
+                    search: "搜索模型…",
+                    list: "选择模型",
+                    empty: "未找到匹配模型",
+                    speed: "速度",
+                    intelligence: "推理",
+                  }
+                : undefined
+            }
+          />
+          <button
+            type="button"
+            onClick={() => playSound("softTap", { volume: 0.4 })}
+            aria-label={isZh ? "语音模式" : "Voice mode"}
+            className="hidden size-7 cursor-pointer place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-foreground/[0.06] hover:text-foreground @[34rem]:grid"
+          >
+            <AudioLines className="size-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => playSound("softTap", { volume: 0.4 })}
+            aria-label={isZh ? "语音输入" : "Dictate"}
+            className="hidden size-7 cursor-pointer place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-foreground/[0.06] hover:text-foreground @[34rem]:grid"
+          >
+            <Mic className="size-3.5" />
+          </button>
+          {streaming ? (
+            <button
+              type="button"
+              onClick={stopStreaming}
+              aria-label={isZh ? "停止生成" : "Stop"}
+              className="grid size-7 cursor-pointer place-items-center rounded-lg bg-foreground text-background transition-transform hover:opacity-90 active:scale-95"
+            >
+              <Square className="size-2.5 fill-current" />
+            </button>
+          ) : (
+            <button
+              type="button"
+              disabled={!thread.draft.trim()}
+              onClick={() => send(thread.draft)}
+              aria-label={isZh ? "发送" : "Send"}
+              className="grid size-7 cursor-pointer place-items-center rounded-lg bg-foreground text-background transition-all hover:opacity-90 active:scale-95 disabled:cursor-default disabled:opacity-25"
+            >
+              <ArrowUp className="size-3.5 stroke-[2.2]" />
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
 
   return (
-    <motion.div
-      {...enter(0)}
-      className="@container mx-auto w-full max-w-5xl overflow-hidden rounded-2xl border border-border/70 bg-background text-sm text-foreground shadow-xs"
-    >
-      <div className="grid @[42rem]:grid-cols-[14rem_minmax(0,1fr)] @[56rem]:grid-cols-[15.5rem_minmax(0,1fr)]">
-        <aside className="flex min-w-0 flex-col justify-between border-b border-border/60 bg-muted/25 @[42rem]:border-r @[42rem]:border-b-0">
-          <div className="min-w-0 p-3">
-            <div className="mb-2.5 flex items-center justify-between gap-2 px-1">
-              <span className="text-xs font-semibold tracking-tight text-foreground">
-                {isZh ? "对话工作区" : "Threads"}
-              </span>
-              <Button
-                type="button"
-                size="icon-xs"
-                variant="ghost"
-                aria-label={isZh ? "新对话" : "New conversation"}
-                onClick={() => {
-                  const empty = threads.findIndex((t) => !t.turns.length);
-                  if (empty >= 0) return select(empty);
-                  playSound("pop", { volume: 0.6 });
-                  setStreamingTurnId(null);
-                  setStreamPhase("done");
-                  setThreads([
-                    { id: `thread-${++nextId.current}`, title: isZh ? "新对话" : "New chat", turns: [], draft: "" },
-                    ...threads,
-                  ]);
-                  setActive(0);
-                }}
-              >
-                <Plus className="size-3.5" />
-              </Button>
-            </div>
-            <nav aria-label={isZh ? "对话历史" : "History"} className="flex max-h-56 gap-1 overflow-auto @[42rem]:flex-col">
-              {threads.map((item, i) => (
+    <div className="@container relative mx-auto flex h-[520px] w-full max-w-[900px] overflow-visible rounded-[20px] border border-black/[0.08] bg-background text-sm text-foreground shadow-[0_14px_40px_-14px_rgba(0,0,0,0.1)] dark:border-white/[0.1] dark:bg-[#19191B] dark:shadow-[0_18px_48px_-14px_rgba(0,0,0,0.6)]">
+      {/* Compact neutral sidebar */}
+      <AnimatePresence initial={false}>
+        {sidebarOpen && (
+          <motion.aside
+            initial={reduced ? false : { width: 0, opacity: 0 }}
+            animate={{ width: 208, opacity: 1 }}
+            exit={reduced ? undefined : { width: 0, opacity: 0 }}
+            transition={reduced ? { duration: 0 } : SPRING}
+            className="hidden shrink-0 flex-col justify-between overflow-hidden rounded-l-[19px] border-r border-black/[0.06] bg-neutral-50/90 @[42rem]:flex dark:border-white/[0.07] dark:bg-[#141416]"
+          >
+            <div className="flex min-h-0 flex-1 flex-col px-2 pt-2.5">
+              <div className="mb-2 flex items-center justify-between px-1">
                 <button
-                  key={item.id}
                   type="button"
-                  aria-pressed={active === i}
-                  onClick={() => select(i)}
-                  className="flex max-w-full shrink-0 cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs text-muted-foreground hover:bg-muted/70 hover:text-foreground aria-pressed:bg-primary/10 aria-pressed:font-medium aria-pressed:text-primary motion-safe:transition-colors"
+                  aria-label={isZh ? "收起侧边栏" : "Toggle sidebar"}
+                  onClick={() => {
+                    playSound("softTap", { volume: 0.4 });
+                    setSidebarOpen(false);
+                  }}
+                  className="grid size-6 cursor-pointer place-items-center rounded-md text-muted-foreground transition-colors hover:bg-foreground/[0.06] hover:text-foreground"
                 >
-                  <MessageSquare className="size-3.5 shrink-0 opacity-70" />
-                  <span className="truncate">{item.title}</span>
-                  <span className="ml-auto font-mono text-[10px] opacity-55 tabular-nums">{item.turns.length}</span>
+                  <PanelLeft className="size-3.5" />
+                </button>
+
+                <div className="inline-flex items-center rounded-lg border border-black/[0.06] bg-background p-0.5 dark:border-white/[0.08] dark:bg-white/[0.04]">
+                  <span className="grid size-5 place-items-center rounded-md bg-foreground/[0.08] text-foreground">
+                    <MessageCircle className="size-3" />
+                  </span>
+                  <span className="grid size-5 place-items-center text-muted-foreground">
+                    <Code2 className="size-3" />
+                  </span>
+                </div>
+              </div>
+
+              <div className="space-y-0.5">
+                <button
+                  type="button"
+                  onClick={startNewChat}
+                  className={cn(
+                    "flex h-7.5 w-full cursor-pointer items-center gap-2 rounded-lg px-2 text-[12.5px] transition-colors",
+                    isEmpty
+                      ? "bg-foreground/[0.07] font-medium text-foreground"
+                      : "text-foreground/80 hover:bg-foreground/[0.04]",
+                  )}
+                >
+                  <Plus className="size-3.5 stroke-[2]" />
+                  <span>{isZh ? "新对话" : "New chat"}</span>
+                </button>
+
+                {navItems.map(({ icon: Icon, label, badge }) => (
+                  <button
+                    key={label}
+                    type="button"
+                    onClick={() => playSound("softTap", { volume: 0.35 })}
+                    className="flex h-7.5 w-full cursor-pointer items-center gap-2 rounded-lg px-2 text-[12.5px] text-foreground/75 transition-colors hover:bg-foreground/[0.04] hover:text-foreground"
+                  >
+                    <Icon className="size-3.5 shrink-0 opacity-70" />
+                    <span className="truncate">{label}</span>
+                    {badge && (
+                      <Badge
+                        variant="secondary"
+                        className="ml-auto rounded-md bg-foreground/[0.06] px-1.5 py-0 text-[10px] font-normal text-muted-foreground"
+                      >
+                        {badge}
+                      </Badge>
+                    )}
+                  </button>
+                ))}
+              </div>
+
+              <div className="mt-3.5 flex min-h-0 flex-1 flex-col">
+                <div className="mb-1 flex items-center justify-between px-2 text-[11px] font-medium text-muted-foreground">
+                  <span>{isZh ? "最近对话" : "Recents"}</span>
+                  <ListFilter className="size-3 opacity-70" />
+                </div>
+                <nav
+                  aria-label={isZh ? "对话历史" : "History"}
+                  className="no-scrollbar flex-1 space-y-0.5 overflow-y-auto pb-2"
+                >
+                  {threads
+                    .map((t, idx) => ({ t, idx }))
+                    .filter(({ t }) => t.turns.length > 0)
+                    .map(({ t, idx }) => (
+                      <button
+                        key={t.id}
+                        type="button"
+                        aria-pressed={active === idx}
+                        onClick={() => select(idx)}
+                        className={cn(
+                          "flex h-7 w-full cursor-pointer items-center gap-2 rounded-lg px-2 text-left text-[12px] transition-colors",
+                          active === idx
+                            ? "bg-foreground/[0.07] font-medium text-foreground"
+                            : "text-foreground/70 hover:bg-foreground/[0.04] hover:text-foreground",
+                        )}
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="size-1.5 shrink-0 rounded-full border border-current opacity-40"
+                        />
+                        <span className="truncate">{t.title}</span>
+                      </button>
+                    ))}
+                </nav>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between border-t border-black/[0.06] px-2.5 py-2 dark:border-white/[0.07]">
+              <div className="flex min-w-0 items-center gap-2">
+                <Avatar className="size-6">
+                  <AvatarFallback className="bg-primary text-[10.5px] font-semibold text-primary-foreground">
+                    U
+                  </AvatarFallback>
+                </Avatar>
+                <span className="truncate text-xs font-medium text-foreground">
+                  {isZh ? "工作区" : "Workspace"}
+                </span>
+              </div>
+              <span className="text-[10.5px] text-muted-foreground tabular-nums">
+                200k
+              </span>
+            </div>
+          </motion.aside>
+        )}
+      </AnimatePresence>
+
+      {/* Main canvas */}
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="flex h-11 shrink-0 items-center justify-between px-3.5">
+          <div className="flex min-w-0 items-center gap-1.5">
+            {!sidebarOpen && (
+              <button
+                type="button"
+                aria-label={isZh ? "展开侧边栏" : "Open sidebar"}
+                onClick={() => {
+                  playSound("softTap", { volume: 0.4 });
+                  setSidebarOpen(true);
+                }}
+                className="hidden size-7 cursor-pointer place-items-center rounded-md text-muted-foreground transition-colors hover:bg-foreground/[0.06] hover:text-foreground @[42rem]:grid"
+              >
+                <PanelLeft className="size-4" />
+              </button>
+            )}
+            {!isEmpty && (
+              <span className="truncate text-[13px] font-medium text-foreground/85">
+                {thread.title}
+              </span>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2">
+            {streaming && (
+              <AiStatus
+                state={streamPhase}
+                label={
+                  streamPhase === "thinking"
+                    ? isZh
+                      ? "思考中"
+                      : "Thinking"
+                    : isZh
+                      ? "撰写中"
+                      : "Writing"
+                }
+                timer={false}
+              />
+            )}
+
+            <Popover>
+              <PopoverTrigger asChild>
+                <button
+                  type="button"
+                  onClick={() => playSound("softTap", { volume: 0.45 })}
+                  aria-label={isZh ? "查看上下文窗口" : "Inspect context window"}
+                  className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full border border-black/[0.08] bg-foreground/[0.025] px-2.5 text-[11px] font-medium tabular-nums text-foreground/75 transition-colors hover:bg-foreground/[0.05] hover:text-foreground dark:border-white/[0.1]"
+                >
+                  <Gauge className="size-3 text-primary" />
+                  <span>{usedPercent}%</span>
+                </button>
+              </PopoverTrigger>
+              <PopoverContent
+                align="end"
+                className="w-[340px] max-w-[90vw] border-0 bg-transparent p-0 shadow-none"
+              >
+                <ContextMeter
+                  segments={contextSegments}
+                  total={200}
+                  sound
+                  canCompact={!thread.compacted}
+                  onCompact={() => {
+                    playSound("softTap", { volume: 0.55 });
+                    update({ compacted: true });
+                  }}
+                  labels={
+                    isZh
+                      ? {
+                          title: "上下文窗口",
+                          of: "/",
+                          compact: "压缩",
+                          bar: "条形",
+                          field: "点阵",
+                        }
+                      : {
+                          title: "Context window",
+                          of: "/",
+                          compact: "Compact",
+                          bar: "Bar",
+                          field: "Field",
+                        }
+                  }
+                />
+              </PopoverContent>
+            </Popover>
+          </div>
+        </header>
+
+        {isEmpty ? (
+          <div className="flex flex-1 flex-col items-center justify-center px-5 pb-8">
+            <motion.h2
+              initial={reduced ? false : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={reduced ? { duration: 0 } : SPRING}
+              className="mb-4 text-center text-[22px] font-semibold tracking-tight text-foreground @[42rem]:text-[25px]"
+            >
+              {isZh ? "有什么可以帮你？" : "What can I help you build?"}
+            </motion.h2>
+            {composer}
+            <div
+              className="mt-3 flex flex-wrap items-center justify-center gap-1.5"
+              role="group"
+              aria-label={isZh ? "快捷提示" : "Quick prompts"}
+            >
+              {suggestions.map((topic) => (
+                <button
+                  key={topic}
+                  type="button"
+                  onClick={() => send(topic)}
+                  className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full border border-black/[0.07] bg-foreground/[0.02] px-3 text-[11.5px] text-muted-foreground transition-colors hover:border-black/[0.14] hover:text-foreground dark:border-white/[0.08]"
+                >
+                  <Sparkles className="size-3 text-primary" />
+                  {topic}
                 </button>
               ))}
-            </nav>
+            </div>
           </div>
-          <div className="hidden border-t border-border/60 p-3 @[42rem]:block">
-            <ContextMeter
-              segments={contextSegments}
-              total={128}
-              variant="bar"
-              tone="mono"
-              showViewToggle={false}
-              canCompact={!thread.compacted && thread.turns.length > 0}
-              onCompact={() => {
-                playSound("softTap", { volume: 0.55 });
-                update({ compacted: true });
+        ) : (
+          <>
+            <div
+              ref={logRef}
+              onScroll={(event) => {
+                const el = event.currentTarget;
+                pinned.current =
+                  el.scrollHeight - el.clientHeight - el.scrollTop < 16;
               }}
-              labels={
-                isZh
-                  ? { title: "上下文", of: "/", compact: "压缩", bar: "条形", field: "点阵" }
-                  : { title: "Context", of: "/", compact: "Compact", bar: "Bar", field: "Field" }
-              }
-              className="rounded-none border-0 bg-transparent p-0 shadow-none"
-            />
-          </div>
-        </aside>
-
-        <div className="flex min-w-0 flex-col">
-          <header className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 px-4 py-2.5">
-            <ModelPicker
-              models={models}
-              value={model}
-              onChange={(next) => {
-                playSound("softTap", { volume: 0.5 });
-                setModel(next);
-              }}
-              searchable={false}
-              labels={
-                isZh
-                  ? { trigger: (name) => name, list: "选择模型", speed: "速度", intelligence: "推理" }
-                  : undefined
-              }
-            />
-            <AiStatus
-              state={streaming ? streamPhase : "done"}
-              label={
-                streaming
-                  ? streamPhase === "thinking"
-                    ? isZh ? "思考中" : "Thinking"
-                    : isZh ? "撰写中" : "Writing"
-                  : isZh ? "就绪" : "Ready"
-              }
-              timer={false}
-            />
-          </header>
-
-          <div
-            ref={log}
-            onScroll={(event) => {
-              const el = event.currentTarget;
-              pinned.current = el.scrollHeight - el.clientHeight - el.scrollTop < 16;
-            }}
-            role="log"
-            aria-label={isZh ? "消息" : "Messages"}
-            className="h-64 overflow-y-auto overscroll-contain px-4 py-4 @[42rem]:h-[clamp(15rem,36svh,22rem)] @[42rem]:px-6"
-          >
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.div
-                key={thread.id}
-                initial={reduced ? false : { opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={reduced ? undefined : { opacity: 0, y: -4 }}
-                transition={reduced ? { duration: 0 } : { duration: 0.16 }}
-                className="grid gap-6 [overflow-wrap:anywhere]"
-              >
-                {!thread.turns.length && (
-                  <div className="flex flex-col items-center justify-center gap-2 py-14 text-center">
-                    <p className="text-sm font-medium text-foreground">
-                      {isZh ? "开始撰写发布说明" : "Draft a launch note"}
-                    </p>
-                    <p className="max-w-xs text-xs leading-relaxed text-muted-foreground">
-                      {isZh ? "输入一个功能名称，或直接点选下方快捷主题。" : "Enter a feature name or pick a quick topic below."}
-                    </p>
-                  </div>
-                )}
+              role="log"
+              aria-label={isZh ? "消息" : "Messages"}
+              className="no-scrollbar flex-1 overflow-y-auto overscroll-contain px-5 py-2.5 @[42rem]:px-7"
+            >
+              <div className="mx-auto flex w-full max-w-[540px] flex-col gap-5 pb-4 [overflow-wrap:anywhere]">
                 {thread.turns.map((turn) => (
                   <motion.div
                     key={turn.id}
-                    initial={reduced ? false : { opacity: 0, y: 6 }}
+                    initial={reduced ? false : { opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={reduced ? { duration: 0 } : SPRING}
-                    className="grid gap-3.5"
+                    className="flex flex-col gap-3.5"
                   >
-                    <div className="max-w-[85%] justify-self-end rounded-2xl bg-muted px-3.5 py-2 text-foreground">
+                    <div className="max-w-[82%] self-end rounded-2xl bg-foreground/[0.055] px-3.5 py-2 text-[13.5px] leading-relaxed text-foreground">
                       {turn.prompt}
                     </div>
                     <div className="space-y-1.5">
                       <div className="flex items-center gap-2 text-xs text-muted-foreground">
                         <span className="size-1.5 rounded-full bg-primary" />
-                        <span className="font-medium text-foreground">{turn.model}</span>
-                        {turn.effort && <span>· {turn.effort}</span>}
+                        <span className="font-medium text-foreground">
+                          {turn.model}
+                        </span>
+                        {turn.mode === "cowork" && (
+                          <Badge
+                            variant="secondary"
+                            className="rounded-full px-2 py-0 text-[10px] font-medium"
+                          >
+                            {isZh ? "协作" : "Cowork"}
+                          </Badge>
+                        )}
                       </div>
                       <StreamingResponse
                         text={turn.answer}
@@ -392,44 +821,20 @@ export default function ChatWorkspace({ isZh = false }: { isZh?: boolean }) {
                               }
                             : undefined
                         }
-                        className="text-sm"
+                        className="text-[13.5px] leading-[1.65]"
                       />
                     </div>
                   </motion.div>
                 ))}
-              </motion.div>
-            </AnimatePresence>
-          </div>
-
-          <div className="border-t border-border/60 bg-muted/15">
-            <div className="flex flex-wrap gap-1.5 px-4 pt-2.5" role="group" aria-label={isZh ? "试用示例" : "Try a sample"}>
-              {suggestions.map((topic) => (
-                <button
-                  key={topic}
-                  type="button"
-                  disabled={streaming}
-                  onClick={() => send(topic)}
-                  className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-full bg-muted/70 px-2.5 text-xs text-muted-foreground hover:bg-muted hover:text-foreground disabled:cursor-default disabled:opacity-45 motion-safe:transition-colors"
-                >
-                  <Plus aria-hidden className="size-3" />
-                  {topic}
-                </button>
-              ))}
+              </div>
             </div>
-            <PromptBox
-              value={thread.draft}
-              onValueChange={(value) => update({ draft: value })}
-              onSubmit={(prompt, effort) => send(prompt, effort)}
-              status={streaming ? "streaming" : "idle"}
-              onStop={stopStreaming}
-              placeholder={placeholder}
-              hint={isZh ? "长按发送切换深度" : "Hold send for depth"}
-              labels={isZh ? { send: "发送", stop: "停止" } : undefined}
-              className="w-full min-w-0 rounded-none border-0 bg-transparent shadow-none dark:bg-transparent"
-            />
-          </div>
-        </div>
+
+            <div className="flex shrink-0 justify-center px-5 pb-3.5 pt-1 @[42rem]:px-7">
+              {composer}
+            </div>
+          </>
+        )}
       </div>
-    </motion.div>
+    </div>
   );
 }

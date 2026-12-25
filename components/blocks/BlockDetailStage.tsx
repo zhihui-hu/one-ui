@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { motion, useReducedMotion } from "motion/react";
 import {
   Check,
   ChevronLeft,
@@ -37,6 +38,7 @@ const TOOL_BTN =
 export default function BlockDetailStage({ block }: { block: Block }) {
   const { lang, m, href } = useI18n();
   const zh = lang === "zh";
+  const reduced = useReducedMotion() ?? false;
   const [device, setDevice] = useState<"desktop" | "mobile">("desktop");
   const [revision, setRevision] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -90,15 +92,22 @@ export default function BlockDetailStage({ block }: { block: Block }) {
           ref={stageRef}
           className="sfx-view-in no-scrollbar relative flex size-full items-center justify-center overflow-auto px-4 pb-16 pt-16 md:px-10"
         >
-          <div
+          <motion.div
             key={`${block.id}-${revision}`}
+            initial={reduced ? false : { opacity: 0, y: 16, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={
+              reduced
+                ? { duration: 0 }
+                : { type: "spring", stiffness: 320, damping: 28, mass: 0.85 }
+            }
             className={cn(
               "@container mx-auto my-auto w-full min-w-0 transition-[max-width] duration-300",
               device === "mobile" ? "max-w-[392px]" : "max-w-5xl",
             )}
           >
             <Preview isZh={zh} />
-          </div>
+          </motion.div>
           <SyntheticCursorOverlay
             containerRef={stageRef}
             playing={playing}

@@ -1,11 +1,10 @@
 import {
-  BookOpenText,
   CheckCircle2,
+  Code2,
   Compass,
-  CreditCard,
   Folder,
-  LayoutDashboard,
   Headphones,
+  LayoutDashboard,
   LayoutGrid,
   Megaphone,
   MessageSquare,
@@ -13,11 +12,14 @@ import {
   PanelsTopLeft,
   Play,
   Settings,
+  Shapes,
   ShieldCheck,
   ShoppingBag,
   SlidersHorizontal,
   Sparkles,
-  Workflow,
+  Tag,
+  Users,
+  WandSparkles,
   type LucideIcon,
 } from "lucide-react";
 import { BLOCKS, type Block, type BlockCategorySlug } from "./blocks";
@@ -61,17 +63,15 @@ export type BlockCategoryMeta = {
 };
 
 const groups = {
-  interactive: { label: { en: "Interactive showcase", zh: "交互动效展示" }, Icon: MousePointerClick },
-  ai: { label: { en: "AI chat & models", zh: "AI 对话与模型" }, Icon: Sparkles },
-  media: { label: { en: "Audio & presence", zh: "音频与协作" }, Icon: Headphones },
-  knowledge: { label: { en: "Research & writing", zh: "知识检索与写作" }, Icon: BookOpenText },
-  agent: { label: { en: "Agent workflows", zh: "Agent 任务与审批" }, Icon: Workflow },
-  layout: { label: { en: "Workspace navigation", zh: "工作区导航" }, Icon: PanelsTopLeft },
-  dashboard: { label: { en: "Analytics", zh: "数据看板" }, Icon: LayoutDashboard },
-  auth: { label: { en: "Sign-in & sign-up", zh: "登录与注册" }, Icon: ShieldCheck },
-  management: { label: { en: "Teams & billing", zh: "团队与账单" }, Icon: CreditCard },
-  settings: { label: { en: "Settings & preferences", zh: "设置与偏好" }, Icon: SlidersHorizontal },
-  pricing: { label: { en: "Marketing & pricing", zh: "产品展示与定价" }, Icon: Megaphone },
+  ai: { label: { en: "AI & Agents", zh: "AI 与智能体" }, Icon: Sparkles },
+  dashboard: { label: { en: "Analytics & Data", zh: "数据与看板" }, Icon: LayoutDashboard },
+  workspace: { label: { en: "Workspace & Admin", zh: "工作区与管理" }, Icon: PanelsTopLeft },
+  collaboration: { label: { en: "Tasks & Collaboration", zh: "项目与协作" }, Icon: Users },
+  auth: { label: { en: "Auth & Onboarding", zh: "登录与引导" }, Icon: ShieldCheck },
+  marketing: { label: { en: "Marketing & Landing", zh: "官网与营销" }, Icon: Megaphone },
+  media: { label: { en: "Audio & Media", zh: "音视频与媒体" }, Icon: Headphones },
+  controls: { label: { en: "Inputs & Widgets", zh: "表单与控件" }, Icon: SlidersHorizontal },
+  visual: { label: { en: "Visual & Motion", zh: "视觉与动效" }, Icon: WandSparkles },
 } satisfies Record<BlockCategorySlug, Pick<BlockCategoryMeta, "label" | "Icon">>;
 
 export const BLOCK_CATEGORIES: readonly BlockCategoryMeta[] = (
@@ -94,77 +94,124 @@ export function isBlockCategory(value: string): value is BlockCategorySlug {
 export type IconCategorySlug =
   | "navigation"
   | "actions"
-  | "media"
   | "communication"
+  | "media"
   | "files"
+  | "layout"
   | "system"
   | "status"
   | "commerce"
-  | "layout";
+  | "development"
+  | "users"
+  | "brands"
+  | "other";
 
 export type IconCategoryMeta = {
   slug: IconCategorySlug;
   href: string;
   label: { en: string; zh: string };
   Icon: LucideIcon;
+  count: number;
 };
 
 export const ICON_CATEGORIES: readonly IconCategoryMeta[] = [
   {
     slug: "navigation",
     href: "/icons/navigation",
-    label: { en: "Navigation", zh: "导航" },
+    label: { en: "Navigation", zh: "导航与方向" },
     Icon: Compass,
+    count: 1830,
   },
   {
     slug: "actions",
     href: "/icons/actions",
-    label: { en: "Actions", zh: "操作" },
+    label: { en: "Actions", zh: "操作与编辑" },
     Icon: MousePointerClick,
-  },
-  {
-    slug: "media",
-    href: "/icons/media",
-    label: { en: "Media", zh: "媒体" },
-    Icon: Play,
+    count: 2106,
   },
   {
     slug: "communication",
     href: "/icons/communication",
-    label: { en: "Communication", zh: "通信" },
+    label: { en: "Communication", zh: "通信与消息" },
     Icon: MessageSquare,
+    count: 1152,
+  },
+  {
+    slug: "media",
+    href: "/icons/media",
+    label: { en: "Media", zh: "媒体与影音" },
+    Icon: Play,
+    count: 1001,
   },
   {
     slug: "files",
     href: "/icons/files",
-    label: { en: "Files", zh: "文件" },
+    label: { en: "Files", zh: "文件与文档" },
     Icon: Folder,
-  },
-  {
-    slug: "system",
-    href: "/icons/system",
-    label: { en: "System", zh: "系统" },
-    Icon: Settings,
-  },
-  {
-    slug: "status",
-    href: "/icons/status",
-    label: { en: "Status", zh: "状态" },
-    Icon: CheckCircle2,
-  },
-  {
-    slug: "commerce",
-    href: "/icons/commerce",
-    label: { en: "Commerce", zh: "电商" },
-    Icon: ShoppingBag,
+    count: 1317,
   },
   {
     slug: "layout",
     href: "/icons/layout",
-    label: { en: "Layout", zh: "布局" },
+    label: { en: "Layout", zh: "布局与界面" },
     Icon: LayoutGrid,
+    count: 1443,
+  },
+  {
+    slug: "system",
+    href: "/icons/system",
+    label: { en: "System", zh: "系统与设备" },
+    Icon: Settings,
+    count: 1271,
+  },
+  {
+    slug: "status",
+    href: "/icons/status",
+    label: { en: "Status", zh: "状态与安全" },
+    Icon: CheckCircle2,
+    count: 805,
+  },
+  {
+    slug: "commerce",
+    href: "/icons/commerce",
+    label: { en: "Commerce", zh: "商业与金融" },
+    Icon: ShoppingBag,
+    count: 970,
+  },
+  {
+    slug: "development",
+    href: "/icons/development",
+    label: { en: "Development", zh: "开发与数据" },
+    Icon: Code2,
+    count: 1104,
+  },
+  {
+    slug: "users",
+    href: "/icons/users",
+    label: { en: "Users", zh: "用户与团队" },
+    Icon: Users,
+    count: 450,
+  },
+  {
+    slug: "brands",
+    href: "/icons/brands",
+    label: { en: "Brands", zh: "品牌标志" },
+    Icon: Tag,
+    count: 3751,
+  },
+  {
+    slug: "other",
+    href: "/icons/other",
+    label: { en: "Life & Other", zh: "生活与其他" },
+    Icon: Shapes,
+    count: 7398,
   },
 ];
+
+export const TOTAL_UNIFIED_ICONS = ICON_CATEGORIES.reduce(
+  (sum, item) => sum + item.count,
+  0,
+);
 
 export function isIconCategory(value: string): value is IconCategorySlug {
   return ICON_CATEGORIES.some((item) => item.slug === value);

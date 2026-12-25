@@ -12,8 +12,8 @@ export async function generateMetadata({
   const title = lang === "zh" ? "图标" : "Icons";
   const description =
     lang === "zh"
-      ? "精选 Lucide 图标库，支持实时搜索、尺寸与描边调整以及一键复制。"
-      : "Curated Lucide icons with instant search, size and stroke controls, and one-click copy.";
+      ? "内置 Lucide、Tabler、Phosphor、MingCute、Remix、Heroicons 与 Simple Icons 共 24,598 个开源图标，支持实时搜索、按需懒加载与一键复制。"
+      : "24,598 open-source icons across Lucide, Tabler, Phosphor, MingCute, Remix, Heroicons, and Simple Icons with instant search, lazy loading, and one-click copy.";
 
   return {
     title,

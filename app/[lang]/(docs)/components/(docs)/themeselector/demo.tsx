@@ -15,7 +15,7 @@ export default function ThemeSelectorPage() {
     ...theme,
     label: names[theme.value] ?? theme.label,
   }));
-  const { resolvedTheme, setTheme } = useTheme();
+  const { theme, setTheme } = useTheme();
   // false during ssr and hydration, so the first client render matches the server
   const hydrated = useSyncExternalStore(
     subscribe,
@@ -25,22 +25,12 @@ export default function ThemeSelectorPage() {
 
   return (
     <div className="relative flex h-full items-center justify-center px-6 font-runde">
-      <div className="flex min-w-0 flex-col gap-4 rounded-[calc(22px*var(--corner-scale))] bg-white px-5 py-4 dark:bg-black">
-        <div className="flex flex-col gap-0.5">
-          <p className="text-base font-semibold tracking-[-0.01em] text-black dark:text-white">
-            {t.title}
-          </p>
-          <p className="text-[13px] font-medium text-[#868593]">
-            {t.description}
-          </p>
-        </div>
-        <ThemeSelector
-          themes={themes}
-          aria-label={t.title}
-          value={hydrated ? (resolvedTheme ?? null) : null}
-          onChange={setTheme}
-        />
-      </div>
+      <ThemeSelector
+        themes={themes}
+        aria-label={t.title}
+        value={hydrated ? theme : null}
+        onChange={setTheme}
+      />
     </div>
   );
 }

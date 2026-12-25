@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Play, SlidersHorizontal, Square, X } from "lucide-react";
 import { CatalogPageTransition } from "@/components/catalog/CatalogStage";
 import {
@@ -174,6 +174,9 @@ function ComponentMasonryCard({
   );
 }
 
+const INITIAL_BATCH = 15;
+const BATCH_STEP = 15;
+
 export default function ComponentsGallery({
   sections,
   totalCount,
@@ -187,6 +190,8 @@ export default function ComponentsGallery({
     ComponentCategory | "all"
   >("all");
   const [playingSlug, setPlayingSlug] = useState<string | null>(null);
+  const [visibleCount, setVisibleCount] = useState(INITIAL_BATCH);
+  const loadMoreRef = useRef<HTMLDivElement>(null);
 
   const allItems = useMemo(
     () => sections.flatMap((section) => section.items),
@@ -197,6 +202,30 @@ export default function ComponentsGallery({
     if (selectedCategory === "all") return allItems;
     return allItems.filter((item) => item.category === selectedCategory);
   }, [allItems, selectedCategory]);
+
+  const visibleItems = useMemo(
+    () => filteredItems.slice(0, visibleCount),
+    [filteredItems, visibleCount],
+  );
+  const hasMore = visibleCount < filteredItems.length;
+
+  useEffect(() => {
+    if (!hasMore) return;
+    const node = loadMoreRef.current;
+    if (!node || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setVisibleCount((count) =>
+            Math.min(filteredItems.length, count + BATCH_STEP),
+          );
+        }
+      },
+      { rootMargin: "600px 0px" },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [hasMore, filteredItems.length]);
 
   return (
     <CatalogPageTransition
@@ -213,7 +242,10 @@ export default function ComponentsGallery({
       >
         <button
           type="button"
-          onClick={() => setSelectedCategory("all")}
+          onClick={() => {
+            setSelectedCategory("all");
+            setVisibleCount(INITIAL_BATCH);
+          }}
           className={cn(
             "inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full px-4 text-xs font-medium transition-all duration-150 hover:scale-[0.97] active:scale-[0.94]",
             selectedCategory === "all"
@@ -229,7 +261,10 @@ export default function ComponentsGallery({
             <button
               key={section.id}
               type="button"
-              onClick={() => setSelectedCategory(active ? "all" : section.id)}
+              onClick={() => {
+                setSelectedCategory(active ? "all" : section.id);
+                setVisibleCount(INITIAL_BATCH);
+              }}
               className={cn(
                 "inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full px-4 text-xs font-medium transition-all duration-150 hover:scale-[0.97] active:scale-[0.94]",
                 active
@@ -246,7 +281,7 @@ export default function ComponentsGallery({
 
       {/* bounded-height masonry waterfall */}
       <div className="columns-1 gap-4 @[36rem]:columns-2 @[60rem]:columns-3">
-        {filteredItems.map((item) => {
+        {visibleItems.map((item) => {
           const slug = componentSlug(item.href);
           return (
             <ComponentMasonryCard
@@ -261,6 +296,8 @@ export default function ComponentsGallery({
           );
         })}
       </div>
+
+      {hasMore && <div ref={loadMoreRef} aria-hidden="true" className="h-4 w-full" />}
 
       {!filteredItems.length && (
         <p
