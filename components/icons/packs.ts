@@ -26,6 +26,13 @@ export interface IconPackData {
 
 export type PackCopyFormat = "jsx" | "import" | "svg" | "name";
 
+export interface IconStyleOptions {
+  color?: string;
+  rotate?: number;
+  flipH?: boolean;
+  flipV?: boolean;
+}
+
 export const ICON_PACKS: readonly IconPackMeta[] = [
   {
     id: "lucide",
@@ -199,15 +206,55 @@ export function hasAdjustableStroke(body: string): boolean {
   return body.includes('stroke-width="');
 }
 
+function buildSvgTransform(
+  width: number,
+  height: number,
+  options?: IconStyleOptions,
+): string | null {
+  if (!options) return null;
+  const parts: string[] = [];
+  const cx = width / 2;
+  const cy = height / 2;
+  if (options.rotate && options.rotate % 360 !== 0) {
+    parts.push(`rotate(${options.rotate} ${cx} ${cy})`);
+  }
+  if (options.flipH || options.flipV) {
+    const sx = options.flipH ? -1 : 1;
+    const sy = options.flipV ? -1 : 1;
+    parts.push(`translate(${cx} ${cy}) scale(${sx} ${sy}) translate(${-cx} ${-cy})`);
+  }
+  return parts.length > 0 ? parts.join(" ") : null;
+}
+
+function buildCssTransform(options?: IconStyleOptions): string | null {
+  if (!options) return null;
+  const parts: string[] = [];
+  if (options.rotate && options.rotate % 360 !== 0) {
+    parts.push(`rotate(${options.rotate}deg)`);
+  }
+  if (options.flipH) parts.push("scaleX(-1)");
+  if (options.flipV) parts.push("scaleY(-1)");
+  return parts.length > 0 ? parts.join(" ") : null;
+}
+
 export function buildRawSvg(
   body: string,
   width: number,
   height: number,
   size: number,
   strokeWidth: number,
+  options?: IconStyleOptions,
 ): string {
   const resolvedBody = applyStrokeWidth(body, strokeWidth);
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${width} ${height}">${resolvedBody}</svg>`;
+  const colorAttr =
+    options?.color && options.color !== "currentColor"
+      ? ` color="${options.color}"`
+      : "";
+  const transform = buildSvgTransform(width, height, options);
+  const inner = transform
+    ? `<g transform="${transform}">${resolvedBody}</g>`
+    : resolvedBody;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${width} ${height}"${colorAttr}>${inner}</svg>`;
 }
 
 export function formatPackIconSnippet(
@@ -219,6 +266,7 @@ export function formatPackIconSnippet(
   format: PackCopyFormat,
   size: number,
   strokeWidth: number,
+  options?: IconStyleOptions,
 ): string {
   const comp = toPackComponentName(pack, name);
   const sizeClass = SIZE_CLASS_MAP[size] ?? `size-[${size}px]`;
@@ -228,7 +276,7 @@ export function formatPackIconSnippet(
   }
 
   if (format === "svg") {
-    return buildRawSvg(body, width, height, size, strokeWidth);
+    return buildRawSvg(body, width, height, size, strokeWidth, options);
   }
 
   if (format === "import") {
@@ -253,17 +301,28 @@ export function formatPackIconSnippet(
   }
 
   // jsx format
+  const styleEntries: string[] = [];
+  if (options?.color && options.color !== "currentColor") {
+    styleEntries.push(`color: "${options.color}"`);
+  }
+  const cssTransform = buildCssTransform(options);
+  if (cssTransform) {
+    styleEntries.push(`transform: "${cssTransform}"`);
+  }
+  const styleAttr =
+    styleEntries.length > 0 ? ` style={{ ${styleEntries.join(", ")} }}` : "";
+
   if (pack === "mingcute") {
-    return `<Icon icon="mingcute:${name}" className="${sizeClass}" />`;
+    return `<Icon icon="mingcute:${name}" className="${sizeClass}"${styleAttr} />`;
   }
   if (pack === "ph" && name.endsWith("-duotone")) {
-    return `<${comp} className="${sizeClass}" weight="duotone" />`;
+    return `<${comp} className="${sizeClass}" weight="duotone"${styleAttr} />`;
   }
   if (pack === "tabler" && hasAdjustableStroke(body) && strokeWidth !== 2) {
-    return `<${comp} className="${sizeClass}" stroke={${strokeWidth}} />`;
+    return `<${comp} className="${sizeClass}" stroke={${strokeWidth}}${styleAttr} />`;
   }
   if (pack === "lucide" && strokeWidth !== 2) {
-    return `<${comp} className="${sizeClass}" strokeWidth={${strokeWidth}} />`;
+    return `<${comp} className="${sizeClass}" strokeWidth={${strokeWidth}}${styleAttr} />`;
   }
-  return `<${comp} className="${sizeClass}" />`;
+  return `<${comp} className="${sizeClass}"${styleAttr} />`;
 }
