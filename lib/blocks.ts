@@ -600,6 +600,87 @@ const definitions = [
       zh: "在网格上展示滚动或静止像素文字的 LED 点阵看板。",
     },
   },
+  {
+    id: "error-400-01",
+    category: "errors",
+    label: { en: "400 Bad request", zh: "400 请求无效" },
+    description: {
+      en: "Show how to fix a malformed link or an incomplete form.",
+      zh: "展开排查建议，检查链接格式或表单中遗漏的内容。",
+    },
+  },
+  {
+    id: "error-401-01",
+    category: "errors",
+    label: { en: "401 Sign-in required", zh: "401 需要登录" },
+    description: {
+      en: "Prompt visitors to sign in when their session expires.",
+      zh: "登录状态失效时，引导用户重新登录。",
+    },
+  },
+  {
+    id: "error-403-01",
+    category: "errors",
+    label: { en: "403 Access denied", zh: "403 无权访问" },
+    description: {
+      en: "Explain why access is restricted and offer to switch accounts.",
+      zh: "说明当前账号没有访问权限，并提供切换账号入口。",
+    },
+  },
+  {
+    id: "error-404-01",
+    category: "errors",
+    label: { en: "404 Page not found", zh: "404 页面不存在" },
+    description: {
+      en: "Move the pointer near the digits or click them to switch between solid and outlined numbers.",
+      zh: "移动指针让数字避开光标，点击数字切换实心与描边样式。",
+    },
+  },
+  {
+    id: "error-429-01",
+    category: "errors",
+    label: { en: "429 Too many requests", zh: "429 请求过于频繁" },
+    description: {
+      en: "Count down the wait time before allowing another attempt.",
+      zh: "显示剩余等待时间，倒计时结束后开放重试。",
+    },
+  },
+  {
+    id: "error-500-01",
+    category: "errors",
+    label: { en: "500 Internal server error", zh: "500 服务器内部错误" },
+    description: {
+      en: "Offer to reload a page that failed on the server.",
+      zh: "服务器处理出错时，提供重新加载页面的操作。",
+    },
+  },
+  {
+    id: "error-502-01",
+    category: "errors",
+    label: { en: "502 Bad gateway", zh: "502 网关错误" },
+    description: {
+      en: "Let visitors reconnect after an invalid upstream response.",
+      zh: "上游服务返回异常响应时，提示用户重新连接。",
+    },
+  },
+  {
+    id: "error-503-01",
+    category: "errors",
+    label: { en: "503 Service unavailable", zh: "503 服务暂不可用" },
+    description: {
+      en: "Direct visitors to the service status page during an outage.",
+      zh: "服务暂时中断时，引导用户查看运行状态。",
+    },
+  },
+  {
+    id: "error-504-01",
+    category: "errors",
+    label: { en: "504 Gateway timeout", zh: "504 网关超时" },
+    description: {
+      en: "Offer another attempt when an upstream service takes too long to respond.",
+      zh: "上游服务未及时响应时，提供重试入口。",
+    },
+  },
 ] as const satisfies readonly BlockDefinition[];
 
 export type BlockId = (typeof definitions)[number]["id"];

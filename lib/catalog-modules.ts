@@ -2,6 +2,7 @@ import {
   CheckCircle2,
   Code2,
   Compass,
+  FileExclamationPoint,
   Folder,
   Headphones,
   LayoutDashboard,
@@ -72,6 +73,7 @@ const groups = {
   media: { label: { en: "Audio & Media", zh: "音视频与媒体" }, Icon: Headphones },
   controls: { label: { en: "Inputs & Widgets", zh: "表单与控件" }, Icon: SlidersHorizontal },
   visual: { label: { en: "Visual & Motion", zh: "视觉与动效" }, Icon: WandSparkles },
+  errors: { label: { en: "Error Pages", zh: "错误页面" }, Icon: FileExclamationPoint },
 } satisfies Record<BlockCategorySlug, Pick<BlockCategoryMeta, "label" | "Icon">>;
 
 export const BLOCK_CATEGORIES: readonly BlockCategoryMeta[] = (

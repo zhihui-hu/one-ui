@@ -1,12 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { Squircle } from "@squircle-js/react";
-import { motion, useReducedMotion } from "motion/react";
-import { cn } from "@/lib/utils";
 import { useI18n } from "@/components/i18n/I18nProvider";
-
-const SPRING = { type: "spring", stiffness: 300, damping: 22 } as const;
+import { ErrorAction } from "./ErrorPage";
 
 export default function CtaLink({
   href,
@@ -17,28 +13,11 @@ export default function CtaLink({
   label: string;
   primary?: boolean;
 }) {
-  const reduceMotion = useReducedMotion();
   const { href: localize } = useI18n();
 
   return (
-    <motion.div
-      whileHover={reduceMotion ? undefined : { scale: 1.04 }}
-      whileTap={reduceMotion ? undefined : { scale: 0.97 }}
-      transition={SPRING}
-    >
-      <Squircle asChild cornerRadius={16} cornerSmoothing={1}>
-        <Link
-          href={localize(href)}
-          className={cn(
-            "flex h-12 items-center px-6 font-runde text-sm font-semibold text-white transition-colors duration-150 ease-out",
-            primary
-              ? "bg-primary hover:bg-primary-hover"
-              : "bg-neutral-900 hover:bg-neutral-800",
-          )}
-        >
-          {label}
-        </Link>
-      </Squircle>
-    </motion.div>
+    <ErrorAction primary={primary}>
+      <Link href={localize(href)}>{label}</Link>
+    </ErrorAction>
   );
 }

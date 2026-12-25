@@ -1,0 +1,77 @@
+name: Update dependencies
+
+on:
+  workflow_run:
+    workflows: [Dependency check]
+    types: [completed]
+    branches: ["dependabot/npm_and_yarn/**"]
+  schedule:
+    - cron: "17 21 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: update-dependencies
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  list:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+        (github.event.workflow_run.event == 'pull_request' &&
+         github.event.workflow_run.conclusion == 'success' &&
+         github.event.workflow_run.head_repository.full_name == github.repository))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: read
+    outputs:
+      pulls: ${{ steps.list.outputs.pulls }}
+    steps:
+      - name: Find open Dependabot npm updates
+        id: list
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          pulls=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=open&base=main&per_page=100" |
+            jq -cs --arg repo "$GITHUB_REPOSITORY" '[
+              .[][] | select(
+                .user.login == "dependabot[bot]" and .draft == false and
+                .head.repo.full_name == $repo and
+                (.head.ref | startswith("dependabot/npm_and_yarn/"))
+              ) | .number
+            ]')
+          echo "pulls=$pulls" >> "$GITHUB_OUTPUT"
+
+  update:
+    needs: list
+    if: needs.list.outputs.pulls != '[]'
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        pull: ${{ fromJSON(needs.list.outputs.pulls) }}
+    permissions:
+      contents: write
+      pull-requests: read
+    uses: ./.github/workflows/dependency-check.yml
+    with:
+      pull: ${{ matrix.pull }}
+
+  deploy:
+    needs: update
+    if: ${{ !cancelled() && needs.update.outputs.merged == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      # pushes made with github_token do not start the deploy workflow
+      - name: Deploy merged updates together
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy.yml --repo "$GITHUB_REPOSITORY" --ref main

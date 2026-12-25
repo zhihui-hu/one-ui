@@ -4171,6 +4171,321 @@
           "target": "@components/blocks/lightboard-01.tsx"
         }
       ]
+    },
+    {
+      "name": "error-400-01",
+      "type": "registry:block",
+      "title": "400 Bad request",
+      "description": "Show how to fix a malformed link or an incomplete form.",
+      "dependencies": [
+        "@squircle-js/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/error-400-01.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/error-400-01.tsx"
+        },
+        {
+          "path": "components/not-found/ErrorPage.tsx",
+          "type": "registry:component",
+          "target": "@components/not-found/ErrorPage.tsx"
+        },
+        {
+          "path": "components/not-found/DodgingDigits.tsx",
+          "type": "registry:component",
+          "target": "@components/not-found/DodgingDigits.tsx"
+        },
+        {
+          "path": "components/not-found/Rise.tsx",
+          "type": "registry:component",
+          "target": "@components/not-found/Rise.tsx"
+        }
+      ]
+    },
+    {
+      "name": "error-401-01",
+      "type": "registry:block",
+      "title": "401 Sign-in required",
+      "description": "Prompt visitors to sign in when their session expires.",
+      "dependencies": [
+        "@squircle-js/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/error-401-01.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/error-401-01.tsx"
+        },
+        {
+          "path": "components/not-found/ErrorPage.tsx",
+          "type": "registry:component",
+          "target": "@components/not-found/ErrorPage.tsx"
+        },
+        {
+          "path": "components/not-found/DodgingDigits.tsx",
+          "type": "registry:component",
+          "target": "@components/not-found/DodgingDigits.tsx"
+        },
+        {
+          "path": "components/not-found/Rise.tsx",
+          "type": "registry:component",
+          "target": "@components/not-found/Rise.tsx"
+        }
+      ]
+    },
+    {
+      "name": "error-403-01",
+      "type": "registry:block",
+      "title": "403 Access denied",
+      "description": "Explain why access is restricted and offer to switch accounts.",
+      "dependencies": [
+        "@squircle-js/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/error-403-01.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/error-403-01.tsx"
+        },
+        {
+          "path": "components/not-found/ErrorPage.tsx",
+          "type": "registry:component",
+          "target": "@components/not-found/ErrorPage.tsx"
+        },
+        {
+          "path": "components/not-found/DodgingDigits.tsx",
+          "type": "registry:component",
+          "target": "@components/not-found/DodgingDigits.tsx"
+        },
+        {
+          "path": "components/not-found/Rise.tsx",
+          "type": "registry:component",
+          "target": "@components/not-found/Rise.tsx"
+        }
+      ]
+    },
+    {
+      "name": "error-404-01",
+      "type": "registry:block",
+      "title": "404 Page not found",
+      "description": "Move the pointer near the digits or click them to switch between solid and outlined numbers.",
+      "dependencies": [
+        "@squircle-js/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/error-404-01.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/error-404-01.tsx"
+        },
+        {
+          "path": "components/not-found/ErrorPage.tsx",
+          "type": "registry:component",
+          "target": "@components/not-found/ErrorPage.tsx"
+        },
+        {
+          "path": "components/not-found/DodgingDigits.tsx",
+          "type": "registry:component",
+          "target": "@components/not-found/DodgingDigits.tsx"
+        },
+        {
+          "path": "components/not-found/Rise.tsx",
+          "type": "registry:component",
+          "target": "@components/not-found/Rise.tsx"
+        }
+      ]
+    },
+    {
+      "name": "error-429-01",
+      "type": "registry:block",
+      "title": "429 Too many requests",
+      "description": "Count down the wait time before allowing another attempt.",
+      "dependencies": [
+        "@squircle-js/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/error-429-01.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/error-429-01.tsx"
+        },
+        {
+          "path": "components/not-found/ErrorPage.tsx",
+          "type": "registry:component",
+          "target": "@components/not-found/ErrorPage.tsx"
+        },
+        {
+          "path": "components/not-found/DodgingDigits.tsx",
+          "type": "registry:component",
+          "target": "@components/not-found/DodgingDigits.tsx"
+        },
+        {
+          "path": "components/not-found/Rise.tsx",
+          "type": "registry:component",
+          "target": "@components/not-found/Rise.tsx"
+        }
+      ]
+    },
+    {
+      "name": "error-500-01",
+      "type": "registry:block",
+      "title": "500 Internal server error",
+      "description": "Offer to reload a page that failed on the server.",
+      "dependencies": [
+        "@squircle-js/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/error-500-01.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/error-500-01.tsx"
+        },
+        {
+          "path": "components/not-found/ErrorPage.tsx",
+          "type": "registry:component",
+          "target": "@components/not-found/ErrorPage.tsx"
+        },
+        {
+          "path": "components/not-found/DodgingDigits.tsx",
+          "type": "registry:component",
+          "target": "@components/not-found/DodgingDigits.tsx"
+        },
+        {
+          "path": "components/not-found/Rise.tsx",
+          "type": "registry:component",
+          "target": "@components/not-found/Rise.tsx"
+        }
+      ]
+    },
+    {
+      "name": "error-502-01",
+      "type": "registry:block",
+      "title": "502 Bad gateway",
+      "description": "Let visitors reconnect after an invalid upstream response.",
+      "dependencies": [
+        "@squircle-js/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/error-502-01.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/error-502-01.tsx"
+        },
+        {
+          "path": "components/not-found/ErrorPage.tsx",
+          "type": "registry:component",
+          "target": "@components/not-found/ErrorPage.tsx"
+        },
+        {
+          "path": "components/not-found/DodgingDigits.tsx",
+          "type": "registry:component",
+          "target": "@components/not-found/DodgingDigits.tsx"
+        },
+        {
+          "path": "components/not-found/Rise.tsx",
+          "type": "registry:component",
+          "target": "@components/not-found/Rise.tsx"
+        }
+      ]
+    },
+    {
+      "name": "error-503-01",
+      "type": "registry:block",
+      "title": "503 Service unavailable",
+      "description": "Direct visitors to the service status page during an outage.",
+      "dependencies": [
+        "@squircle-js/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/error-503-01.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/error-503-01.tsx"
+        },
+        {
+          "path": "components/not-found/ErrorPage.tsx",
+          "type": "registry:component",
+          "target": "@components/not-found/ErrorPage.tsx"
+        },
+        {
+          "path": "components/not-found/DodgingDigits.tsx",
+          "type": "registry:component",
+          "target": "@components/not-found/DodgingDigits.tsx"
+        },
+        {
+          "path": "components/not-found/Rise.tsx",
+          "type": "registry:component",
+          "target": "@components/not-found/Rise.tsx"
+        }
+      ]
+    },
+    {
+      "name": "error-504-01",
+      "type": "registry:block",
+      "title": "504 Gateway timeout",
+      "description": "Offer another attempt when an upstream service takes too long to respond.",
+      "dependencies": [
+        "@squircle-js/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/examples/error-504-01.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/error-504-01.tsx"
+        },
+        {
+          "path": "components/not-found/ErrorPage.tsx",
+          "type": "registry:component",
+          "target": "@components/not-found/ErrorPage.tsx"
+        },
+        {
+          "path": "components/not-found/DodgingDigits.tsx",
+          "type": "registry:component",
+          "target": "@components/not-found/DodgingDigits.tsx"
+        },
+        {
+          "path": "components/not-found/Rise.tsx",
+          "type": "registry:component",
+          "target": "@components/not-found/Rise.tsx"
+        }
+      ]
     }
   ]
 }

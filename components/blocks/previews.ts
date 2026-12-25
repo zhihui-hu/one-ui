@@ -1,6 +1,7 @@
 import dynamic from "next/dynamic";
 import type { ComponentType } from "react";
 import type { BlockId } from "@/lib/blocks";
+import { errorPagePreview } from "./errorPagePreview";
 
 export const previews: Record<BlockId, ComponentType<{ isZh?: boolean }>> = {
   "ai-chat-02": dynamic(() => import("./examples/ai-chat-02")),
@@ -68,4 +69,25 @@ export const previews: Record<BlockId, ComponentType<{ isZh?: boolean }>> = {
   "matrix-orb-01": dynamic(() => import("./examples/matrix-orb-01")),
   "gravity-letters-01": dynamic(() => import("./examples/gravity-letters-01")),
   "lightboard-01": dynamic(() => import("./examples/lightboard-01")),
+  "error-400-01": errorPagePreview(dynamic(() => import("./examples/error-400-01"))),
+  "error-401-01": errorPagePreview(
+    dynamic(() => import("./examples/error-401-01")),
+    "/blocks/auth/login-05",
+  ),
+  "error-403-01": errorPagePreview(
+    dynamic(() => import("./examples/error-403-01")),
+    "/blocks/auth/login-02",
+  ),
+  "error-404-01": errorPagePreview(
+    dynamic(() => import("./examples/error-404-01")),
+    "/components",
+  ),
+  "error-429-01": errorPagePreview(dynamic(() => import("./examples/error-429-01"))),
+  "error-500-01": errorPagePreview(dynamic(() => import("./examples/error-500-01"))),
+  "error-502-01": errorPagePreview(dynamic(() => import("./examples/error-502-01"))),
+  "error-503-01": errorPagePreview(
+    dynamic(() => import("./examples/error-503-01")),
+    "/blocks/dashboard/uptime-bars-01",
+  ),
+  "error-504-01": errorPagePreview(dynamic(() => import("./examples/error-504-01"))),
 };

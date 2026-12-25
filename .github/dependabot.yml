@@ -3,7 +3,10 @@ updates:
   - package-ecosystem: "npm"
     directory: "/"
     schedule:
-      interval: "weekly"
+      interval: "cron"
+      cronjob: "0 3 * * *"
+      timezone: "Asia/Shanghai"
+    versioning-strategy: "increase"
     groups:
       nextjs:
         patterns:

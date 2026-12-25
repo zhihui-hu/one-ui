@@ -3,16 +3,66 @@ name: Dependency check
 on:
   pull_request:
     branches: [main]
+  workflow_call:
+    inputs:
+      pull:
+        type: number
+        required: true
+    outputs:
+      merged:
+        value: ${{ jobs.merge.outputs.merged }}
 
 permissions:
   contents: read
+  pull-requests: read
 
 jobs:
   lockfile:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: ${{ inputs.pull && 20 || 5 }}
+    outputs:
+      base: ${{ steps.revision.outputs.base }}
+      head: ${{ steps.revision.outputs.head }}
     steps:
+      - name: Resolve the proposed merge against current main
+        if: inputs.pull
+        id: candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ inputs.pull }}
+        run: |
+          for delay in 0 2 5 10; do
+            sleep "$delay"
+            pull=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR")
+            if jq -e '.mergeable != null' <<< "$pull"; then break; fi
+          done
+          if ! sha=$(jq -er 'select(.state == "open" and .mergeable) | .merge_commit_sha' <<< "$pull"); then
+            echo "::error::PR #$PR has no mergeable revision."
+            exit 1
+          fi
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ steps.candidate.outputs.sha }}
+          fetch-depth: ${{ inputs.pull && 2 || 1 }}
+          persist-credentials: false
+
+      - name: Limit automatic updates to dependency versions
+        id: revision
+        if: inputs.pull
+        shell: bash
+        run: |
+          git diff --exit-code HEAD^1 HEAD -- . ':(exclude,top,literal)package.json' ':(exclude,top,literal)pnpm-lock.yaml'
+          mkdir "$RUNNER_TEMP/base"
+          git archive HEAD^1 package.json pnpm-lock.yaml pnpm-workspace.yaml | tar -x -C "$RUNNER_TEMP/base"
+          jq -es '
+            def manifest: (.dependencies |= keys) | (.devDependencies |= keys);
+            (.[0] | manifest) == (.[1] | manifest)
+          ' "$RUNNER_TEMP/base/package.json" package.json
+          echo "base=$(git rev-parse HEAD^1)" >> "$GITHUB_OUTPUT"
+          echo "head=$(git rev-parse HEAD^2)" >> "$GITHUB_OUTPUT"
+
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v5
         with:
@@ -20,3 +70,67 @@ jobs:
 
       - name: Check pnpm lockfile
         run: pnpm install --lockfile-only --frozen-lockfile --ignore-scripts
+
+      - name: Check updated direct dependencies against npm latest
+        if: inputs.pull
+        shell: bash
+        run: |
+          for dir in "$RUNNER_TEMP/base" .; do
+            pnpm --dir "$dir" list --lockfile-only --depth 0 --json |
+              jq -e '.[0] | .dependencies + .devDependencies | select(length > 0) | map_values(.version)'
+          done > "$RUNNER_TEMP/versions.json"
+          jq -rs '
+            .[0] as $base | .[1] | to_entries | map(select(.value != $base[.key])) |
+            if length == 0 then error("No direct dependency updates to verify")
+            else .[] | [.key, .value] | @tsv end
+          ' "$RUNNER_TEMP/versions.json" |
+          while read -r name version; do
+            latest=$(npm view "$name@latest" version)
+            if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ || "$version" != "$latest" ]]; then
+              echo "::error::$name@$version is not the latest stable release (latest is $latest)."
+              exit 1
+            fi
+            echo "$name@$version"
+          done
+
+      - name: Build the proposed merge
+        if: inputs.pull
+        env:
+          NEXT_TELEMETRY_DISABLED: 1
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm run build
+
+  merge:
+    needs: lockfile
+    if: inputs.pull && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: read
+    outputs:
+      merged: ${{ steps.merge.outputs.merged }}
+    steps:
+      - name: Merge the checked Dependabot revision
+        id: merge
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ inputs.pull }}
+          BASE: ${{ needs.lockfile.outputs.base }}
+          HEAD_SHA: ${{ needs.lockfile.outputs.head }}
+        shell: bash
+        run: |
+          endpoint="repos/$GITHUB_REPOSITORY/pulls/$PR"
+          pull=$(gh api "$endpoint")
+          if ! jq -e --arg repo "$GITHUB_REPOSITORY" --arg base "$BASE" --arg head "$HEAD_SHA" '
+            .state == "open" and .draft == false and .user.login == "dependabot[bot]" and
+            .head.repo.full_name == $repo and (.head.ref | startswith("dependabot/npm_and_yarn/")) and
+            .base.ref == "main" and .base.sha == $base and .head.sha == $head and
+            .mergeable_state == "clean"
+          ' <<< "$pull"; then
+            echo "Skipping #$PR because it changed or is not ready to merge."
+            exit 0
+          fi
+          gh api --method PUT "$endpoint/merge" -f sha="$HEAD_SHA" -f merge_method=merge | jq -e '.merged'
+          echo "merged=true" >> "$GITHUB_OUTPUT"

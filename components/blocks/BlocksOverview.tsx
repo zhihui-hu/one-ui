@@ -88,7 +88,12 @@ function LazyBlockTile({ block, zh }: { block: Block; zh: boolean }) {
     <div ref={ref} className="absolute inset-0 cursor-auto overflow-hidden">
       {visible ? (
         <AutoScalePreview padding={20} minScale={0.32}>
-          <div className="@container flex w-max min-w-[320px] max-w-[680px] items-center justify-center p-2">
+          <div
+            className={cn(
+              "@container flex min-w-[320px] max-w-[680px] items-center justify-center p-2",
+              block.category === "errors" ? "w-[480px]" : "w-max",
+            )}
+          >
             <BlockCardBoundary>
               <Preview isZh={zh} />
             </BlockCardBoundary>
