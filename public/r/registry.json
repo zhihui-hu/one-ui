@@ -669,7 +669,8 @@
         "motion"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "spinner"
       ],
       "files": [
         {

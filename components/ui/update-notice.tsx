@@ -9,6 +9,7 @@ import {
   snoozeUpdateForToday,
   startAppUpdateCheck,
 } from "@/lib/app-update";
+import { SweepShineText } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
 
 const EASE = [0.32, 0.72, 0, 1] as const;
@@ -107,11 +108,17 @@ function Card({ className, text, onUpdate, onLater, ...props }: CardProps) {
             (onUpdate ?? reloadForUpdate)();
           }}
           className={cn(
-            "h-8 cursor-pointer rounded-full bg-primary px-3.5 text-[13px] font-semibold text-primary-foreground transition-[background-color,opacity,transform] enabled:hover:bg-primary-hover active:scale-95 disabled:cursor-default disabled:opacity-60 disabled:active:scale-100 motion-reduce:transition-none",
+            "h-8 cursor-pointer rounded-full bg-primary px-3.5 text-[13px] font-semibold text-primary-foreground transition-[background-color,opacity,transform] enabled:hover:bg-primary-hover active:scale-95 disabled:cursor-default disabled:opacity-85 disabled:active:scale-100 motion-reduce:transition-none",
             FOCUS,
           )}
         >
-          {updating ? text.updating : text.action}
+          {updating ? (
+            <SweepShineText animating={!reduced} className="font-semibold">
+              {text.updating}
+            </SweepShineText>
+          ) : (
+            text.action
+          )}
         </button>
       </div>
     </motion.div>
