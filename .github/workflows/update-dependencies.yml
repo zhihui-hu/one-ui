@@ -61,6 +61,31 @@ jobs:
     with:
       pull: ${{ matrix.pull }}
 
+  refresh:
+    needs: update
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.update.outputs.refresh == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      # the root npm entry covers every update group in this matrix
+      - name: Refresh Dependabot npm updates
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          gh api --method POST "repos/$GITHUB_REPOSITORY/dependabot/updates" \
+            -H "X-GitHub-Api-Version: 2026-03-10" \
+            -f package_ecosystem=npm -f directory=/ -f target_branch=main |
+            jq -er '
+              if .job_id == null or .status == "failed" or (.errors | length) > 0 then
+                error("Dependabot refresh failed. See \(.html_url)")
+              else
+                "::notice::Dependabot job \(.job_id) (\(.status)) \(.html_url)"
+              end
+            '
+
   deploy:
     needs: update
     if: ${{ !cancelled() && needs.update.outputs.merged == 'true' }}

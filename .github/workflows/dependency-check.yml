@@ -11,6 +11,8 @@ on:
     outputs:
       merged:
         value: ${{ jobs.merge.outputs.merged }}
+      refresh:
+        value: ${{ jobs.lockfile.outputs.refresh }}
 
 permissions:
   contents: read
@@ -23,6 +25,8 @@ jobs:
     outputs:
       base: ${{ steps.revision.outputs.base }}
       head: ${{ steps.revision.outputs.head }}
+      refresh: ${{ steps.versions.outputs.refresh }}
+      build: ${{ steps.build.outcome }}
     steps:
       - name: Resolve the proposed merge against current main
         if: inputs.pull
@@ -72,7 +76,10 @@ jobs:
         run: pnpm install --lockfile-only --frozen-lockfile --ignore-scripts
 
       - name: Check updated direct dependencies against npm latest
+        id: versions
         if: inputs.pull
+        env:
+          PR: ${{ inputs.pull }}
         shell: bash
         run: |
           for dir in "$RUNNER_TEMP/base" .; do
@@ -83,18 +90,34 @@ jobs:
             .[0] as $base | .[1] | to_entries | map(select(.value != $base[.key])) |
             if length == 0 then error("No direct dependency updates to verify")
             else .[] | [.key, .value] | @tsv end
-          ' "$RUNNER_TEMP/versions.json" |
+          ' "$RUNNER_TEMP/versions.json" > "$RUNNER_TEMP/updates.tsv"
+          stable='^[0-9]+\.[0-9]+\.[0-9]+$'
+          stale=false
           while read -r name version; do
             latest=$(npm view "$name@latest" version)
-            if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ || "$version" != "$latest" ]]; then
-              echo "::error::$name@$version is not the latest stable release (latest is $latest)."
+            if [[ ! "$version" =~ $stable || ! "$latest" =~ $stable ]]; then
+              echo "::error::Expected stable versions for $name (PR $version, npm latest $latest)."
               exit 1
             fi
-            echo "$name@$version"
-          done
+            if [[ "$version" == "$latest" ]]; then
+              echo "$name@$version"
+            elif printf '%s\n' "$version" "$latest" | sort -V -C; then
+              echo "::notice::Skipping build and merge for PR #$PR. $name@$version is behind npm latest $latest."
+              stale=true
+            else
+              echo "::error::$name@$version is ahead of npm latest $latest."
+              exit 1
+            fi
+          done < "$RUNNER_TEMP/updates.tsv"
+          if [[ "$stale" == true ]]; then
+            echo "refresh=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Build the proposed merge
-        if: inputs.pull
+        id: build
+        if: inputs.pull && steps.versions.outputs.current == 'true'
         env:
           NEXT_TELEMETRY_DISABLED: 1
         run: |
@@ -103,7 +126,7 @@ jobs:
 
   merge:
     needs: lockfile
-    if: inputs.pull && github.ref == 'refs/heads/main'
+    if: inputs.pull && github.ref == 'refs/heads/main' && needs.lockfile.outputs.build == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
