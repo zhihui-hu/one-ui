@@ -14,6 +14,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useI18n } from "@/components/i18n/I18nProvider";
+import { secondaryButtonBackground } from "@/components/ui/button";
 import type { DocsModule } from "@/lib/catalog-modules";
 import { playSound } from "@/lib/sounds";
 import { cn } from "@/lib/utils";
@@ -203,7 +204,10 @@ export default function SidebarModuleSelect({
                 : { opacity: 0, scale: 0.95, y: -4 }
             }
             transition={reduceMotion ? { duration: 0.1 } : spring}
-            className="absolute top-full left-0 z-50 mt-1.5 flex min-w-44 origin-top-left flex-col gap-0.5 rounded-2xl border border-border/70 bg-popover p-1 shadow-lg"
+            className={cn(
+              secondaryButtonBackground,
+              "absolute top-full left-0 z-50 mt-1.5 flex min-w-44 origin-top-left flex-col gap-0.5 rounded-2xl border border-border/70 p-1 shadow-lg",
+            )}
           >
             {MODULES.map((mod, index) => {
               const Icon = MODULE_ICONS[mod];

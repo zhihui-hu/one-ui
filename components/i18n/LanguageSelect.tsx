@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Check, ChevronDown, Languages } from "lucide-react";
 import { useI18n } from "@/components/i18n/I18nProvider";
+import { secondaryButtonBackground } from "@/components/ui/button";
 import {
   LOCALE_COOKIE,
   LOCALE_LABELS,
@@ -132,7 +133,8 @@ export default function LanguageSelect({
             }
             transition={reduceMotion ? { duration: 0.1 } : spring}
             className={cn(
-              "absolute right-0 z-50 flex min-w-40 flex-col gap-0.5 rounded-[22px] border border-black/[0.06] bg-white p-1.5 shadow-lg dark:border-transparent dark:border-apple dark:bg-neutral-900",
+              secondaryButtonBackground,
+              "absolute right-0 z-50 flex min-w-40 flex-col gap-0.5 rounded-[22px] border border-black/[0.06] p-1.5 shadow-lg dark:border-transparent dark:border-apple",
               side === "bottom"
                 ? "top-full mt-2 origin-top-right"
                 : "bottom-full mb-2 origin-bottom-right",
@@ -152,10 +154,10 @@ export default function LanguageSelect({
                   lang={locale}
                   onClick={() => select(locale)}
                   className={cn(
-                    "flex h-10 cursor-pointer items-center justify-between gap-3 rounded-[16px] px-3 text-left text-sm outline-none transition-colors focus-visible:bg-neutral-100 dark:focus-visible:bg-neutral-800",
+                    "flex h-10 cursor-pointer items-center justify-between gap-3 rounded-[16px] px-3 text-left text-sm outline-none transition-colors focus-visible:bg-muted",
                     selected
                       ? "font-semibold text-neutral-900 dark:text-white"
-                      : "text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 dark:text-white/60 dark:hover:bg-neutral-800 dark:hover:text-white",
+                      : "text-neutral-500 hover:bg-muted hover:text-neutral-900 dark:text-white/60 dark:hover:text-white",
                   )}
                 >
                   {LOCALE_LABELS[locale]}

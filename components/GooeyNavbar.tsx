@@ -15,7 +15,7 @@ import ThemeToggle from "@/components/ThemeToggle";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import LanguageSelect from "@/components/i18n/LanguageSelect";
 import { useLocalPath } from "@/components/i18n/useComponents";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants, secondaryButtonBackground } from "@/components/ui/button";
 import { GUIDE_PATHS } from "@/lib/guide-pages";
 import { SITE_REPO } from "@/lib/site";
 import { playSound } from "@/lib/sounds";
@@ -24,8 +24,7 @@ import { cn } from "@/lib/utils";
 type Group = "docs" | "components" | GalleryId;
 type NavigationLink = { path: string; label: string };
 
-const pill =
-  "rounded-full border border-black/[0.06] bg-white dark:border-white/[0.08] dark:bg-neutral-900";
+const mobileMenuItem = cn("rounded-2xl", secondaryButtonBackground);
 
 const navIconButton = cn(
   buttonVariants({ variant: "secondary", size: "icon-lg" }),
@@ -262,8 +261,8 @@ export default function GooeyNavbar() {
             }
           }}
           className={cn(
-            pill,
-            "pointer-events-auto relative hidden h-10 items-center gap-0.5 p-[3px] xl:flex",
+            secondaryButtonBackground,
+            "pointer-events-auto relative hidden h-10 items-center gap-0.5 rounded-full border border-black/[0.06] p-[3px] xl:flex dark:border-white/[0.08]",
           )}
         >
           {links.map((item) => {
@@ -358,7 +357,8 @@ export default function GooeyNavbar() {
                   layout={animateLayout}
                   transition={{ duration: reduceMotion ? 0 : 0.2, ease: "easeOut" }}
                   className={cn(
-                    "overflow-hidden rounded-2xl border border-border/70 bg-popover shadow-lg",
+                    secondaryButtonBackground,
+                    "overflow-hidden rounded-2xl border border-border/70 shadow-lg",
                     panelWidth[openGroup],
                   )}
                 >
@@ -428,7 +428,7 @@ export default function GooeyNavbar() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: reduceMotion ? 0 : 0.25, ease: "easeOut" }}
-            className="pointer-events-auto fixed inset-0 z-0 overflow-y-auto overscroll-contain bg-[#F5F5F7]/95 backdrop-blur-2xl xl:hidden dark:bg-neutral-950/95"
+            className="pointer-events-auto fixed inset-0 z-0 overflow-y-auto overscroll-contain bg-background/95 backdrop-blur-2xl xl:hidden dark:bg-neutral-950/95"
           >
             <div className="mx-auto flex min-h-full max-w-lg flex-col justify-center gap-2 px-6 pb-8 pt-28">
               {links.map((item, i) => (
@@ -444,7 +444,7 @@ export default function GooeyNavbar() {
                   }
                 >
                   {item.group === "sounds" || item.group === "effects" ? (
-                    <div className="rounded-2xl bg-background/65">
+                    <div className={mobileMenuItem}>
                       <div className="flex items-center">
                         {itemLink(item, "flex-1 py-3 pl-4 text-base font-medium aria-[current]:text-accent-foreground", () => setMenuOpen(false))}
                         <button
@@ -463,14 +463,14 @@ export default function GooeyNavbar() {
                       </div>
                     </div>
                   ) : item.group ? (
-                    <details className="group rounded-2xl bg-background/65">
+                    <details className={cn("group", mobileMenuItem)}>
                       <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-base font-medium [&::-webkit-details-marker]:hidden">
                         {item.label}
                         <ChevronDown aria-hidden className="size-4 text-muted-foreground group-open:rotate-180" />
                       </summary>
                       <NavigationPanel group={item.group} className="border-t border-border/70" onNavigate={() => setMenuOpen(false)} />
                     </details>
-                  ) : itemLink(item, "block rounded-2xl bg-background/65 px-4 py-3 text-base font-medium aria-[current=page]:text-accent-foreground", () => setMenuOpen(false))}
+                  ) : itemLink(item, cn(mobileMenuItem, "block px-4 py-3 text-base font-medium aria-[current=page]:text-accent-foreground"), () => setMenuOpen(false))}
                 </motion.div>
               ))}
 
