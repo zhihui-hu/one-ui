@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import Loading from "@/components/Loading";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import { cn } from "@/lib/utils";
 
@@ -85,17 +86,8 @@ export function PanelState<T>({
     return <Message detail={load.reason}>{m.stats.unavailable}</Message>;
   }
   return (
-    <div className="flex flex-col gap-4" aria-busy="true">
-      <span className="sr-only">{m.stats.loading}</span>
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
-        {Array.from({ length: 5 }, (_, i) => (
-          <div
-            key={i}
-            className="h-[4.25rem] animate-pulse rounded-2xl bg-foreground/5"
-          />
-        ))}
-      </div>
-      <div className="h-48 animate-pulse rounded-2xl bg-foreground/5" />
+    <div className="grid min-h-68 place-items-center" aria-busy="true">
+      <Loading />
     </div>
   );
 }

@@ -1,7 +1,8 @@
 "use client";
 
 import { useRef, useState, type ComponentProps } from "react";
-import { ArrowDown, RefreshCw } from "lucide-react";
+import { ArrowDown } from "lucide-react";
+import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
 
 export type PullToRefreshProps = Omit<ComponentProps<"div">, "lang"> & {
@@ -75,7 +76,7 @@ export function PullToRefresh({
           <button type="button" disabled={busy} onClick={() => void refresh()}
             className={cn("inline-flex min-h-8 cursor-pointer items-center gap-2 rounded-full bg-muted px-3 text-xs font-medium focus-visible:outline-ring disabled:cursor-default",
               ready && "bg-primary/10 text-primary", failed && "text-destructive")}>
-            {busy ? <RefreshCw aria-hidden className="size-3.5 motion-safe:animate-spin" /> :
+            {busy ? <Spinner aria-hidden className="size-3.5" /> :
               <ArrowDown aria-hidden className={cn("size-3.5 motion-safe:transition-transform", ready && "rotate-180")} />}
             <span role="status">{message}</span>
           </button>

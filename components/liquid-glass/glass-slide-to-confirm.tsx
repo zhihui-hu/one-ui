@@ -32,6 +32,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 
+import { Spinner } from '@/components/ui/spinner'
 import { drawAround, drawDom } from './dom-snapshot'
 import { GlassStyles } from './glass-layer'
 import { DEFAULT_SURFACE, FROSTED, faceOf, useGlassSurface } from './glass-surface'
@@ -192,11 +193,6 @@ const markPath = (k: number) => {
   const p = CHEVRON.map((from, i) => +lerp(from, CHECK[i], k).toFixed(2))
   return `M${p[0]} ${p[1]}L${p[2]} ${p[3]}L${p[4]} ${p[5]}`
 }
-const Spinner = () => (
-  <svg {...svg} strokeWidth="2.5" data-glass-spin="">
-    <path d="M21 12a9 9 0 1 1-6.22-8.56" />
-  </svg>
-)
 
 type Controller = { unlock: () => void; wake: () => void }
 
@@ -1140,7 +1136,7 @@ export function GlassSlideToConfirm({
           </span>
         </span>
         <span data-glass-slide="spinner" className={stacked}>
-          <Spinner />
+          <Spinner aria-hidden animating={state === 'pending'} />
         </span>
         <span data-glass-slide="check" className={`${stacked} text-[color:var(--glass-slide-ink)]`}>
           <svg {...svg} strokeWidth={icon ? 2.5 : 2.25}>

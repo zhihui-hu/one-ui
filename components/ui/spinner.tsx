@@ -1,32 +1,20 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 
-// 8 clockwise spokes with UiUi ActivityIndicatorView 16-step 0.8s sweep-shine opacity table
-const SPOKES = [
-  { angle: 0, delay: "0s", restOpacity: 1 },
-  { angle: 45, delay: "-0.7s", restOpacity: 0.32 },
-  { angle: 90, delay: "-0.6s", restOpacity: 0.32 },
-  { angle: 135, delay: "-0.5s", restOpacity: 0.32 },
-  { angle: 180, delay: "-0.4s", restOpacity: 0.405 },
-  { angle: 225, delay: "-0.3s", restOpacity: 0.575 },
-  { angle: 270, delay: "-0.2s", restOpacity: 0.745 },
-  { angle: 315, delay: "-0.1s", restOpacity: 0.915 },
-] as const;
+const OPACITIES = [
+  1, 0.88, 0.77, 0.67, 0.58, 0.5, 0.43, 0.36, 0.3, 0.25, 0.2, 0.16,
+];
 
-const SWEEP_SHINE_CSS = `
-@keyframes one-ui-sweep-shine {
-  0% { opacity: 1; }
-  6.25% { opacity: 0.915; }
-  12.5% { opacity: 0.83; }
-  18.75% { opacity: 0.745; }
-  25% { opacity: 0.66; }
-  31.25% { opacity: 0.575; }
-  37.5% { opacity: 0.49; }
-  43.75% { opacity: 0.405; }
-  50%, 100% { opacity: 0.32; }
+const SPINNER_CSS = `
+@keyframes one-ui-spinner {
+  to { transform: rotate(1turn); }
 }
-@media (prefers-reduced-motion: reduce) {
-  [data-slot="spinner-spoke"] { animation: none !important; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-slot="spinner"][data-animating="true"] > [data-slot="spinner-wheel"] {
+    transform-origin: center;
+    transform-box: view-box;
+    animation: one-ui-spinner 0.9s steps(${OPACITIES.length}) infinite;
+  }
 }
 `;
 
@@ -69,28 +57,22 @@ function Spinner({
       className={cn("size-4 shrink-0 text-current", className)}
       {...props}
     >
-      <style>{SWEEP_SHINE_CSS}</style>
-      {SPOKES.map(({ angle, delay, restOpacity }) => (
-        <rect
-          key={angle}
-          data-slot="spinner-spoke"
-          x="10.95"
-          y="1.75"
-          width="2.1"
-          height="6.4"
-          rx="1.05"
-          fill="currentColor"
-          opacity={restOpacity}
-          transform={`rotate(${angle} 12 12)`}
-          style={
-            animating
-              ? {
-                  animation: `one-ui-sweep-shine 0.8s step-end ${delay} infinite`,
-                }
-              : undefined
-          }
-        />
-      ))}
+      <style>{SPINNER_CSS}</style>
+      <g data-slot="spinner-wheel" fill="currentColor">
+        {OPACITIES.map((opacity, index) => (
+          <rect
+            key={index}
+            data-slot="spinner-spoke"
+            x="10.9"
+            y="1"
+            width="2.2"
+            height="5.6"
+            rx="1.1"
+            opacity={opacity}
+            transform={`rotate(${(-360 * index) / OPACITIES.length} 12 12)`}
+          />
+        ))}
+      </g>
     </svg>
   );
 }

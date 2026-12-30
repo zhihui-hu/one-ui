@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import Footer from "@/components/Footer";
 import GooeyNavbar from "@/components/GooeyNavbar";
+import Loading from "@/components/Loading";
 import TrafficDashboard from "@/components/traffic/TrafficDashboard";
 import { OG_LOCALE, localizePath } from "@/lib/i18n/config";
 import { getMessages } from "@/lib/i18n/messages";
@@ -46,7 +47,7 @@ export default async function StatsPage({ params }: LocaleParams) {
           </p>
         </header>
 
-        <Suspense>
+        <Suspense fallback={<Loading />}>
           <TrafficDashboard />
         </Suspense>
       </main>

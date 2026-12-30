@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { Suspense, useState, type ReactNode } from "react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { ArrowLeft, Check, Copy, PanelRightClose, PanelRightOpen, Play, RotateCcw, Square } from "lucide-react";
+import Loading from "@/components/Loading";
 import { TransitionLink } from "@/components/catalog/RouteTransition";
 import { GlassTabs, type GlassTabOption } from "@/components/ui/glass-tab-bar";
 import { useI18n } from "@/components/i18n/I18nProvider";
@@ -323,7 +324,7 @@ export function CatalogStage<T extends string = string>({
                 {codeContent}
               </div>
             ) : (
-              stageContent
+              <Suspense fallback={<Loading />}>{stageContent}</Suspense>
             )}
 
             {stageFooter && view === "preview" && (

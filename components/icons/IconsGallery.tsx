@@ -2,6 +2,7 @@
 
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { Check, Copy, Search, X } from "lucide-react";
+import Loading from "@/components/Loading";
 import { CatalogPageTransition } from "@/components/catalog/CatalogStage";
 import {
   TransitionLink,
@@ -26,7 +27,6 @@ import {
 } from "./scenarios";
 
 const PAGE_SIZE = 72;
-const SKELETON_COUNT = 24;
 const INITIAL_ALL_BATCH = 3;
 
 export type GalleryScenario = "all" | IconCategorySlug;
@@ -275,19 +275,8 @@ export default function IconsGallery({
 
       {/* Unified Icon Grid */}
       {isInitialLoading ? (
-        <div
-          aria-busy="true"
-          className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6"
-        >
-          {Array.from({ length: SKELETON_COUNT }).map((_, index) => (
-            <div
-              key={index}
-              className="flex h-32 animate-pulse flex-col items-center justify-center gap-3 rounded-[24px] bg-[color-mix(in_srgb,var(--foreground)_4.5%,var(--background))] dark:bg-[color-mix(in_srgb,var(--foreground)_7%,var(--background))]"
-            >
-              <div className="size-7 rounded-lg bg-foreground/[0.08]" />
-              <div className="h-2.5 w-16 rounded-full bg-foreground/[0.06]" />
-            </div>
-          ))}
+        <div aria-busy="true" className="grid min-h-[50svh] place-items-center">
+          <Loading />
         </div>
       ) : failedScenario && visibleItems.length === 0 ? (
         <div
@@ -365,18 +354,11 @@ export default function IconsGallery({
             );
           })}
         </div>
+      ) : isSearchingMore ? (
+        <Loading />
       ) : (
-        <p
-          role="status"
-          className="py-12 text-center text-sm text-muted-foreground"
-        >
-          {isSearchingMore
-            ? isZh
-              ? "正在加载更多图标..."
-              : "Searching across all icons..."
-            : isZh
-              ? "没有找到匹配的图标。"
-              : "No icons match your search."}
+        <p role="status" className="py-12 text-center text-sm text-muted-foreground">
+          {isZh ? "没有找到匹配的图标。" : "No icons match your search."}
         </p>
       )}
 

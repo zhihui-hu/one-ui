@@ -2,18 +2,13 @@
 
 import type { ComponentType } from "react";
 import dynamic from "next/dynamic";
+import loading from "@/components/Loading";
 import { AutoScalePreview } from "@/components/catalog/DemoPlayer";
 import { baseComponentSources } from "@/lib/base-components";
 import { hasShowcase } from "@/lib/showcase";
 import { isAgentSlug } from "@/lib/agent-components";
 import PreviewFallback, { PreviewBoundary } from "@/components/gallery/PreviewFallback";
 import { cn } from "@/lib/utils";
-
-const loading = () => (
-  <div className="flex size-full min-h-24 items-center justify-center">
-    <span className="size-5 animate-pulse rounded-full bg-foreground/10" />
-  </div>
-);
 
 const DynamicBaseComponentDemo = dynamic(
   () => import("@/components/demos/base").then((mod) => mod.BaseComponentDemo),

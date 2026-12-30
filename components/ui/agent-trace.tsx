@@ -1,7 +1,8 @@
 "use client";
 
 import { useId, useState, type ComponentProps } from "react";
-import { Activity, Check, ChevronDown, Circle, CircleAlert, LoaderCircle } from "lucide-react";
+import { Activity, Check, ChevronDown, Circle, CircleAlert } from "lucide-react";
+import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
 
 export type TraceStep = {
@@ -20,7 +21,7 @@ export type AgentTraceProps = Omit<ComponentProps<"div">, "children" | "lang"> &
   onOpenChange?: (open: boolean) => void;
 };
 
-const icons = { done: Check, running: LoaderCircle, pending: Circle, error: CircleAlert };
+const icons = { done: Check, running: Spinner, pending: Circle, error: CircleAlert };
 
 export function AgentTrace({
   lang = "en",
@@ -97,7 +98,7 @@ export function AgentTrace({
                     entry.status === "pending" && "text-muted-foreground",
                     entry.status === "error" && "bg-destructive/10 text-destructive",
                   )}>
-                    <Icon aria-hidden className={cn("size-3.5", entry.status === "running" && "motion-safe:animate-spin")} />
+                    <Icon aria-hidden className="size-3.5" />
                   </span>
                   <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                     <div className="flex items-baseline justify-between gap-2">

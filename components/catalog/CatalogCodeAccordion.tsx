@@ -11,6 +11,7 @@ import {
   Package,
   Sparkles,
 } from "lucide-react";
+import Loading from "@/components/Loading";
 import { LOGOS } from "@/components/logos";
 import CodeBlock from "@/components/ui/code-block";
 import { GlassTabs, type GlassTabOption } from "@/components/ui/glass-tab-bar";
@@ -390,10 +391,8 @@ export default function CatalogCodeAccordion({
                 >
                   {zh ? "重新加载源码" : "Retry source"}
                 </button>
-              ) : zh ? (
-                "正在加载源码..."
               ) : (
-                "Loading source..."
+                <Loading />
               )}
             </div>
           )}

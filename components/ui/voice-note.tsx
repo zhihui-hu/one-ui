@@ -23,6 +23,7 @@ import {
   type Transition,
 } from "motion/react";
 import { useVoicePlayback } from "@/lib/voice-playback";
+import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
 
 const GLOW: Transition = { duration: 0.5, ease: [0.22, 1, 0.36, 1] };
@@ -237,6 +238,7 @@ function VoiceNotePlayer({
   const text = { ...DEFAULT_LABELS, ...labels };
   const metrics = SIZES[size];
   const control = Math.round(metrics.height * CONTROL_RATIO);
+  const iconSize = Math.round(control * ICON_RATIO);
   // the control sits as far from the left edge as it does from the top and bottom
   const inset = Math.round((metrics.height - control) / 2);
   const shouldReduceMotion = useReducedMotion();
@@ -346,17 +348,22 @@ function VoiceNotePlayer({
         type="button"
         onClick={handleControl}
         disabled={blocked}
+        aria-busy={loading || undefined}
         aria-label={isPlaying ? text.pause : text.play}
         whileTap={shouldReduceMotion || blocked ? undefined : { scale: 0.9 }}
         transition={shouldReduceMotion ? INSTANT : TAP}
         style={{ width: control, height: control }}
         className="z-10 flex shrink-0 cursor-pointer touch-manipulation items-center justify-center rounded-full bg-white text-black outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#868593] disabled:cursor-default disabled:opacity-40 dark:bg-[#0E0E0E] dark:text-white"
       >
-        <TransportIcon
-          playing={isPlaying}
-          size={Math.round(control * ICON_RATIO)}
-          reduced={!!shouldReduceMotion}
-        />
+        {loading ? (
+          <Spinner aria-hidden style={{ width: iconSize, height: iconSize }} />
+        ) : (
+          <TransportIcon
+            playing={isPlaying}
+            size={iconSize}
+            reduced={!!shouldReduceMotion}
+          />
+        )}
       </motion.button>
 
       <div

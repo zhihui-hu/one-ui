@@ -15,7 +15,6 @@
   },
   "updated": "Updated {time}",
   "peak": "Peak {value}",
-  "loading": "Loading",
   "notConfigured": "Not connected yet.",
   "unavailable": "Temporarily unavailable. Try again in a few minutes.",
   "beijingTime": "Beijing time (UTC+8)",

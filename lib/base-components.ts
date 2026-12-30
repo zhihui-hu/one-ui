@@ -353,8 +353,9 @@ export function Example() {
     category: "feedback",
     registry: "spinner",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/spinner.tsx`,
-    dependencies: [{ name: "lucide-react" }],
     props: [
+      { name: "animating", type: "boolean", default: "true" },
+      { name: "hidesWhenStopped", type: "boolean", default: "false" },
       { name: "className", type: "string" },
     ],
     usage: "import { Spinner } from \"@/components/ui/spinner\"\n\nexport function Example() {\n  return <Spinner className=\"size-5\" />\n}",

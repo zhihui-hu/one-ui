@@ -21,6 +21,7 @@ import {
   type ToasterProps,
 } from "sonner";
 import { playToastRipple } from "@/components/liquid-glass/toast-ripple";
+import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
 
 export type ToastType =
@@ -121,19 +122,7 @@ function Glyph({
   } as const;
 
   if (type === "loading") {
-    return (
-      <svg
-        viewBox="0 0 24 24"
-        className="size-[18px] animate-spin motion-reduce:animate-none"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={2.75}
-        strokeLinecap="round"
-      >
-        <circle cx="12" cy="12" r="8" strokeOpacity={0.25} />
-        <path d="M12 4a8 8 0 0 1 8 8" />
-      </svg>
-    );
+    return <Spinner aria-hidden animating={!reduced} className="size-[18px]" />;
   }
 
   return (

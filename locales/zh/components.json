@@ -920,21 +920,23 @@
   },
   "skeleton": {
     "name": "骨架屏",
-    "description": "内容加载期间用于占位的脉动动画区块。",
+    "description": "在内容加载期间保留布局空间的占位组件。",
     "interaction": "按内容布局设置占位尺寸，加载完成后在原位显示内容。",
     "props": {
       "className": "控制占位块的宽高与圆角样式。",
-      "loading": "加载期间显示占位，完成后过渡到内容。",
-      "fallback": "与实际内容占用相同空间的占位元素。",
+      "loading": "为 true 时显示加载指示器，完成后显示内容。不传时显示脉动占位块。",
+      "fallback": "用自定义占位内容替换默认的旋转指示器。",
       "children": "加载完成后显示的实际内容。"
     }
   },
   "spinner": {
     "name": "加载指示器",
-    "description": "表示正在加载或处理中的旋转加载图标。",
-    "interaction": "遵循 prefers-reduced-motion 设置，并自带 status 无障碍角色。",
+    "description": "由 12 根圆头短条组成的苹果风格加载指示器。",
+    "interaction": "亮条逐格顺时针移动，开启减少动态效果后保持静止。",
     "props": {
-      "className": "控制加载图标的尺寸与颜色。"
+      "animating": "关闭后停止转动。",
+      "hidesWhenStopped": "开启后，animating 为 false 时隐藏指示器。",
+      "className": "设置尺寸和颜色。默认继承文字颜色。"
     }
   },
   "switch": {

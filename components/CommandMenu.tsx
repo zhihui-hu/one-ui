@@ -1,9 +1,10 @@
 "use client";
 
-import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Squircle } from "@squircle-js/react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import Loading from "@/components/Loading";
 import PreviewFallback from "@/components/gallery/PreviewFallback";
 import PreviewVideo from "@/components/gallery/PreviewVideo";
 import Showcase from "@/components/demos/Showcase";
@@ -100,29 +101,25 @@ const Preview = ({ item }: { item: SearchItem }) => {
       className="flex h-full flex-col"
     >
       <div className="relative min-h-0 w-full flex-1 overflow-hidden rounded-[18px] border border-black/[0.06] bg-white dark:border-neutral-500/15 dark:bg-neutral-950">
-        {Block ? (
-          settled && (
+        <Suspense fallback={<Loading />}>
+          {!settled ? (
+            <Loading />
+          ) : Block ? (
             <div aria-hidden inert className="pointer-events-none flex size-full items-center justify-center bg-muted">
               <div className="@container w-[230%] shrink-0 scale-[0.4]">
                 <Block isZh={lang === "zh"} />
               </div>
             </div>
-          )
-        ) : hasShowcase(slug) ? (
-          settled && <Showcase slug={slug} compact />
-        ) : isAgentSlug(slug) ? (
-          settled && <AgentDemo slug={slug} compact />
-        ) : !item.preview ? (
-          <PreviewFallback />
-        ) : (
-          settled && (
-            <PreviewVideo
-              src={item.preview}
-              scale={item.previewScale}
-              playing
-            />
-          )
-        )}
+          ) : hasShowcase(slug) ? (
+            <Showcase slug={slug} compact />
+          ) : isAgentSlug(slug) ? (
+            <AgentDemo slug={slug} compact />
+          ) : item.preview ? (
+            <PreviewVideo src={item.preview} scale={item.previewScale} playing />
+          ) : (
+            <PreviewFallback />
+          )}
+        </Suspense>
       </div>
 
       <div className="mt-3.5 shrink-0 px-1 pb-1">

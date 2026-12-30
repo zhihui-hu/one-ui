@@ -8,9 +8,10 @@ import {
   ChevronRight,
   Copy,
   Monitor,
-  Smartphone,
   RotateCcw,
+  Smartphone,
 } from "lucide-react";
+import { Spinner } from "@/components/ui/spinner";
 import { CatalogStage, DemoControls, TOOL_BTN } from "@/components/catalog/CatalogStage";
 import CatalogCodeAccordion from "@/components/catalog/CatalogCodeAccordion";
 import { SyntheticCursorOverlay } from "@/components/catalog/DemoPlayer";
@@ -208,6 +209,7 @@ export default function BlockDetailStage({ block }: { block: Block }) {
         <button
           type="button"
           disabled={!source && !failed}
+          aria-busy={!source && !failed}
           onClick={() => {
             if (failed) return retry();
             if (source) {
@@ -219,6 +221,8 @@ export default function BlockDetailStage({ block }: { block: Block }) {
         >
           {failed ? (
             <RotateCcw className="size-3.5" />
+          ) : !source ? (
+            <Spinner aria-hidden className="size-3.5" />
           ) : copied ? (
             <Check className="size-3.5" />
           ) : (

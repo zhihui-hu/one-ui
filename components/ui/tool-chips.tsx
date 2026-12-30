@@ -1,7 +1,8 @@
 "use client";
 
 import { useId, useState, type ComponentProps } from "react";
-import { Check, ChevronDown, CircleAlert, LoaderCircle, Terminal } from "lucide-react";
+import { Check, ChevronDown, CircleAlert, Terminal } from "lucide-react";
+import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
 
 export type ToolCall = {
@@ -50,7 +51,7 @@ export function ToolChips({
       <div className="flex flex-wrap gap-1.5">
         {calls.map((call) => {
           const expanded = call === active;
-          const Icon = call.status === "error" ? CircleAlert : call.status === "running" ? LoaderCircle : Check;
+          const Icon = call.status === "error" ? CircleAlert : call.status === "running" ? Spinner : Check;
           return (
             <button
               key={call.id}
@@ -68,7 +69,7 @@ export function ToolChips({
                 aria-hidden
                 className={cn(
                   "size-3.5 shrink-0",
-                  call.status === "running" && "text-primary motion-safe:animate-spin",
+                  call.status === "running" && "text-primary",
                   call.status === "done" && "text-emerald-600 dark:text-emerald-400",
                   call.status === "error" && "text-destructive",
                 )}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ComponentType } from "react";
+import { Spinner } from "@/components/ui/spinner";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import type { RetryPageOptions } from "@/components/not-found/ErrorPage";
 
@@ -35,8 +36,9 @@ export function errorPagePreview(
         {retrying && (
           <p
             role="status"
-            className="pointer-events-none absolute inset-x-0 bottom-2 text-center text-xs text-muted-foreground"
+            className="pointer-events-none absolute inset-x-0 bottom-2 flex items-center justify-center gap-2 text-xs text-muted-foreground"
           >
+            <Spinner aria-hidden className="size-3.5" />
             {isZh ? "正在重新加载预览…" : "Reloading preview…"}
           </p>
         )}

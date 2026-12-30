@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, type ComponentProps } from "react";
-import { Check, CircleAlert, Clock3, ListChecks, LoaderCircle, Pencil, Plus, X } from "lucide-react";
+import { Check, CircleAlert, Clock3, ListChecks, Pencil, Plus, X } from "lucide-react";
+import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
 
 export type PlanStep = {
@@ -137,7 +138,7 @@ export function TaskPlan({
             >
               <span className="grid size-5 shrink-0 place-items-center text-xs text-muted-foreground">
                 {omitted ? "·" : status === "done" ? <Check aria-hidden className="size-4 text-emerald-600 dark:text-emerald-400" />
-                  : status === "running" ? <LoaderCircle aria-hidden className="size-4 text-primary motion-safe:animate-spin" />
+                  : status === "running" ? <Spinner aria-hidden className="size-4 text-primary" />
                   : status === "waiting" ? <Clock3 aria-hidden className="size-4 text-amber-600" />
                   : status === "error" ? <CircleAlert aria-hidden className="size-4 text-destructive" /> : index + 1}
               </span>

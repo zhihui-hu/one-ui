@@ -464,7 +464,8 @@
         "utils",
         "https://ui.huzhihui.com/r/shared-glass-gather.json",
         "https://ui.huzhihui.com/r/shared-glass-engine.json",
-        "https://ui.huzhihui.com/r/shared-glass-core.json"
+        "https://ui.huzhihui.com/r/shared-glass-core.json",
+        "https://ui.huzhihui.com/r/spinner.json"
       ],
       "files": [
         {
@@ -706,7 +707,8 @@
         "motion"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://ui.huzhihui.com/r/spinner.json"
       ],
       "files": [
         {
@@ -902,7 +904,8 @@
         "https://ui.huzhihui.com/r/sounds.json",
         "https://ui.huzhihui.com/r/shared-glass-layer.json",
         "https://ui.huzhihui.com/r/shared-glass-engine.json",
-        "https://ui.huzhihui.com/r/shared-glass-core.json"
+        "https://ui.huzhihui.com/r/shared-glass-core.json",
+        "https://ui.huzhihui.com/r/spinner.json"
       ],
       "files": [
         {
@@ -923,7 +926,8 @@
         "https://ui.huzhihui.com/r/shared-glass-gather.json",
         "https://ui.huzhihui.com/r/shared-glass-wave.json",
         "https://ui.huzhihui.com/r/shared-glass-engine.json",
-        "https://ui.huzhihui.com/r/shared-glass-core.json"
+        "https://ui.huzhihui.com/r/shared-glass-core.json",
+        "https://ui.huzhihui.com/r/spinner.json"
       ],
       "files": [
         {
@@ -967,7 +971,8 @@
         "https://ui.huzhihui.com/r/shared-glass-gather.json",
         "https://ui.huzhihui.com/r/shared-glass-wave.json",
         "https://ui.huzhihui.com/r/shared-glass-engine.json",
-        "https://ui.huzhihui.com/r/shared-glass-core.json"
+        "https://ui.huzhihui.com/r/shared-glass-core.json",
+        "https://ui.huzhihui.com/r/spinner.json"
       ],
       "files": [
         {
@@ -988,7 +993,8 @@
       "title": "Command Search",
       "description": "A search field for grouped pages, commands, and live results.",
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://ui.huzhihui.com/r/spinner.json"
       ],
       "files": [
         {
@@ -1490,9 +1496,10 @@
       "name": "skeleton",
       "type": "registry:ui",
       "title": "Skeleton",
-      "description": "A pulsing placeholder block shown while content is loading.",
+      "description": "A placeholder that holds space while content loads.",
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://ui.huzhihui.com/r/spinner.json"
       ],
       "files": [
         {
@@ -1505,7 +1512,7 @@
       "name": "spinner",
       "type": "registry:ui",
       "title": "Spinner",
-      "description": "A spinning icon that indicates an ongoing loading or processing state.",
+      "description": "An Apple-style activity indicator with 12 rounded spokes.",
       "registryDependencies": [
         "utils"
       ],
@@ -1751,7 +1758,8 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://ui.huzhihui.com/r/spinner.json"
       ],
       "files": [
         {
@@ -1769,7 +1777,8 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://ui.huzhihui.com/r/spinner.json"
       ],
       "files": [
         {
@@ -1823,7 +1832,8 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://ui.huzhihui.com/r/spinner.json"
       ],
       "files": [
         {
@@ -3019,7 +3029,8 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://ui.huzhihui.com/r/spinner.json"
       ],
       "files": [
         {
@@ -3333,7 +3344,8 @@
         "https://ui.huzhihui.com/r/badge.json",
         "https://ui.huzhihui.com/r/button.json",
         "utils",
-        "https://ui.huzhihui.com/r/sounds.json"
+        "https://ui.huzhihui.com/r/sounds.json",
+        "https://ui.huzhihui.com/r/spinner.json"
       ],
       "files": [
         {

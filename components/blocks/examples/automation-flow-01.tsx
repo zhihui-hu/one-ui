@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, ChevronDown, Clock3, Filter, Hash, LoaderCircle, Play, Sparkles, Square, Workflow, Zap } from "lucide-react";
+import { Check, ChevronDown, Clock3, Filter, Hash, Play, Sparkles, Square, Workflow, Zap } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ActionApproval, type ApprovalStatus } from "@/components/ui/action-approval";
 import { AiStatus } from "@/components/ui/ai-status";
 import { AutomationSentence, type AutomationRule } from "@/components/ui/automation-sentence";
 import { Button } from "@/components/ui/button";
 import { playSound } from "@/lib/sounds";
+import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
 
 const SPRING = { type: "spring", stiffness: 320, damping: 28, mass: 0.9 } as const;
@@ -175,7 +176,7 @@ export default function AutomationFlow({ isZh = false }: { isZh?: boolean }) {
                       {done ? (
                         <Check className="size-3.5 shrink-0 text-primary" />
                       ) : active ? (
-                        <LoaderCircle className="size-3.5 shrink-0 text-primary motion-safe:animate-spin" />
+                        <Spinner aria-hidden className="size-3.5 text-primary" />
                       ) : (
                         <Icon className="size-3.5 shrink-0 text-muted-foreground" />
                       )}

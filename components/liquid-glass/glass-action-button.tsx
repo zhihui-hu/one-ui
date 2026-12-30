@@ -52,6 +52,7 @@
 import { useEffect, useRef, useState, type ButtonHTMLAttributes, type CSSProperties, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 
+import { Spinner } from '@/components/ui/spinner'
 import { GlassLayer, type GlassMaterial } from './glass-layer'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
 import { sweepFrom, sweepPage, type SWEEP, type SweepFrom } from './glass-sweep'
@@ -168,11 +169,6 @@ const Arrow = () => (
   <svg {...svg} strokeWidth="2">
     <path d="M4 12h14" />
     <path d="m11 5 7 7-7 7" />
-  </svg>
-)
-const Spinner = () => (
-  <svg {...svg} strokeWidth="2.5" data-glass-spin="">
-    <path d="M21 12a9 9 0 1 1-6.22-8.56" />
   </svg>
 )
 const Check = () => (
@@ -353,7 +349,7 @@ export function GlassActionButton({
       )}
       <span aria-hidden data-glass-drop="" className={`pointer-events-none absolute top-0 right-0 flex items-center justify-center transition-[translate] [&_svg]:shrink-0 ${ease} ${s.drop}`} style={{ ...BEND, translate: state === 'idle' ? undefined : `${-MERGED_SHIFT}px` }}>
         <span key={state} className="flex" {...swap}>
-          {state === 'pending' ? <Spinner /> : state === 'success' ? <Check /> : (icon ?? <Arrow />)}
+          {state === 'pending' ? <Spinner aria-hidden /> : state === 'success' ? <Check /> : (icon ?? <Arrow />)}
         </span>
       </span>
       <span className="sr-only">{children}</span>

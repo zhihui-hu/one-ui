@@ -2,9 +2,17 @@
 
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
+import Loading from "@/components/Loading";
 import { OPEN_EVENT } from "./CommandMenuTrigger";
 
-const CommandMenu = dynamic(() => import("./CommandMenu"), { ssr: false });
+const CommandMenu = dynamic(() => import("./CommandMenu"), {
+  ssr: false,
+  loading: () => (
+    <div className="pointer-events-none fixed inset-0 z-50">
+      <Loading />
+    </div>
+  ),
+});
 
 export function CommandMenuLoader() {
   const [requested, setRequested] = useState(false);

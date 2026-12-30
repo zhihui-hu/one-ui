@@ -12,6 +12,7 @@ import {
   RotateCcw,
   RotateCw,
 } from "lucide-react";
+import Loading from "@/components/Loading";
 import { CatalogStage, TOOL_BTN } from "@/components/catalog/CatalogStage";
 import CatalogCodeAccordion from "@/components/catalog/CatalogCodeAccordion";
 import { useI18n } from "@/components/i18n/I18nProvider";
@@ -586,7 +587,7 @@ function PackIconDetailView({
             )}
           >
             {loading ? (
-              <div className="size-16 animate-pulse rounded-2xl bg-foreground/[0.08]" />
+              <Loading />
             ) : body ? (
               <PackIconSvg
                 body={body}

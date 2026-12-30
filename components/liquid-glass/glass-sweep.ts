@@ -1070,12 +1070,7 @@ let playing = false
 /** Whether a sweep can play here and now: not on a hidden page, not under reduced motion, and with view transitions. */
 const canSweep = () => typeof document !== 'undefined' && !document.hidden && typeof document.startViewTransition === 'function' && !matchMedia('(prefers-reduced-motion: reduce)').matches
 
-/**
- * The page's lean towards a point, around what was pressed. That one is left as it is, live, and
- * is not in the picture of the page either: nothing of it is read (the page is read further out
- * from a point inside it), and what turns inside it (the slide's spinner runs all the time,
- * unseen) would have the picture taken again every 120 ms.
- */
+// keep the pressed control live without recapturing its animation in the backdrop
 const leanAround = (at: { x: number; y: number }, span: number | undefined, keep: Element | undefined, above?: number) =>
   leanPage(at, { span: span ?? Math.min(innerWidth, innerHeight), keep, soft: roomOf(keep), above, skip: keep && ((element) => element === keep) })
 

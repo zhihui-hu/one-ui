@@ -1,4 +1,5 @@
 import * as React from "react";
+import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
 
 export type SkeletonProps = React.ComponentProps<"div"> & {
@@ -35,7 +36,11 @@ function Skeleton({ className, loading, fallback, children, ...props }: Skeleton
           !loading && "opacity-0",
         )}
       >
-        {fallback ?? <div className={cn("size-full rounded-[inherit] bg-accent", loading && "motion-safe:animate-pulse")} />}
+        {fallback ?? (
+          <div className="grid size-full place-items-center">
+            <Spinner aria-hidden animating={loading} className="size-5 text-muted-foreground" />
+          </div>
+        )}
       </div>
       <div
         inert={loading}

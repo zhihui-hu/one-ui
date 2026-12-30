@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState, type ComponentProps } from "react";
 import { rankCommandMatches } from "@/lib/command-search";
+import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
 
 export type CommandSearchItem = {
@@ -208,7 +209,8 @@ export function CommandSearch({
             ))}
           </div>
           {(loading || current?.failed || !items.length) && (
-            <p role="status" className="px-3 pb-2 text-xs text-muted-foreground">
+            <p role="status" className="flex items-center gap-2 px-3 pb-2 text-xs text-muted-foreground">
+              {loading && <Spinner aria-hidden className="size-3.5" />}
               {loading ? text.loading : current?.failed ? text.error : text.empty}
             </p>
           )}

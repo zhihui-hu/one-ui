@@ -1,7 +1,16 @@
 "use client";
 
-import { Activity, startTransition, useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  Activity,
+  Suspense,
+  startTransition,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { Play, SlidersHorizontal, Square } from "lucide-react";
+import Loading from "@/components/Loading";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import { playSound } from "@/lib/sounds";
 import { cn } from "@/lib/utils";
@@ -87,7 +96,7 @@ export default function PreviewCard({
   const zh = lang === "zh";
   const { navigate, activeKey, isTransitioning } = useRouteTransition();
   const cardRef = useRef<HTMLDivElement>(null);
-  const [mode, setMode] = useState<"visible" | "hidden" | null>(null);
+  const [mode, setMode] = useState<"queued" | "visible" | "hidden" | null>(null);
   const key = `${variant === "block" ? "block" : "component"}:${id}`;
   const returning = isTransitioning && activeKey === key;
   const url = href(path);
@@ -103,13 +112,16 @@ export default function PreviewCard({
       cancelPending?.();
       cancelPending = undefined;
       if (visible) {
+        setMode((current) => current ?? "queued");
         cancelPending = enqueueMount(() => {
           cancelPending = undefined;
           startTransition(() => setMode("visible"));
         });
       } else {
         startTransition(() => {
-          setMode((current) => variant === "block" && current ? "hidden" : null);
+          setMode((current) =>
+            variant === "block" && current && current !== "queued" ? "hidden" : null,
+          );
         });
       }
     });
@@ -140,13 +152,13 @@ export default function PreviewCard({
       )}
     >
       <div className="absolute inset-0 cursor-auto overflow-hidden">
-        {!mode ? (
-          <div className="flex size-full items-center justify-center">
-            <span className="size-6 rounded-full bg-foreground/[0.06]" />
-          </div>
-        ) : pauseOffscreen ? (
-          <Activity mode={mode}>{children}</Activity>
-        ) : children}
+        {mode === "queued" ? (
+          <Loading />
+        ) : mode && (
+          <Suspense fallback={<Loading />}>
+            {pauseOffscreen ? <Activity mode={mode}>{children}</Activity> : children}
+          </Suspense>
+        )}
       </div>
       <SyntheticCursorOverlay
         containerRef={cardRef}

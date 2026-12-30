@@ -920,21 +920,23 @@
   },
   "skeleton": {
     "name": "Skeleton",
-    "description": "A pulsing placeholder block shown while content is loading.",
+    "description": "A placeholder that holds space while content loads.",
     "interaction": "Size the placeholder to match the layout. Switch to the finished content without moving the surrounding elements.",
     "props": {
       "className": "Width, height, and radius classes for the placeholder.",
-      "loading": "Show the placeholder while loading and reveal the content when ready.",
-      "fallback": "Optional placeholder shown in the same space as the content.",
+      "loading": "Show a loading indicator until the content is ready. Omit this prop for a pulsing block.",
+      "fallback": "Replace the default spinner with a custom placeholder.",
       "children": "Content to reveal once loading finishes."
     }
   },
   "spinner": {
     "name": "Spinner",
-    "description": "A spinning icon that indicates an ongoing loading or processing state.",
-    "interaction": "Respects prefers-reduced-motion and exposes a status role for assistive technologies.",
+    "description": "An Apple-style activity indicator with 12 rounded spokes.",
+    "interaction": "The highlight advances clockwise. It stays still when you prefer reduced motion.",
     "props": {
-      "className": "Size and color classes applied to the spinner icon."
+      "animating": "Turn this off to stop the animation.",
+      "hidesWhenStopped": "Hide the indicator when animating is false.",
+      "className": "Set the size and color. The indicator inherits the text color by default."
     }
   },
   "switch": {

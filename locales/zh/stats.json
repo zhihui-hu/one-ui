@@ -15,7 +15,6 @@
   },
   "updated": "最后更新 {time}",
   "peak": "最高 {value}",
-  "loading": "加载中",
   "notConfigured": "尚未接入。",
   "unavailable": "暂时不可用，请几分钟后再试。",
   "beijingTime": "北京时间（UTC+8）",

@@ -24,6 +24,7 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
+import { useI18n } from "@/components/i18n/I18nProvider";
 import { Button } from "@/components/ui/button";
 import {
   Pagination,
@@ -96,22 +97,23 @@ export const feedbackDemos: Record<string, React.ComponentType> = {
   },
 
   spinner: function SpinnerDemo() {
+    const { lang, m } = useI18n();
     return (
       <Stage>
         <div className="flex flex-col items-center gap-6">
           <div className="flex flex-wrap items-center justify-center gap-5">
-            <Spinner className="size-5 text-muted-foreground" />
-            <Spinner className="size-9 text-foreground" />
-            <Spinner className="size-7 text-primary" />
+            <Spinner aria-hidden className="size-5 text-muted-foreground" />
+            <Spinner aria-label={m.common.loading} className="size-9 text-foreground" />
+            <Spinner aria-hidden className="size-7 text-primary" />
             <Button disabled variant="outline">
-              <Spinner />
-              Loading
+              <Spinner aria-hidden />
+              {m.common.loading}
             </Button>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-5 text-sm text-foreground">
-            <SweepShineText>Loading...</SweepShineText>
+            <SweepShineText>{m.common.loading}…</SweepShineText>
             <SweepShineText className="text-base">
-              Generating response...
+              {lang === "zh" ? "正在生成回复…" : "Generating response…"}
             </SweepShineText>
           </div>
         </div>
