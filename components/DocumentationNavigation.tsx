@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { useI18n } from "@/components/i18n/I18nProvider";
-import { useLocalPath } from "@/components/i18n/useComponents";
+import { useLocalPath } from "@/components/i18n/useLocalPath";
 import { DOC_TOPICS, GUIDE_PATHS, type GuidePageKey } from "@/lib/guide-pages";
 import { cn } from "@/lib/utils";
 

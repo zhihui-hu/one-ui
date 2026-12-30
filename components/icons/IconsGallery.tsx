@@ -19,15 +19,16 @@ import { useClipboard } from "@/lib/use-clipboard";
 import { formatPackIconSnippet } from "./packs";
 import { PackIconSvg } from "./PackIconSvg";
 import {
-  SCENARIO_LOAD_ORDER,
   expandSearchTerms,
-  getCachedIconScenario,
-  loadIconScenario,
-  type UnifiedIconItem,
+  getCachedIconBody,
+  getCachedIconChunk,
+  getCachedIconIndex,
+  loadIconChunk,
+  loadIconIndex,
+  type IconIndexEntry,
 } from "./scenarios";
 
 const PAGE_SIZE = 72;
-const INITIAL_ALL_BATCH = 3;
 
 export type GalleryScenario = "all" | IconCategorySlug;
 
@@ -44,10 +45,9 @@ export default function IconsGallery({
   const deferredQuery = useDeferredValue(query.trim().toLowerCase());
 
   const [retryNonce, setRetryNonce] = useState(0);
-  // Tracks how many scenarios we've requested when in "all" mode
-  const [allBatchCount, setAllBatchCount] = useState(INITIAL_ALL_BATCH);
-  const [cacheVersion, setCacheVersion] = useState(0);
-  const [failedScenario, setFailedScenario] = useState<string | null>(null);
+  const [, setIndexVersion] = useState(0);
+  const [, setChunkVersion] = useState(0);
+  const [failedLoad, setFailedLoad] = useState(false);
 
   const filterKey = `${initialCategory}:${deferredQuery}`;
   const [pageState, setPageState] = useState({
@@ -61,86 +61,64 @@ export default function IconsGallery({
   const { copied, copy } = useClipboard(1400);
   const sentinelRef = useRef<HTMLDivElement | null>(null);
 
-  // Determine which scenarios should be loaded right now
-  const targetScenarios = useMemo<readonly IconCategorySlug[]>(() => {
-    if (initialCategory !== "all") return [initialCategory];
-    // When searching across "all", load every scenario so global search covers all 24,598 icons
-    if (deferredQuery) return SCENARIO_LOAD_ORDER;
-    return SCENARIO_LOAD_ORDER.slice(0, allBatchCount);
-  }, [initialCategory, deferredQuery, allBatchCount]);
+  const iconIndex = getCachedIconIndex();
 
   useEffect(() => {
-    const missing = targetScenarios.filter((s) => !getCachedIconScenario(s));
-    if (missing.length === 0) return;
+    if (getCachedIconIndex()) return;
 
     let cancelled = false;
-    Promise.all(
-      missing.map((scenario) =>
-        loadIconScenario(scenario).then(() => {
-          if (!cancelled) {
-            setFailedScenario((prev) => (prev === scenario ? null : prev));
-            setCacheVersion((v) => v + 1);
-          }
-        }),
-      ),
-    ).catch(() => {
-      if (!cancelled) {
-        setFailedScenario(missing[0] ?? "all");
-      }
-    });
+    loadIconIndex()
+      .then(() => {
+        if (!cancelled) {
+          setFailedLoad(false);
+          setIndexVersion((v) => v + 1);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setFailedLoad(true);
+        }
+      });
 
     return () => {
       cancelled = true;
     };
-  }, [targetScenarios, retryNonce]);
+  }, [retryNonce]);
 
-  const allLoadedItems = useMemo<UnifiedIconItem[]>(() => {
-    void cacheVersion;
-    const merged: UnifiedIconItem[] = [];
-    for (const scenario of targetScenarios) {
-      const items = getCachedIconScenario(scenario);
-      if (items) merged.push(...items);
-    }
-    return merged;
-  }, [targetScenarios, cacheVersion]);
+  const sourceItems = useMemo<readonly IconIndexEntry[]>(() => {
+    if (!iconIndex) return [];
+    if (initialCategory === "all") return iconIndex.all;
+    return iconIndex.byScenario.get(initialCategory) ?? [];
+  }, [iconIndex, initialCategory]);
 
-  const pendingScenarios = targetScenarios.filter(
-    (s) => !getCachedIconScenario(s),
-  );
-  const isInitialLoading =
-    allLoadedItems.length === 0 && pendingScenarios.length > 0 && !failedScenario;
-  const isSearchingMore =
-    Boolean(deferredQuery) && pendingScenarios.length > 0 && !failedScenario;
+  const isInitialLoading = !iconIndex && !failedLoad;
 
   const searchTerms = useMemo(
     () => expandSearchTerms(deferredQuery),
     [deferredQuery],
   );
 
-  const filteredItems = useMemo(() => {
-    if (searchTerms.length === 0) return allLoadedItems;
+  const filteredItems = useMemo<readonly IconIndexEntry[]>(() => {
+    if (searchTerms.length === 0) return sourceItems;
     const compactTerms = searchTerms.map((t) => t.replace(/[-\s]+/g, ""));
-    return allLoadedItems.filter((item) => {
-      const compactName = item.name.replace(/-/g, "");
-      for (let i = 0; i < searchTerms.length; i++) {
+    const results: IconIndexEntry[] = [];
+    for (let i = 0; i < sourceItems.length; i++) {
+      const item = sourceItems[i];
+      for (let j = 0; j < searchTerms.length; j++) {
         if (
-          item.name.includes(searchTerms[i]) ||
-          compactName.includes(compactTerms[i])
+          item.name.includes(searchTerms[j]) ||
+          item.compactName.includes(compactTerms[j])
         ) {
-          return true;
+          results.push(item);
+          break;
         }
       }
-      return false;
-    });
-  }, [allLoadedItems, searchTerms]);
-
-  const canLoadMoreScenarios =
-    initialCategory === "all" &&
-    !deferredQuery &&
-    allBatchCount < SCENARIO_LOAD_ORDER.length;
+    }
+    return results;
+  }, [sourceItems, searchTerms]);
 
   const totalCount = filteredItems.length;
-  const hasMore = visibleCount < totalCount || canLoadMoreScenarios;
+  const hasMore = visibleCount < totalCount;
 
   useEffect(() => {
     if (!hasMore || isInitialLoading) return;
@@ -152,18 +130,9 @@ export default function IconsGallery({
         if (!entries[0]?.isIntersecting) return;
         setPageState((prev) => {
           const current = prev.key === filterKey ? prev.count : PAGE_SIZE;
-          const next = current + PAGE_SIZE;
-          if (
-            canLoadMoreScenarios &&
-            next + PAGE_SIZE * 2 >= filteredItems.length
-          ) {
-            setAllBatchCount((b) =>
-              Math.min(b + 2, SCENARIO_LOAD_ORDER.length),
-            );
-          }
           return {
             key: filterKey,
-            count: next,
+            count: current + PAGE_SIZE,
           };
         });
       },
@@ -171,26 +140,60 @@ export default function IconsGallery({
     );
     observer.observe(node);
     return () => observer.disconnect();
-  }, [
-    hasMore,
-    isInitialLoading,
-    filterKey,
-    canLoadMoreScenarios,
-    filteredItems.length,
-  ]);
+  }, [hasMore, isInitialLoading, filterKey]);
 
   const visibleItems = useMemo(
     () => filteredItems.slice(0, visibleCount),
     [filteredItems, visibleCount],
   );
 
-  const quickCopy = async (event: React.MouseEvent, item: UnifiedIconItem) => {
+  useEffect(() => {
+    if (visibleItems.length === 0) return;
+
+    const missingChunks = new Set<string>();
+    for (let i = 0; i < visibleItems.length; i++) {
+      const chunkId = visibleItems[i].chunkId;
+      if (!getCachedIconChunk(chunkId)) {
+        missingChunks.add(chunkId);
+      }
+    }
+    if (missingChunks.size === 0) return;
+
+    let cancelled = false;
+    for (const chunkId of missingChunks) {
+      loadIconChunk(chunkId)
+        .then(() => {
+          if (!cancelled) {
+            setChunkVersion((v) => v + 1);
+          }
+        })
+        .catch(() => {
+          // keep other visible chunks rendering even if one fails
+        });
+    }
+
+    return () => {
+      cancelled = true;
+    };
+  }, [visibleItems, retryNonce]);
+
+  const quickCopy = async (event: React.MouseEvent, item: IconIndexEntry) => {
     event.preventDefault();
     event.stopPropagation();
+    let body = getCachedIconBody(item);
+    if (body === undefined) {
+      try {
+        const chunk = await loadIconChunk(item.chunkId);
+        body = chunk[item.chunkOffset];
+      } catch {
+        return;
+      }
+    }
+    if (!body) return;
     const snippet = formatPackIconSnippet(
       item.pack,
       item.name,
-      item.body,
+      body,
       item.width,
       item.height,
       "jsx",
@@ -215,12 +218,11 @@ export default function IconsGallery({
       ? "全部图标"
       : "All Icons";
 
-  const expectedTotal =
-    deferredQuery
-      ? totalCount
-      : currentScenarioMeta
-        ? currentScenarioMeta.count
-        : TOTAL_UNIFIED_ICONS;
+  const expectedTotal = deferredQuery
+    ? totalCount
+    : currentScenarioMeta
+      ? currentScenarioMeta.count
+      : TOTAL_UNIFIED_ICONS;
 
   const searchPlaceholder = currentScenarioMeta
     ? isZh
@@ -235,7 +237,6 @@ export default function IconsGallery({
       pageKey={`icons-${initialCategory}`}
       className="@container mx-auto w-full max-w-6xl px-3 py-4 md:px-6 md:py-5"
     >
-      {/* Unified Header & Search Toolbar */}
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2.5">
           <h1 className="truncate text-lg font-semibold tracking-tight text-foreground">
@@ -244,9 +245,7 @@ export default function IconsGallery({
           <span className="shrink-0 font-mono text-xs tabular-nums text-muted-foreground">
             {isInitialLoading
               ? expectedTotal.toLocaleString()
-              : isSearchingMore
-                ? `${totalCount.toLocaleString()}+`
-                : `${Math.min(visibleCount, totalCount).toLocaleString()} / ${expectedTotal.toLocaleString()}`}
+              : `${Math.min(visibleCount, totalCount).toLocaleString()} / ${expectedTotal.toLocaleString()}`}
           </span>
         </div>
 
@@ -273,12 +272,11 @@ export default function IconsGallery({
         </div>
       </div>
 
-      {/* Unified Icon Grid */}
       {isInitialLoading ? (
         <div aria-busy="true" className="grid min-h-[50svh] place-items-center">
           <Loading />
         </div>
-      ) : failedScenario && visibleItems.length === 0 ? (
+      ) : failedLoad && visibleItems.length === 0 ? (
         <div
           role="alert"
           className="flex flex-col items-center justify-center gap-3 py-16 text-center text-sm text-muted-foreground"
@@ -287,7 +285,7 @@ export default function IconsGallery({
           <button
             type="button"
             onClick={() => {
-              setFailedScenario(null);
+              setFailedLoad(false);
               setRetryNonce((n) => n + 1);
             }}
             className="h-9 cursor-pointer rounded-full bg-foreground px-4 text-xs font-medium text-background"
@@ -302,6 +300,7 @@ export default function IconsGallery({
             const vtKey = `icon:${key}`;
             const returning = isTransitioning && activeKey === vtKey;
             const isCopied = copied && copiedKey === key;
+            const body = getCachedIconBody(item);
 
             return (
               <TransitionLink
@@ -324,12 +323,19 @@ export default function IconsGallery({
                   }
                   className="flex size-11 items-center justify-center rounded-xl text-foreground"
                 >
-                  <PackIconSvg
-                    body={item.body}
-                    width={item.width}
-                    height={item.height}
-                    size={24}
-                  />
+                  {body !== undefined ? (
+                    <PackIconSvg
+                      body={body}
+                      width={item.width}
+                      height={item.height}
+                      size={24}
+                    />
+                  ) : (
+                    <span
+                      aria-hidden="true"
+                      className="size-6 animate-pulse rounded-md bg-foreground/[0.08] dark:bg-white/[0.1]"
+                    />
+                  )}
                 </span>
 
                 <span className="max-w-full truncate font-mono text-[11px] font-medium text-muted-foreground group-hover:text-foreground">
@@ -354,8 +360,6 @@ export default function IconsGallery({
             );
           })}
         </div>
-      ) : isSearchingMore ? (
-        <Loading />
       ) : (
         <p role="status" className="py-12 text-center text-sm text-muted-foreground">
           {isZh ? "没有找到匹配的图标。" : "No icons match your search."}
@@ -370,14 +374,6 @@ export default function IconsGallery({
           <button
             type="button"
             onClick={() => {
-              if (
-                canLoadMoreScenarios &&
-                visibleCount + PAGE_SIZE * 2 >= filteredItems.length
-              ) {
-                setAllBatchCount((b) =>
-                  Math.min(b + 2, SCENARIO_LOAD_ORDER.length),
-                );
-              }
               setPageState({
                 key: filterKey,
                 count: visibleCount + PAGE_SIZE,

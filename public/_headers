@@ -16,8 +16,14 @@
 /og/*
   Cache-Control: public, max-age=345600, stale-while-revalidate=604800
 
+/flags/*
+  Cache-Control: public, max-age=345600, stale-while-revalidate=604800
+
+/icons-data/*
+  Cache-Control: public, max-age=345600, stale-while-revalidate=604800
+
 /r/*
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
 
-/flags/*
-  Cache-Control: public, max-age=345600, stale-while-revalidate=604800
+/app-version.json
+  Cache-Control: no-store

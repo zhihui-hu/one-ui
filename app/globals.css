@@ -923,7 +923,23 @@ html[data-route-transition]::view-transition-new(vt-hero) {
   border-radius: inherit;
 }
 
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-rise {
+  animation: hero-rise 420ms var(--t-ease-out) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .hero-rise,
   html[data-route-transition]::view-transition-old(root),
   html[data-route-transition]::view-transition-new(root),
   html[data-route-transition]::view-transition-group(vt-card),

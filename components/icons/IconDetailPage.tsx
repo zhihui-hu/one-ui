@@ -40,9 +40,12 @@ import {
 } from "./packs";
 import { PackIconSvg } from "./PackIconSvg";
 import {
-  getCachedIconScenario,
+  findIconInIndex,
+  getCachedIconBody,
+  getCachedIconIndex,
   getScenarioForIcon,
-  loadIconScenario,
+  loadIconChunk,
+  loadIconIndex,
   type UnifiedIconItem,
 } from "./scenarios";
 
@@ -480,27 +483,61 @@ function PackIconDetailView({
   const { copied, copy } = useClipboard(1400);
 
   const iconKey = `${pack}:${iconName}`;
-  const cachedList = getCachedIconScenario(scenario);
-  const cachedItem = cachedList?.find(
-    (entry) => entry.pack === pack && entry.name === iconName,
-  );
+  const cachedIndex = getCachedIconIndex();
+  const cachedEntry = cachedIndex
+    ? findIconInIndex(cachedIndex, pack, iconName)
+    : null;
+  const cachedBody = cachedEntry ? getCachedIconBody(cachedEntry) : undefined;
+  const cachedItem: UnifiedIconItem | null =
+    cachedEntry && cachedBody !== undefined
+      ? {
+          pack: cachedEntry.pack,
+          name: cachedEntry.name,
+          body: cachedBody,
+          width: cachedEntry.width,
+          height: cachedEntry.height,
+        }
+      : null;
+  const hasCachedItem = Boolean(cachedItem);
+
   const iconItem =
     cachedItem ?? (loaded?.key === iconKey ? loaded.item : null);
   const loading =
-    !cachedList && !(loaded?.key === iconKey && (loaded.item || loaded.failed));
+    !hasCachedItem &&
+    !(loaded?.key === iconKey && (loaded.item || loaded.failed));
 
   useEffect(() => {
-    if (getCachedIconScenario(scenario)) return;
+    if (hasCachedItem) return;
 
     let cancelled = false;
-    loadIconScenario(scenario)
-      .then((items) => {
-        if (cancelled) return;
-        const found =
-          items.find(
-            (entry) => entry.pack === pack && entry.name === iconName,
-          ) ?? null;
-        setLoaded({ key: iconKey, item: found, failed: !found });
+    loadIconIndex()
+      .then((index) => {
+        const entry = findIconInIndex(index, pack, iconName);
+        if (!entry) {
+          if (!cancelled) {
+            setLoaded({ key: iconKey, item: null, failed: true });
+          }
+          return;
+        }
+        return loadIconChunk(entry.chunkId).then((chunk) => {
+          if (cancelled) return;
+          const body = chunk[entry.chunkOffset];
+          if (body) {
+            setLoaded({
+              key: iconKey,
+              item: {
+                pack: entry.pack,
+                name: entry.name,
+                body,
+                width: entry.width,
+                height: entry.height,
+              },
+              failed: false,
+            });
+          } else {
+            setLoaded({ key: iconKey, item: null, failed: true });
+          }
+        });
       })
       .catch(() => {
         if (cancelled) return;
@@ -510,7 +547,7 @@ function PackIconDetailView({
     return () => {
       cancelled = true;
     };
-  }, [scenario, pack, iconName, iconKey]);
+  }, [hasCachedItem, pack, iconName, iconKey]);
 
   const body = iconItem?.body ?? "";
   const width = iconItem?.width ?? 24;

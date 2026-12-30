@@ -9,13 +9,35 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import dynamic from "next/dynamic";
 import { Play, SlidersHorizontal, Square } from "lucide-react";
 import Loading from "@/components/Loading";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import { playSound } from "@/lib/sounds";
 import { cn } from "@/lib/utils";
-import { SyntheticCursorOverlay, isInteractiveTarget, pickBySeed } from "./DemoPlayer";
 import { TransitionLink, useRouteTransition } from "./RouteTransition";
+
+const SyntheticCursorOverlay = dynamic(
+  () => import("./DemoPlayer").then((mod) => mod.SyntheticCursorOverlay),
+  { ssr: false },
+);
+
+function pickBySeed<T>(seed: string, choices: readonly T[]) {
+  let hash = 0;
+  for (let i = 0; i < seed.length; i++) {
+    hash = (hash * 31 + seed.charCodeAt(i)) | 0;
+  }
+  return choices[Math.abs(hash) % choices.length];
+}
+
+function isInteractiveTarget(target: EventTarget | null) {
+  if (!(target instanceof Element)) return false;
+  return Boolean(
+    target.closest(
+      "button, a, input, select, textarea, label, [data-interactive], [role='button'], [role='switch'], [role='tab'], [role='radio'], [role='slider'], [role='checkbox'], [contenteditable='true']",
+    ),
+  );
+}
 
 const heights = {
   component: ["h-[340px]", "h-[260px]", "h-[300px]", "h-[250px]", "h-[320px]", "h-[280px]"],
@@ -160,12 +182,14 @@ export default function PreviewCard({
           </Suspense>
         )}
       </div>
-      <SyntheticCursorOverlay
-        containerRef={cardRef}
-        playing={playing && mode === "visible"}
-        seed={id}
-        onStop={() => onPlayingChange(false)}
-      />
+      {playing && mode === "visible" && (
+        <SyntheticCursorOverlay
+          containerRef={cardRef}
+          playing
+          seed={id}
+          onStop={() => onPlayingChange(false)}
+        />
+      )}
 
       <div
         data-chrome

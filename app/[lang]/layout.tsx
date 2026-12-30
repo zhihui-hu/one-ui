@@ -11,7 +11,7 @@ import {
   isLocale,
   type Locale,
 } from "@/lib/i18n/config";
-import { getMessages } from "@/lib/i18n/messages";
+import { getCoreMessages, getMessages } from "@/lib/i18n/messages";
 import { notFound } from "next/navigation";
 import Analytics from "@/components/Analytics";
 import BuildInfo from "@/components/BuildInfo";
@@ -148,7 +148,7 @@ export default async function RootLayout({
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   const locale: Locale = lang;
-  const messages = getMessages(locale);
+  const messages = getCoreMessages(locale);
 
   return (
     <html

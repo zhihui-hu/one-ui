@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { motion } from "motion/react";
-import { useLocalPath } from "@/components/i18n/useComponents";
+import { useEffect, useRef, useState } from "react";
+import { useLocalPath } from "@/components/i18n/useLocalPath";
 import { cn } from "@/lib/utils";
 import Sidebar from "./Sidebar";
 
@@ -25,6 +24,7 @@ export default function DesktopShell({
   const [navOpen, setNavOpen] = useState(true);
   const pathname = useLocalPath();
   const isDetail = isDetailRoute(pathname);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
 
   // ?record hides the floating controls so a demo can be screen recorded clean
   useEffect(() => {
@@ -35,20 +35,26 @@ export default function DesktopShell({
     };
   }, [pathname]);
 
+  useEffect(() => {
+    const hash = window.location.hash;
+    const target = hash ? document.getElementById(hash.slice(1)) : null;
+    if (target && scrollContainerRef.current?.contains(target)) {
+      target.scrollIntoView({ block: "start" });
+    } else {
+      scrollContainerRef.current?.scrollTo({ top: 0 });
+    }
+  }, [pathname]);
+
   return (
     <div className="relative h-full">
       <Sidebar open={navOpen} setOpen={setNavOpen} />
 
-      <motion.div
-        initial={false}
-        animate={{
-          paddingLeft: navOpen ? NAV_SPACE : 0,
-        }}
-        transition={{ type: "spring", stiffness: 300, damping: 30 }}
-        className="h-full"
+      <div
+        style={{ paddingLeft: navOpen ? NAV_SPACE : 0 }}
+        className="h-full motion-safe:transition-[padding-left] motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]"
       >
         <div
-          key={pathname}
+          ref={scrollContainerRef}
           className={cn(
             "no-scrollbar relative z-0 h-full overflow-x-hidden overflow-y-auto overscroll-contain",
             isDetail
@@ -58,7 +64,7 @@ export default function DesktopShell({
         >
           {children}
         </div>
-      </motion.div>
+      </div>
     </div>
   );
 }

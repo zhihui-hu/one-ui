@@ -1,8 +1,20 @@
 "use client";
 
-import CodeBlock from "@/components/ui/code-block";
+import dynamic from "next/dynamic";
 import { useIsMobile } from "@/lib/use-media-query";
 import { cn } from "@/lib/utils";
+
+const CodeBlock = dynamic(() => import("@/components/ui/code-block"), {
+  ssr: false,
+  loading: () => (
+    <pre
+      aria-busy="true"
+      className="min-h-24 w-full flex-1 overflow-auto font-mono text-[13px] leading-6 text-muted-foreground"
+    >
+      <code />
+    </pre>
+  ),
+});
 
 type PanelCodeProps = {
   code: string;

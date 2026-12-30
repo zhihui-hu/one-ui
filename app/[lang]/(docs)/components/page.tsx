@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import ComponentsGallery from "@/components/gallery/ComponentsGallery";
+import { I18nScope } from "@/components/i18n/I18nProvider";
 import { components, localizeSections } from "@/lib/components";
 import { getMessages } from "@/lib/i18n/messages";
 import { localeAlternates } from "@/lib/i18n/metadata";
@@ -22,7 +23,10 @@ export async function generateMetadata({
 export default async function ComponentsIndexPage({ params }: LocaleParams) {
   const lang = await resolveLocale(params);
   const m = getMessages(lang);
-  const sections = localizeSections(m.components);
+  const sections = localizeSections(m.components).map(({ id, items }) => ({
+    id,
+    items: items.map(({ href, name, category }) => ({ href, name, category })),
+  }));
 
   return (
     <>
@@ -32,7 +36,9 @@ export default async function ComponentsIndexPage({ params }: LocaleParams) {
           __html: JSON.stringify(componentsJsonLd(lang)),
         }}
       />
-      <ComponentsGallery sections={sections} totalCount={components.length} />
+      <I18nScope demos={m.demos}>
+        <ComponentsGallery sections={sections} totalCount={components.length} />
+      </I18nScope>
     </>
   );
 }

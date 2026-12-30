@@ -10,10 +10,27 @@ export interface UnifiedIconItem {
   height: number;
 }
 
-interface RawScenarioPayload {
+export interface IconIndexEntry {
+  pack: IconPackId;
+  scenario: IconCategorySlug;
+  name: string;
+  compactName: string;
+  width: number;
+  height: number;
+  chunkId: string;
+  chunkOffset: number;
+}
+
+export interface IconIndexData {
+  all: IconIndexEntry[];
+  byScenario: Map<IconCategorySlug, IconIndexEntry[]>;
+}
+
+interface RawIconIndexPayload {
   packs: IconPackId[];
   dims: [number, number][];
-  items: [number, string, string][];
+  chunkSize: number;
+  scenarios: [IconCategorySlug, string, string][];
 }
 
 export const SCENARIO_LOAD_ORDER: readonly IconCategorySlug[] = [
@@ -32,8 +49,11 @@ export const SCENARIO_LOAD_ORDER: readonly IconCategorySlug[] = [
   "other",
 ];
 
-const scenarioCache = new Map<IconCategorySlug, UnifiedIconItem[]>();
-const scenarioPromises = new Map<IconCategorySlug, Promise<UnifiedIconItem[]>>();
+let indexCache: IconIndexData | null = null;
+let indexPromise: Promise<IconIndexData> | null = null;
+
+const chunkCache = new Map<string, string[]>();
+const chunkPromises = new Map<string, Promise<string[]>>();
 
 export function getScenarioForIcon(
   pack: IconPackId,
@@ -42,54 +62,116 @@ export function getScenarioForIcon(
   return classifyIconScenario(pack, name) as IconCategorySlug;
 }
 
-export function getCachedIconScenario(
-  scenario: IconCategorySlug,
-): UnifiedIconItem[] | undefined {
-  return scenarioCache.get(scenario);
+export function getCachedIconIndex(): IconIndexData | null {
+  return indexCache;
 }
 
-export function loadIconScenario(
-  scenario: IconCategorySlug,
-): Promise<UnifiedIconItem[]> {
-  const cached = scenarioCache.get(scenario);
-  if (cached) return Promise.resolve(cached);
+export function loadIconIndex(): Promise<IconIndexData> {
+  if (indexCache) return Promise.resolve(indexCache);
+  if (indexPromise) return indexPromise;
 
-  const existing = scenarioPromises.get(scenario);
-  if (existing) return existing;
-
-  const promise = fetch(`/icons-data/scenarios/${scenario}.json`)
+  indexPromise = fetch("/icons-data/index.json")
     .then((res) => {
-      if (!res.ok) throw new Error(`Failed to load icon scenario: ${scenario}`);
-      return res.json() as Promise<RawScenarioPayload>;
+      if (!res.ok) throw new Error("Failed to load icon index");
+      return res.json() as Promise<RawIconIndexPayload>;
     })
     .then((raw) => {
-      const items: UnifiedIconItem[] = raw.items.map(([packIdx, name, body]) => {
-        const [width, height] = raw.dims[packIdx] ?? [24, 24];
-        return {
-          pack: raw.packs[packIdx],
-          name,
-          body,
-          width,
-          height,
-        };
-      });
-      scenarioCache.set(scenario, items);
-      scenarioPromises.delete(scenario);
-      return items;
+      const all: IconIndexEntry[] = [];
+      const byScenario = new Map<IconCategorySlug, IconIndexEntry[]>();
+      const chunkSize = raw.chunkSize;
+
+      for (const [scenario, packCodes, joinedNames] of raw.scenarios) {
+        const names = joinedNames ? joinedNames.split("\n") : [];
+        const list = new Array<IconIndexEntry>(names.length);
+
+        for (let i = 0; i < names.length; i++) {
+          const packIdx = Number.parseInt(packCodes[i], 36);
+          const name = names[i];
+          const [width, height] = raw.dims[packIdx] ?? [24, 24];
+          const chunkIdx = Math.floor(i / chunkSize);
+          const entry: IconIndexEntry = {
+            pack: raw.packs[packIdx],
+            scenario,
+            name,
+            compactName: name.replace(/-/g, ""),
+            width,
+            height,
+            chunkId: `${scenario}-${chunkIdx}`,
+            chunkOffset: i - chunkIdx * chunkSize,
+          };
+          list[i] = entry;
+          all.push(entry);
+        }
+
+        byScenario.set(scenario, list);
+      }
+
+      const data: IconIndexData = { all, byScenario };
+      indexCache = data;
+      indexPromise = null;
+      return data;
     })
     .catch((err) => {
-      scenarioPromises.delete(scenario);
+      indexPromise = null;
       throw err;
     });
 
-  scenarioPromises.set(scenario, promise);
+  return indexPromise;
+}
+
+export function getCachedIconChunk(chunkId: string): string[] | undefined {
+  return chunkCache.get(chunkId);
+}
+
+export function getCachedIconBody(entry: IconIndexEntry): string | undefined {
+  return chunkCache.get(entry.chunkId)?.[entry.chunkOffset];
+}
+
+export function loadIconChunk(chunkId: string): Promise<string[]> {
+  const cached = chunkCache.get(chunkId);
+  if (cached) return Promise.resolve(cached);
+
+  const existing = chunkPromises.get(chunkId);
+  if (existing) return existing;
+
+  const promise = fetch(`/icons-data/chunks/${chunkId}.json`)
+    .then((res) => {
+      if (!res.ok) throw new Error(`Failed to load icon chunk: ${chunkId}`);
+      return res.json() as Promise<string[]>;
+    })
+    .then((bodies) => {
+      chunkCache.set(chunkId, bodies);
+      chunkPromises.delete(chunkId);
+      return bodies;
+    })
+    .catch((err) => {
+      chunkPromises.delete(chunkId);
+      throw err;
+    });
+
+  chunkPromises.set(chunkId, promise);
   return promise;
 }
 
-/**
- * Common Chinese UI terms mapped to English icon tokens so users can search
- * in Chinese across all 24,598 unified icons.
- */
+export function findIconInIndex(
+  index: IconIndexData,
+  pack: IconPackId,
+  name: string,
+): IconIndexEntry | null {
+  const scenario = getScenarioForIcon(pack, name);
+  const scenarioItems = index.byScenario.get(scenario);
+  if (scenarioItems) {
+    const found = scenarioItems.find(
+      (entry) => entry.pack === pack && entry.name === name,
+    );
+    if (found) return found;
+  }
+  return (
+    index.all.find((entry) => entry.pack === pack && entry.name === name) ??
+    null
+  );
+}
+
 const ZH_KEYWORD_MAP: readonly (readonly [string, readonly string[]])[] = [
   ["首页", ["home", "house"]],
   ["主页", ["home", "house"]],

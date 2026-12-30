@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, AudioLines, Sparkles } from "lucide-react";
 import { useI18n } from "@/components/i18n/I18nProvider";
-import { useLocalPath } from "@/components/i18n/useComponents";
+import { useLocalPath } from "@/components/i18n/useLocalPath";
 import { galleries, type GalleryId } from "./catalog";
 import { cn } from "@/lib/utils";
 

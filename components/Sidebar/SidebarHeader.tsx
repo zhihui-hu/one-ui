@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useI18n } from "@/components/i18n/I18nProvider";
-import { useLocalPath } from "@/components/i18n/useComponents";
+import { useLocalPath } from "@/components/i18n/useLocalPath";
 import { CommandMenuTrigger } from "@/components/CommandMenuTrigger";
 import GitHubLink from "@/components/GitHubLink";
 import NavLogo from "@/components/NavLogo";

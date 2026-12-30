@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useState } from "react";
-import { useLocalPath } from "@/components/i18n/useComponents";
+import { useLocalPath } from "@/components/i18n/useLocalPath";
 
 type PreviewValues = Record<string, string>;
 

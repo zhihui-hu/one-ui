@@ -1,15 +1,10 @@
-"use client";
+import type { CSSProperties, ReactNode } from "react";
 
-import { motion, useReducedMotion } from "motion/react";
+const STEP_MS = 90;
 
-const spring = { type: "spring", stiffness: 300, damping: 22 } as const;
-
-const STEP = 0.09;
-
-const rise = {
-  hidden: { y: 18, filter: "blur(4px)" },
-  shown: { y: 0, filter: "blur(0px)" },
-};
+const stepStyle = (index: number): CSSProperties => ({
+  animationDelay: `${index * STEP_MS}ms`,
+});
 
 export default function HeroIntro({
   headline,
@@ -17,54 +12,36 @@ export default function HeroIntro({
   badge,
   children,
 }: {
-  headline: React.ReactNode;
-  sub: React.ReactNode;
-  badge?: React.ReactNode;
-  children: React.ReactNode;
+  headline: ReactNode;
+  sub: ReactNode;
+  badge?: ReactNode;
+  children: ReactNode;
 }) {
-  const reduceMotion = useReducedMotion();
-
-  const step = (index: number) =>
-    reduceMotion ? { duration: 0 } : { ...spring, delay: index * STEP };
-
   return (
     <>
       {badge && (
-        <motion.div
-          initial={reduceMotion ? false : rise.hidden}
-          animate={rise.shown}
-          transition={step(0)}
-          className="mb-1"
-        >
+        <div className="hero-rise mb-1" style={stepStyle(0)}>
           {badge}
-        </motion.div>
+        </div>
       )}
 
-      <motion.h1
-        initial={reduceMotion ? false : rise.hidden}
-        animate={rise.shown}
-        transition={step(badge ? 1 : 0)}
-        className="hero-title max-w-4xl text-black dark:text-white"
+      <h1
+        className="hero-rise hero-title max-w-4xl text-black dark:text-white"
+        style={stepStyle(badge ? 1 : 0)}
       >
         {headline}
-      </motion.h1>
+      </h1>
 
-      <motion.p
-        initial={reduceMotion ? false : rise.hidden}
-        animate={rise.shown}
-        transition={step(badge ? 2 : 1)}
-        className="page-intro max-w-xl text-balance text-black/65 sm:text-[1.125rem] dark:text-white/65"
+      <p
+        className="hero-rise page-intro max-w-xl text-balance text-black/65 sm:text-[1.125rem] dark:text-white/65"
+        style={stepStyle(badge ? 2 : 1)}
       >
         {sub}
-      </motion.p>
+      </p>
 
-      <motion.div
-        initial={reduceMotion ? false : rise.hidden}
-        animate={rise.shown}
-        transition={step(badge ? 3 : 2)}
-      >
+      <div className="hero-rise" style={stepStyle(badge ? 3 : 2)}>
         {children}
-      </motion.div>
+      </div>
     </>
   );
 }

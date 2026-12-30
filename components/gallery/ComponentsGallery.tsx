@@ -13,9 +13,11 @@ import {
 } from "@/lib/components";
 import { format } from "@/lib/i18n/format";
 
+type GalleryItem = Pick<ComponentItem, "href" | "name" | "category">;
+
 type Section = {
   id: ComponentCategory;
-  items: ComponentItem[];
+  items: GalleryItem[];
 };
 
 const INITIAL_BATCH = 15;

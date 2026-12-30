@@ -1,7 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import { GlassSlideToConfirm } from "@/components/liquid-glass/glass-slide-to-confirm";
-import { pullPage } from "@/components/liquid-glass/glass-sweep";
 
 export default function HeroGlassEntry({
   onOpenDocs,
@@ -13,7 +12,17 @@ export default function HeroGlassEntry({
 
   useEffect(() => {
     const slider = control.current?.querySelector('[role="slider"]');
-    if (slider) return pullPage(slider, "center");
+    if (!slider) return;
+    let disposed = false;
+    let cleanup: (() => void) | undefined;
+    void import("@/components/liquid-glass/glass-sweep").then(({ pullPage }) => {
+      if (disposed) return;
+      cleanup = pullPage(slider, "center");
+    });
+    return () => {
+      disposed = true;
+      cleanup?.();
+    };
   }, []);
 
   function openDocs() {

@@ -1,6 +1,7 @@
 "use client";
 
-import { Fragment } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
   Bot,
@@ -10,11 +11,12 @@ import {
   PenLine,
   ShieldCheck,
 } from "lucide-react";
-import FluidWave from "./FluidWave";
 import NavLogo from "./NavLogo";
 import { GithubLogo, OneIpLogo, type LogoProps } from "./logos";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import { GUIDE_PATHS } from "@/lib/guide-pages";
+
+const FluidWave = dynamic(() => import("./FluidWave"), { ssr: false });
 
 const GITHUB_URL = "https://github.com/zhihui-hu/one-ui";
 const ONE_IP_URL = "https://ip.huzhihui.com";
@@ -69,6 +71,27 @@ function NavLink({ label, href, external, icon: Icon }: FooterLink) {
 
 export default function Footer() {
   const { m, href } = useI18n();
+  const footerRef = useRef<HTMLElement>(null);
+  const [showWave, setShowWave] = useState(false);
+
+  useEffect(() => {
+    const node = footerRef.current;
+    if (!node || typeof IntersectionObserver === "undefined") {
+      const raf = requestAnimationFrame(() => setShowWave(true));
+      return () => cancelAnimationFrame(raf);
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setShowWave(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "300px 0px" },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
   const LINKS: FooterLink[] = [
     { label: m.common.nav.home, href: href("/") },
     { label: m.common.nav.docs, href: href(GUIDE_PATHS.introduction) },
@@ -106,8 +129,11 @@ export default function Footer() {
   ];
 
   return (
-    <footer className="relative w-full overflow-hidden bg-white text-black dark:bg-black dark:text-white">
-      <FluidWave />
+    <footer
+      ref={footerRef}
+      className="relative w-full overflow-hidden bg-white text-black dark:bg-black dark:text-white"
+    >
+      {showWave && <FluidWave />}
       <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-linear-to-b from-white to-transparent dark:from-black" />
 
       <div className="relative mx-auto flex min-h-[min(40svh,50rem)] w-full max-w-[96rem] flex-col px-6 pt-10 sm:min-h-[min(85svh,50rem)] sm:px-10 sm:pt-24 md:pt-32">

@@ -7,8 +7,10 @@ import ComponentsShowcase from "@/components/ComponentsShowcase";
 import Footer from "@/components/Footer";
 import SpiderWebs from "@/components/SpiderWebs";
 import DiwaliLights from "@/components/DiwaliLights";
+import { I18nScope } from "@/components/i18n/I18nProvider";
+import { componentSlug, components } from "@/lib/components";
 import { localizePath } from "@/lib/i18n/config";
-import { getMessages } from "@/lib/i18n/messages";
+import { getHomeComponentTranslations, getMessages } from "@/lib/i18n/messages";
 import { localeAlternates } from "@/lib/i18n/metadata";
 import { resolveLocale, type LocaleParams } from "@/lib/i18n/params";
 import { rich } from "@/lib/i18n/rich";
@@ -22,6 +24,13 @@ export async function generateMetadata({
 export default async function Home({ params }: LocaleParams) {
   const lang = await resolveLocale(params);
   const { home } = getMessages(lang);
+  const homeComponents =
+    lang === "en"
+      ? undefined
+      : getHomeComponentTranslations(
+          lang,
+          components.filter((item) => item.featured).map((item) => componentSlug(item.href)),
+        );
   const aidMessages = Array.from({ length: 12 }, (_, index) => (
     <span key={index} className="flex shrink-0 items-center">
       <span className="px-4">{home.gazaAid}</span>
@@ -29,7 +38,7 @@ export default async function Home({ params }: LocaleParams) {
     </span>
   ));
 
-  return (
+  const content = (
     <>
       <section className="relative w-full p-1.5 [--home-banner-height:1.75rem] md:p-2.5">
         <a
@@ -126,5 +135,11 @@ export default async function Home({ params }: LocaleParams) {
       <ComponentsShowcase />
       <Footer />
     </>
+  );
+
+  return homeComponents ? (
+    <I18nScope components={homeComponents}>{content}</I18nScope>
+  ) : (
+    content
   );
 }

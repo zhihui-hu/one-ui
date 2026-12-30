@@ -1,25 +1,40 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { galleries, type GalleryId } from "@/components/galleries/catalog";
-import GalleryNavigation from "@/components/galleries/Navigation";
-import ComponentNavigation from "@/components/ComponentNavigation";
-import DocumentationNavigation from "@/components/DocumentationNavigation";
 import GitHubLink, { GithubIcon } from "@/components/GitHubLink";
 import NavLogo from "@/components/NavLogo";
 import SoundToggle from "@/components/SoundToggle";
 import ThemeToggle from "@/components/ThemeToggle";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import LanguageSelect from "@/components/i18n/LanguageSelect";
-import { useLocalPath } from "@/components/i18n/useComponents";
+import { useLocalPath } from "@/components/i18n/useLocalPath";
 import { Button, buttonVariants, secondaryButtonBackground } from "@/components/ui/button";
 import { GUIDE_PATHS } from "@/lib/guide-pages";
 import { SITE_REPO } from "@/lib/site";
 import { playSound } from "@/lib/sounds";
 import { cn } from "@/lib/utils";
+
+const NavigationPanelSkeleton = () => (
+  <div className="h-44 w-full animate-pulse p-3" aria-hidden />
+);
+
+const GalleryNavigation = dynamic(
+  () => import("@/components/galleries/Navigation"),
+  { ssr: false, loading: NavigationPanelSkeleton },
+);
+const ComponentNavigation = dynamic(
+  () => import("@/components/ComponentNavigation"),
+  { ssr: false, loading: NavigationPanelSkeleton },
+);
+const DocumentationNavigation = dynamic(
+  () => import("@/components/DocumentationNavigation"),
+  { ssr: false, loading: NavigationPanelSkeleton },
+);
 
 type Group = "docs" | "components" | GalleryId;
 type NavigationLink = { path: string; label: string };

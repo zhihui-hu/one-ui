@@ -10,6 +10,8 @@ type Props = {
   params: Promise<{ lang: string; category: string; name: string }>;
 };
 
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return ICONS.map(({ category, name }) => ({ category, name }));
 }

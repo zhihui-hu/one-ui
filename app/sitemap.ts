@@ -6,6 +6,8 @@ import { GUIDE_PATHS } from "@/lib/guide-pages";
 import { LOCALES, localizePath } from "@/lib/i18n/config";
 import { SITE_URL } from "@/lib/site";
 
+export const dynamic = "force-static";
+
 type Entry = Omit<MetadataRoute.Sitemap[number], "url" | "alternates"> & {
   path: string;
 };

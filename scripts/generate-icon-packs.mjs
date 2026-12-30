@@ -4,7 +4,10 @@ import { classifyIconScenario } from "../lib/icon-classifier.js";
 
 const rootDir = path.resolve(import.meta.dirname, "..");
 const outDir = path.join(rootDir, "public", "icons-data");
+const chunksDir = path.join(outDir, "chunks");
 const scenariosDir = path.join(outDir, "scenarios");
+
+const CHUNK_SIZE = 144;
 
 const PACK_ORDER = [
   "lucide",
@@ -14,6 +17,22 @@ const PACK_ORDER = [
   "ri",
   "heroicons",
   "simple-icons",
+];
+
+const SCENARIO_ORDER = [
+  "navigation",
+  "actions",
+  "communication",
+  "media",
+  "files",
+  "layout",
+  "system",
+  "status",
+  "commerce",
+  "development",
+  "users",
+  "brands",
+  "other",
 ];
 
 const PACK_FILTERS = {
@@ -32,8 +51,8 @@ const PACK_FILTERS = {
   "simple-icons": () => true,
 };
 
-// Clean old pack-by-pack JSONs and regenerate unified scenario JSONs
 fs.rmSync(outDir, { recursive: true, force: true });
+fs.mkdirSync(chunksDir, { recursive: true });
 fs.mkdirSync(scenariosDir, { recursive: true });
 
 const dims = [];
@@ -58,6 +77,9 @@ for (let packIndex = 0; packIndex < PACK_ORDER.length; packIndex++) {
   for (const name of names) {
     const entry = raw.icons[name];
     if (!entry?.body) continue;
+    if (name.includes("\n")) {
+      throw new Error(`Icon name contains newline: ${pack}:${name}`);
+    }
     const scenario = classifyIconScenario(pack, name);
     let list = buckets.get(scenario);
     if (!list) {
@@ -68,27 +90,64 @@ for (let packIndex = 0; packIndex < PACK_ORDER.length; packIndex++) {
   }
 }
 
-const manifest = { total: 0, counts: {} };
+const orderedScenarios = [
+  ...SCENARIO_ORDER.filter((s) => buckets.has(s)),
+  ...Array.from(buckets.keys()).filter((s) => !SCENARIO_ORDER.includes(s)),
+];
 
-for (const [scenario, items] of buckets.entries()) {
-  // Sort by icon name first so matching icons across libraries sit side-by-side
+const manifest = { total: 0, chunkSize: CHUNK_SIZE, counts: {} };
+const indexScenarios = [];
+let totalChunks = 0;
+
+for (const scenario of orderedScenarios) {
+  const items = buckets.get(scenario);
+  // sort by icon name first so matching icons across libraries sit side-by-side
   items.sort((a, b) => a[1].localeCompare(b[1]) || a[0] - b[0]);
 
-  const payload = {
-    packs: PACK_ORDER,
-    dims,
-    items,
-  };
-  const outPath = path.join(scenariosDir, `${scenario}.json`);
-  fs.writeFileSync(outPath, JSON.stringify(payload));
+  let packCodes = "";
+  const names = new Array(items.length);
+
+  for (let i = 0; i < items.length; i++) {
+    packCodes += items[i][0].toString(36);
+    names[i] = items[i][1];
+  }
+
+  indexScenarios.push([scenario, packCodes, names.join("\n")]);
+
+  const chunkCount = Math.ceil(items.length / CHUNK_SIZE);
+  for (let chunkIdx = 0; chunkIdx < chunkCount; chunkIdx++) {
+    const start = chunkIdx * CHUNK_SIZE;
+    const end = Math.min(start + CHUNK_SIZE, items.length);
+    const bodies = new Array(end - start);
+    for (let i = start; i < end; i++) {
+      bodies[i - start] = items[i][2];
+    }
+    const chunkPath = path.join(chunksDir, `${scenario}-${chunkIdx}.json`);
+    fs.writeFileSync(chunkPath, JSON.stringify(bodies));
+    totalChunks++;
+  }
+
   manifest.counts[scenario] = items.length;
   manifest.total += items.length;
-  const kb = Math.round(fs.statSync(outPath).size / 1024);
-  console.log(`${scenario}: ${items.length} icons (${kb} KB)`);
+  console.log(`${scenario}: ${items.length} icons (${chunkCount} chunks)`);
 }
+
+const indexPayload = {
+  packs: PACK_ORDER,
+  dims,
+  chunkSize: CHUNK_SIZE,
+  scenarios: indexScenarios,
+};
+
+const indexPath = path.join(outDir, "index.json");
+fs.writeFileSync(indexPath, JSON.stringify(indexPayload));
+const indexKb = Math.round(fs.statSync(indexPath).size / 1024);
 
 fs.writeFileSync(
   path.join(scenariosDir, "manifest.json"),
   JSON.stringify(manifest, null, 2),
 );
-console.log(`total: ${manifest.total} icons across ${buckets.size} scenarios`);
+
+console.log(
+  `total: ${manifest.total} icons, ${totalChunks} chunks, index.json: ${indexKb} KB`,
+);

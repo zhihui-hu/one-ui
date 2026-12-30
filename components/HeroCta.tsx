@@ -8,7 +8,6 @@ import { motion, useReducedMotion } from "motion/react";
 import useMeasure from "react-use-measure";
 import CopyButton from "@/components/CopyButton";
 import HeroGlassEntry from "@/components/HeroGlassEntry";
-import { SWEEP, sweepFrom, sweepPage } from "@/components/liquid-glass/glass-sweep";
 import { REGISTRY_URL, registryItemUrl } from "@/lib/site";
 import { playSound } from "@/lib/sounds";
 import { cn } from "@/lib/utils";
@@ -154,9 +153,14 @@ export default function HeroCta() {
     };
   }, []);
 
-  useEffect(() => {
+  const warmDocs = () => {
     router.prefetch(destination);
-  }, [router, destination]);
+  };
+
+  const warmSlider = () => {
+    router.prefetch(destination);
+    void import("@/components/liquid-glass/glass-sweep");
+  };
 
   async function openDocs(origin: Element, holdConfirmation = false) {
     if (opening.current) return;
@@ -174,9 +178,6 @@ export default function HeroCta() {
     window.addEventListener("pagehide", cancel);
     signal.addEventListener("abort", cleanup, { once: true });
     router.prefetch(destination);
-    const work = holdConfirmation
-      ? new Promise<void>((resolve) => window.setTimeout(resolve, SWEEP.gather))
-      : Promise.resolve();
     const navigate = async () => {
       if (attempt.navigating || signal.aborted || !origin.isConnected) return;
       attempt.navigating = true;
@@ -187,6 +188,23 @@ export default function HeroCta() {
       await navigate().finally(cleanup);
       return;
     }
+
+    let sweepMod: typeof import("@/components/liquid-glass/glass-sweep");
+    try {
+      sweepMod = await import("@/components/liquid-glass/glass-sweep");
+    } catch (error) {
+      console.warn("[one-ui] Glass sweep unavailable", error);
+      await navigate().finally(cleanup);
+      return;
+    }
+    if (signal.aborted || !origin.isConnected) {
+      cleanup();
+      return;
+    }
+    const { SWEEP, sweepFrom, sweepPage } = sweepMod;
+    const work = holdConfirmation
+      ? new Promise<void>((resolve) => window.setTimeout(resolve, SWEEP.gather))
+      : Promise.resolve();
 
     const source = sweepFrom(origin, "center");
     const finishOpening = async (played: boolean) => {
@@ -220,7 +238,12 @@ export default function HeroCta() {
 
   return (
     <div className="mt-5 flex min-w-[min(21rem,calc(100vw-3rem))] flex-col items-center justify-center gap-x-3 gap-y-4 sm:flex-row sm:flex-wrap md:mt-7 md:min-w-104 md:gap-y-5">
-      <div className="mb-4 flex h-(--hero-slide-height) w-full basis-full items-center justify-center [--hero-slide-height:4rem] min-[375px]:[--hero-slide-height:4.75rem] md:mb-8">
+      <div
+        onPointerEnter={warmSlider}
+        onPointerDown={warmSlider}
+        onFocus={warmSlider}
+        className="mb-4 flex h-(--hero-slide-height) w-full basis-full items-center justify-center [--hero-slide-height:4rem] min-[375px]:[--hero-slide-height:4.75rem] md:mb-8"
+      >
         <HeroGlassEntry
           key={sliderKey}
           onOpenDocs={(slider) => openDocs(slider, true)}
@@ -267,7 +290,9 @@ export default function HeroCta() {
         />
         <Link
           href={destination}
-          prefetch
+          prefetch={false}
+          onPointerEnter={warmDocs}
+          onFocus={warmDocs}
           onClick={() => playSound("tap", { volume: 0.6 })}
           className="relative flex h-12 items-center px-6 font-runde text-sm font-medium text-primary-foreground"
         >
