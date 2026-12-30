@@ -8,7 +8,8 @@
   ],
   "registryDependencies": [
     "https://ui.huzhihui.com/r/tilt-card.json",
-    "https://ui.huzhihui.com/r/sounds.json"
+    "https://ui.huzhihui.com/r/sounds.json",
+    "https://ui.huzhihui.com/r/button.json"
   ],
   "files": [
     {

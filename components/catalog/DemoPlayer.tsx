@@ -2,6 +2,7 @@
 
 import {
   useEffect,
+  useEffectEvent,
   useRef,
   useState,
   type ReactNode,
@@ -27,12 +28,12 @@ const CURSOR_TINTS = [
   "#0284c7",
 ] as const;
 
-function tintForSeed(seed: string) {
+export function pickBySeed<T>(seed: string, choices: readonly T[]) {
   let hash = 0;
   for (let i = 0; i < seed.length; i++) {
     hash = (hash * 31 + seed.charCodeAt(i)) | 0;
   }
-  return CURSOR_TINTS[Math.abs(hash) % CURSOR_TINTS.length];
+  return choices[Math.abs(hash) % choices.length];
 }
 
 export function isInteractiveTarget(target: EventTarget | null) {
@@ -143,18 +144,18 @@ export function SyntheticCursorOverlay({
   const [pos, setPos] = useState<{ x: number; y: number; down: boolean } | null>(
     null,
   );
-  const tint = tintForSeed(seed);
+  const tint = pickBySeed(seed, CURSOR_TINTS);
+  const stop = useEffectEvent(() => onStop?.());
 
   useEffect(() => {
     if (!playing) return;
 
     let cancelled = false;
-    const timers: number[] = [];
+    let timer = 0;
 
     const wait = (ms: number) =>
       new Promise<void>((resolve) => {
-        const id = window.setTimeout(resolve, ms);
-        timers.push(id);
+        timer = window.setTimeout(resolve, ms);
       });
 
     const run = async () => {
@@ -283,19 +284,19 @@ export function SyntheticCursorOverlay({
     const host = containerRef.current;
     const stopOnUserPointer = (event: PointerEvent) => {
       if (event.isTrusted && !((event.target as Element)?.closest?.("[data-chrome]"))) {
-        onStop?.();
+        stop();
       }
     };
     host?.addEventListener("pointerdown", stopOnUserPointer, { capture: true });
 
     return () => {
       cancelled = true;
-      timers.forEach((id) => window.clearTimeout(id));
+      window.clearTimeout(timer);
       host?.removeEventListener("pointerdown", stopOnUserPointer, {
         capture: true,
       });
     };
-  }, [playing, containerRef, onStop]);
+  }, [playing, containerRef]);
 
   if (!playing || !pos) return null;
 

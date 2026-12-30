@@ -15,9 +15,9 @@
 // and stays still under the pointer: a card holds content, it is not a button. Size and
 // padding are yours, with classes. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
-import { useMemo, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
+import type { CSSProperties, HTMLAttributes, ReactNode } from 'react'
 
-import { GlassLayer, type GlassMaterial, type GlassOptics } from './glass-layer'
+import { GlassLayer, usePanelOptics, type GlassMaterial, type GlassOptics } from './glass-layer'
 import { useGlassSurface, type GlassLook, type GlassSurface } from './glass-surface'
 
 export type GlassCardProps = {
@@ -52,28 +52,6 @@ export type GlassCardProps = {
 // the white tint is heavier than its 60%, so what is on a light card reads over any colour. No
 // colour split, no light. The drop shadow is CSS (SHADOW, below), two soft layers under the card,
 // so it reads the same at every card size.
-const CARD_OPTICS: GlassOptics = {
-  bendMode: 'radial',
-  // Light glass has neither line: their colours and widths stay, so a `borderAlpha` or an
-  // `outlineAlpha` of yours is all it takes to draw one.
-  borderColor: '#000000',
-  borderAlpha: 0,
-  borderWidth: 0.95,
-  outlineColor: '#000000',
-  outlineAlpha: 0,
-  outlineWidth: 0.1,
-  frostMix: 1,
-  frostEdge: 1,
-  saturation: 1.5,
-  refraction: 1,
-  bendDepth: 0.7,
-  bendCurve: 12,
-  dispersion: 0,
-  magnify: 0,
-  light: 0,
-  cursorLight: false,
-  shadow: 0,
-}
 const SHADOW = '0 16.5px 36px rgba(0, 0, 0, 0.08), 0 26.4px 55.9px rgba(0, 0, 0, 0.08)'
 const TINT = 0.85
 /** Dark glass: its own tint colour and cover, a white line just inside the rim and a faint black outline on the very edge. */
@@ -107,22 +85,7 @@ export function GlassCard({ children, material = 'clear', surface: ownSurface, t
   } as CSSProperties
   // Yours over the card's own. Dark glass has its own tint, line and outline; a `tint`, a line or
   // outline colour, or a line or outline opacity of yours applies to it too.
-  const glass = useMemo<GlassOptics>(
-    () => ({
-      ...CARD_OPTICS,
-      ...optics,
-      dark: {
-        tintColor: DARK.tintColor,
-        tint: tint ?? DARK.tint,
-        borderColor: optics?.borderColor ?? DARK.borderColor,
-        borderAlpha: optics?.borderAlpha ?? DARK.borderAlpha,
-        outlineColor: optics?.outlineColor ?? DARK.outlineColor,
-        outlineAlpha: optics?.outlineAlpha ?? DARK.outlineAlpha,
-        ...optics?.dark,
-      },
-    }),
-    [optics, tint],
-  )
+  const glass = usePanelOptics(DARK, tint, optics)
   return (
     <div data-glass-host="" className={`${corners} ${fallback[material]} ${className}`} style={{ ...look, ...style }} {...rest}>
       {/* The glass layer must be the host's first child. */}

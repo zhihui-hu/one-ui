@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { ArrowLeft, Check, Copy, PanelRightClose, PanelRightOpen } from "lucide-react";
+import { ArrowLeft, Check, Copy, PanelRightClose, PanelRightOpen, Play, RotateCcw, Square } from "lucide-react";
 import { TransitionLink } from "@/components/catalog/RouteTransition";
 import { GlassTabs, type GlassTabOption } from "@/components/ui/glass-tab-bar";
 import { useI18n } from "@/components/i18n/I18nProvider";
@@ -11,6 +11,67 @@ import { useClipboard } from "@/lib/use-clipboard";
 import { cn } from "@/lib/utils";
 
 export const CATALOG_EASE = [0.22, 1, 0.36, 1] as const;
+
+export const TOOL_BTN =
+  "grid size-9 cursor-pointer place-items-center rounded-full border border-black/[0.07] bg-white/88 text-foreground shadow-xs backdrop-blur-xl transition-transform hover:scale-95 active:scale-90 dark:border-white/[0.1] dark:bg-[#1e1e21]/90";
+
+export function DemoControls({
+  playing,
+  onPlayingChange,
+  onReset,
+  resetLabel,
+  children,
+}: {
+  playing: boolean;
+  onPlayingChange: (playing: boolean) => void;
+  onReset: () => void;
+  resetLabel: string;
+  children?: ReactNode;
+}) {
+  const { lang } = useI18n();
+  const zh = lang === "zh";
+  const label = playing
+    ? zh ? "停止演示" : "Stop demonstration"
+    : zh ? "演示交互" : "Show me how";
+
+  return (
+    <>
+      <button
+        type="button"
+        aria-pressed={playing}
+        aria-label={label}
+        title={label}
+        onClick={() => {
+          playSound(playing ? "close" : "pop", { volume: 0.5 });
+          onPlayingChange(!playing);
+        }}
+        className={cn(
+          TOOL_BTN,
+          playing && "border-transparent bg-foreground text-background dark:bg-foreground",
+        )}
+      >
+        {playing ? (
+          <Square className="size-3 fill-current" />
+        ) : (
+          <Play className="size-3.5 translate-x-[0.5px] fill-current" />
+        )}
+      </button>
+      {children}
+      <button
+        type="button"
+        onClick={() => {
+          playSound("reset", { volume: 0.65 });
+          onReset();
+        }}
+        aria-label={resetLabel}
+        title={resetLabel}
+        className={TOOL_BTN}
+      >
+        <RotateCcw className="size-4" />
+      </button>
+    </>
+  );
+}
 
 export function CatalogPageTransition({
   pageKey,

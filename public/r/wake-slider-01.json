@@ -5,7 +5,8 @@
   "description": "Thumbless vertical-tick scrubber whose bars spring upward in a wake behind the pointer.",
   "registryDependencies": [
     "https://ui.huzhihui.com/r/card.json",
-    "https://ui.huzhihui.com/r/tick-slider.json"
+    "https://ui.huzhihui.com/r/tick-slider.json",
+    "https://ui.huzhihui.com/r/animated-counter.json"
   ],
   "files": [
     {

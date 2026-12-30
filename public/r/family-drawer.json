@@ -5,7 +5,8 @@
   "description": "A bottom drawer with smooth, morphing transitions between stacked views, inspired by the Family app. Built on Vaul.",
   "dependencies": [
     "motion",
-    "vaul"
+    "vaul",
+    "react-use-measure"
   ],
   "registryDependencies": [
     "utils"

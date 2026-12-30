@@ -5,18 +5,15 @@ import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Slot } from "@/lib/slot";
 import { XIcon } from "lucide-react";
+import {
+  useModalOverlay,
+  type ModalOverlay,
+  type OverlayProps,
+} from "@/lib/use-overlay";
 import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
 
-type DialogContextValue = {
-  open: boolean;
-  present: boolean;
-  setOpen: (open: boolean) => void;
-  titleId: string;
-  descriptionId: string;
-};
-
-const DialogContext = React.createContext<DialogContextValue | null>(null);
+const DialogContext = React.createContext<ModalOverlay | null>(null);
 
 function useDialog() {
   const ctx = React.useContext(DialogContext);
@@ -24,59 +21,10 @@ function useDialog() {
   return ctx;
 }
 
-type DialogProps = {
-  open?: boolean;
-  defaultOpen?: boolean;
-  onOpenChange?: (open: boolean) => void;
-  children: React.ReactNode;
-};
-
-function Dialog({
-  open: controlledOpen,
-  defaultOpen = false,
-  onOpenChange,
-  children,
-}: DialogProps) {
-  const [uncontrolled, setUncontrolled] = React.useState(defaultOpen);
-  const isControlled = controlledOpen !== undefined;
-  const open = isControlled ? controlledOpen : uncontrolled;
-  const [present, setPresent] = React.useState(open);
-  if (open && !present) setPresent(true);
-  const titleId = React.useId();
-  const descriptionId = React.useId();
-
-  React.useEffect(() => {
-    if (open) return;
-    const id = setTimeout(() => setPresent(false), 160);
-    return () => clearTimeout(id);
-  }, [open]);
-
-  const setOpen = React.useCallback(
-    (next: boolean) => {
-      if (!isControlled) setUncontrolled(next);
-      onOpenChange?.(next);
-    },
-    [isControlled, onOpenChange],
-  );
-
-  React.useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [open, setOpen]);
-
+function Dialog({ children, ...props }: OverlayProps) {
+  const overlay = useModalOverlay(props);
   return (
-    <DialogContext.Provider
-      value={{ open, present, setOpen, titleId, descriptionId }}
-    >
+    <DialogContext.Provider value={overlay}>
       {children}
     </DialogContext.Provider>
   );
@@ -281,12 +229,7 @@ function DialogDescription({ className, ...props }: React.ComponentProps<"p">) {
 
 type AlertDialogVariant = "default" | "glass";
 
-type AlertDialogContextValue = {
-  open: boolean;
-  present: boolean;
-  setOpen: (open: boolean) => void;
-  titleId: string;
-  descriptionId: string;
+type AlertDialogContextValue = ModalOverlay & {
   variant: AlertDialogVariant;
   setVariant: (variant: AlertDialogVariant) => void;
 };
@@ -312,68 +255,12 @@ function useAlertDialog() {
   return ctx;
 }
 
-type AlertDialogProps = {
-  open?: boolean;
-  defaultOpen?: boolean;
-  onOpenChange?: (open: boolean) => void;
-  children: React.ReactNode;
-};
-
-function AlertDialog({
-  open: controlledOpen,
-  defaultOpen = false,
-  onOpenChange,
-  children,
-}: AlertDialogProps) {
-  const [uncontrolled, setUncontrolled] = React.useState(defaultOpen);
-  const isControlled = controlledOpen !== undefined;
-  const open = isControlled ? controlledOpen : uncontrolled;
-  const [present, setPresent] = React.useState(open);
-  if (open && !present) setPresent(true);
+function AlertDialog({ children, ...props }: OverlayProps) {
+  const overlay = useModalOverlay(props, 260);
   const [variant, setVariant] = React.useState<AlertDialogVariant>("default");
-  const titleId = React.useId();
-  const descriptionId = React.useId();
-
-  React.useEffect(() => {
-    if (open) return;
-    const id = setTimeout(() => setPresent(false), 260);
-    return () => clearTimeout(id);
-  }, [open]);
-
-  const setOpen = React.useCallback(
-    (next: boolean) => {
-      if (!isControlled) setUncontrolled(next);
-      onOpenChange?.(next);
-    },
-    [isControlled, onOpenChange],
-  );
-
-  React.useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [open, setOpen]);
 
   return (
-    <AlertDialogContext.Provider
-      value={{
-        open,
-        present,
-        setOpen,
-        titleId,
-        descriptionId,
-        variant,
-        setVariant,
-      }}
-    >
+    <AlertDialogContext.Provider value={{ ...overlay, variant, setVariant }}>
       {children}
     </AlertDialogContext.Provider>
   );

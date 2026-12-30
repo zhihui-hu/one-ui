@@ -1,9 +1,11 @@
 import dynamic from "next/dynamic";
 import type { ComponentType } from "react";
 import type { BlockId } from "@/lib/blocks";
+import { chartPreviews } from "@/components/demos/showcase-charts";
 import { errorPagePreview } from "./errorPagePreview";
 
 export const previews: Record<BlockId, ComponentType<{ isZh?: boolean }>> = {
+  ...chartPreviews,
   "ai-chat-02": dynamic(() => import("./examples/ai-chat-02")),
   "ai-agent-01": dynamic(() => import("./examples/ai-agent-01")),
   "dashboard-02": dynamic(() => import("./examples/dashboard-02")),
@@ -26,15 +28,9 @@ export const previews: Record<BlockId, ComponentType<{ isZh?: boolean }>> = {
   "pricing-01": dynamic(() => import("./examples/pricing-01")),
   "faq-01": dynamic(() => import("./examples/faq-01")),
   "appearance-01": dynamic(() => import("./examples/appearance-01")),
-  "budget-donut-01": dynamic(() => import("./examples/budget-donut-01")),
-  "stacked-bars-01": dynamic(() => import("./examples/stacked-bars-01")),
   "asset-swap-01": dynamic(() => import("./examples/asset-swap-01")),
-  "card-swap-01": dynamic(() => import("./examples/card-swap-01")),
   "wake-slider-01": dynamic(() => import("./examples/wake-slider-01")),
-  "image-compare-01": dynamic(() => import("./examples/image-compare-01")),
   "huddle-01": dynamic(() => import("./examples/huddle-01")),
-  "signature-pad-01": dynamic(() => import("./examples/signature-pad-01")),
-  "metallic-card-01": dynamic(() => import("./examples/metallic-card-01")),
   "dot-cube-01": dynamic(() => import("./examples/dot-cube-01")),
   "uptime-bars-01": dynamic(() => import("./examples/uptime-bars-01")),
   "composed-chart-01": dynamic(() => import("./examples/composed-chart-01")),

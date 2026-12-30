@@ -4,12 +4,14 @@
   "title": "Presence picker",
   "description": "Choose a presence badge for your avatar.",
   "dependencies": [
-    "lucide-react"
+    "lucide-react",
+    "motion"
   ],
   "registryDependencies": [
     "https://ui.huzhihui.com/r/avatar.json",
     "utils",
-    "https://ui.huzhihui.com/r/sounds.json"
+    "https://ui.huzhihui.com/r/sounds.json",
+    "https://ui.huzhihui.com/r/button.json"
   ],
   "files": [
     {

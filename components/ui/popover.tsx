@@ -2,16 +2,15 @@
 
 import * as React from "react";
 import { Slot } from "@/lib/slot";
+import {
+  useAnchoredOverlay,
+  useOverlay,
+  type AnchoredOverlay,
+  type OverlayProps,
+} from "@/lib/use-overlay";
 import { cn } from "@/lib/utils";
 
-type PopoverContextValue = {
-  open: boolean;
-  present: boolean;
-  setOpen: (open: boolean) => void;
-  rootRef: React.RefObject<HTMLDivElement | null>;
-};
-
-const PopoverContext = React.createContext<PopoverContextValue | null>(null);
+const PopoverContext = React.createContext<AnchoredOverlay | null>(null);
 
 function usePopover() {
   const ctx = React.useContext(PopoverContext);
@@ -19,59 +18,16 @@ function usePopover() {
   return ctx;
 }
 
-type PopoverProps = {
-  open?: boolean;
-  defaultOpen?: boolean;
-  onOpenChange?: (open: boolean) => void;
-  children: React.ReactNode;
-};
-
-function Popover({
-  open: controlledOpen,
-  defaultOpen = false,
-  onOpenChange,
-  children,
-}: PopoverProps) {
-  const [uncontrolled, setUncontrolled] = React.useState(defaultOpen);
-  const isControlled = controlledOpen !== undefined;
-  const open = isControlled ? controlledOpen : uncontrolled;
-  const [present, setPresent] = React.useState(open);
-  if (open && !present) setPresent(true);
-  const rootRef = React.useRef<HTMLDivElement>(null);
-
-  React.useEffect(() => {
-    if (open) return;
-    const id = setTimeout(() => setPresent(false), 160);
-    return () => clearTimeout(id);
-  }, [open]);
-
-  const setOpen = React.useCallback(
-    (next: boolean) => {
-      if (!isControlled) setUncontrolled(next);
-      onOpenChange?.(next);
-    },
-    [isControlled, onOpenChange],
-  );
-
-  React.useEffect(() => {
-    if (!open) return;
-    const onPointerDown = (e: MouseEvent) => {
-      if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
-    };
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
-    document.addEventListener("mousedown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("mousedown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [open, setOpen]);
+function Popover({ children, ...props }: OverlayProps) {
+  const overlay = useAnchoredOverlay(props);
 
   return (
-    <PopoverContext.Provider value={{ open, present, setOpen, rootRef }}>
-      <div ref={rootRef} data-slot="popover" className="relative inline-block">
+    <PopoverContext.Provider value={overlay}>
+      <div
+        ref={overlay.rootRef}
+        data-slot="popover"
+        className="relative inline-block"
+      >
         {children}
       </div>
     </PopoverContext.Provider>
@@ -152,43 +108,19 @@ const HoverCardContext = React.createContext<HoverCardContextValue | null>(
   null,
 );
 
-type HoverCardProps = {
-  open?: boolean;
-  defaultOpen?: boolean;
-  onOpenChange?: (open: boolean) => void;
+type HoverCardProps = OverlayProps & {
   openDelay?: number;
   closeDelay?: number;
-  children: React.ReactNode;
 };
 
 function HoverCard({
-  open: controlledOpen,
-  defaultOpen = false,
-  onOpenChange,
   openDelay = 200,
   closeDelay = 150,
   children,
+  ...props
 }: HoverCardProps) {
-  const [uncontrolled, setUncontrolled] = React.useState(defaultOpen);
-  const isControlled = controlledOpen !== undefined;
-  const open = isControlled ? controlledOpen : uncontrolled;
-  const [present, setPresent] = React.useState(open);
-  if (open && !present) setPresent(true);
+  const { open, present, setOpen } = useOverlay(props);
   const timerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  React.useEffect(() => {
-    if (open) return;
-    const id = setTimeout(() => setPresent(false), 160);
-    return () => clearTimeout(id);
-  }, [open]);
-
-  const setOpen = React.useCallback(
-    (next: boolean) => {
-      if (!isControlled) setUncontrolled(next);
-      onOpenChange?.(next);
-    },
-    [isControlled, onOpenChange],
-  );
 
   const clearTimer = () => {
     if (timerRef.current) {

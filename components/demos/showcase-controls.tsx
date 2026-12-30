@@ -1,14 +1,12 @@
 "use client";
 
 import { useState, type ComponentType } from "react";
-import { CopyField } from "@/components/ui/copy-field";
 import { DateRangePicker } from "@/components/ui/date-range-picker";
 import { Dropzone } from "@/components/ui/dropzone";
 import { FilterChips } from "@/components/ui/filter-chips";
 import { PullToRefresh } from "@/components/ui/pull-to-refresh";
 import { ReorderList } from "@/components/ui/reorder-list";
 import { ResizablePanels } from "@/components/ui/resizable-panels";
-import { SecretField } from "@/components/ui/secret-field";
 import { TagInput } from "@/components/ui/tag-input";
 import { TimePicker } from "@/components/ui/time-picker";
 import { TreeView } from "@/components/ui/tree-view";
@@ -66,6 +64,4 @@ export const demos: Record<string, ComponentType<Props>> = {
   "reorder-list": ({ isZh }) => <ReorderList lang={isZh ? "zh" : "en"} className="max-w-xs"
     defaultItems={(isZh ? ["旅程概览", "路线地图", "实用信息"] : ["Overview", "Route map", "Visitor tips"]).map((label, index) => ({ id: String(index), label }))} />,
   "pull-to-refresh": PullDemo,
-  "copy-field": ({ isZh }) => <CopyField lang={isZh ? "zh" : "en"} className="max-w-sm" value="https://ui.huzhihui.com" />,
-  "secret-field": ({ isZh }) => <SecretField lang={isZh ? "zh" : "en"} className="max-w-sm" value="demo_only_preview_7248" />,
 };

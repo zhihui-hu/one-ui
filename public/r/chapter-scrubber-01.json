@@ -9,7 +9,8 @@
   "registryDependencies": [
     "https://ui.huzhihui.com/r/audio-level.json",
     "https://ui.huzhihui.com/r/audio-clip.json",
-    "utils"
+    "utils",
+    "https://ui.huzhihui.com/r/button.json"
   ],
   "files": [
     {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import {
   Check,
@@ -8,12 +8,10 @@ import {
   ChevronRight,
   Copy,
   Monitor,
-  Play,
-  RotateCcw,
   Smartphone,
-  Square,
+  RotateCcw,
 } from "lucide-react";
-import { CatalogStage } from "@/components/catalog/CatalogStage";
+import { CatalogStage, DemoControls, TOOL_BTN } from "@/components/catalog/CatalogStage";
 import CatalogCodeAccordion from "@/components/catalog/CatalogCodeAccordion";
 import { SyntheticCursorOverlay } from "@/components/catalog/DemoPlayer";
 import { TransitionLink } from "@/components/catalog/RouteTransition";
@@ -21,8 +19,7 @@ import InstallCommand from "@/components/Description/InstallCommand";
 import SoundPills, { soundsForCategory } from "@/components/sounds/SoundPills";
 import {
   copySource,
-  fetchSource,
-  type SourceEntry,
+  useRegistrySource,
 } from "@/components/Description/fetchSource";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import type { Block } from "@/lib/blocks";
@@ -32,9 +29,6 @@ import { useClipboard } from "@/lib/use-clipboard";
 import { cn } from "@/lib/utils";
 import { previews } from "./previews";
 
-const TOOL_BTN =
-  "grid size-9 cursor-pointer place-items-center rounded-full border border-black/[0.07] bg-white/88 text-foreground shadow-xs backdrop-blur-xl transition-transform hover:scale-95 active:scale-90 dark:border-white/[0.1] dark:bg-[#1e1e21]/90";
-
 export default function BlockDetailStage({ block }: { block: Block }) {
   const { lang, m, href } = useI18n();
   const zh = lang === "zh";
@@ -42,8 +36,8 @@ export default function BlockDetailStage({ block }: { block: Block }) {
   const [device, setDevice] = useState<"desktop" | "mobile">("desktop");
   const [revision, setRevision] = useState(0);
   const [playing, setPlaying] = useState(false);
-  const [source, setSource] = useState<SourceEntry | null>(null);
-  const [failed, setFailed] = useState(false);
+  const sourceState = useRegistrySource(block.id);
+  const { source, failed, retry } = sourceState;
   const stageRef = useRef<HTMLDivElement>(null);
   const { copied, copy } = useClipboard();
 
@@ -59,19 +53,6 @@ export default function BlockDetailStage({ block }: { block: Block }) {
   const index = BLOCK_NAV_ITEMS.findIndex((entry) => entry.id === block.id);
   const prevItem = BLOCK_NAV_ITEMS[index - 1];
   const nextItem = BLOCK_NAV_ITEMS[index + 1];
-
-  useEffect(() => {
-    if (failed) return;
-    const controller = new AbortController();
-    fetchSource(block.id, controller.signal)
-      .then((result) => {
-        if (!controller.signal.aborted) setSource(result);
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setFailed(true);
-      });
-    return () => controller.abort();
-  }, [block.id, failed]);
 
   const dependencies = source
     ? [...source.registryDependencies, ...source.dependencies]
@@ -122,50 +103,18 @@ export default function BlockDetailStage({ block }: { block: Block }) {
           name={block.title[lang]}
           description={block.description[lang]}
           registry={block.id}
-          initialSource={source}
+          sourceState={sourceState}
           howItWorks={block.description[lang]}
           defaultSection="install"
         />
       }
       stageFooter={
-        <>
-          <button
-            type="button"
-            aria-pressed={playing}
-            onClick={() => {
-              playSound(playing ? "close" : "pop", { volume: 0.5 });
-              setPlaying((v) => !v);
-            }}
-            aria-label={
-              playing
-                ? zh
-                  ? "停止演示"
-                  : "Stop demonstration"
-                : zh
-                  ? "演示交互"
-                  : "Show me how"
-            }
-            title={
-              playing
-                ? zh
-                  ? "停止演示"
-                  : "Stop demonstration"
-                : zh
-                  ? "演示交互"
-                  : "Show me how"
-            }
-            className={cn(
-              TOOL_BTN,
-              playing &&
-                "border-transparent bg-foreground text-background dark:bg-foreground",
-            )}
-          >
-            {playing ? (
-              <Square className="size-3 fill-current" />
-            ) : (
-              <Play className="size-3.5 translate-x-[0.5px] fill-current" />
-            )}
-          </button>
+        <DemoControls
+          playing={playing}
+          onPlayingChange={setPlaying}
+          onReset={() => setRevision((value) => value + 1)}
+          resetLabel={zh ? "重置示例" : "Reset demo"}
+        >
           {prevItem && (
             <TransitionLink
               href={href(prevItem.href)}
@@ -219,19 +168,7 @@ export default function BlockDetailStage({ block }: { block: Block }) {
               <Monitor className="size-4" />
             )}
           </button>
-          <button
-            type="button"
-            onClick={() => {
-              playSound("reset", { volume: 0.65 });
-              setRevision((value) => value + 1);
-            }}
-            aria-label={zh ? "重置示例" : "Reset demo"}
-            title={zh ? "重置示例" : "Reset demo"}
-            className={TOOL_BTN}
-          >
-            <RotateCcw className="size-4" />
-          </button>
-        </>
+        </DemoControls>
       }
       panelContent={
         <div className="space-y-6">
@@ -270,8 +207,9 @@ export default function BlockDetailStage({ block }: { block: Block }) {
       panelFooter={
         <button
           type="button"
-          disabled={!source}
+          disabled={!source && !failed}
           onClick={() => {
+            if (failed) return retry();
             if (source) {
               playSound("copy", { volume: 0.5 });
               void copy(copySource(source));
@@ -279,16 +217,18 @@ export default function BlockDetailStage({ block }: { block: Block }) {
           }}
           className="flex h-10 w-fit cursor-pointer items-center justify-center gap-2 rounded-full bg-foreground px-5 text-xs font-medium text-background transition-transform hover:scale-[0.985] active:scale-[0.96] disabled:cursor-wait disabled:opacity-50"
         >
-          {copied ? (
+          {failed ? (
+            <RotateCcw className="size-3.5" />
+          ) : copied ? (
             <Check className="size-3.5" />
           ) : (
             <Copy className="size-3.5" />
           )}
-          {copied
-            ? m.common.copied
-            : zh
-              ? "复制示例源码"
-              : "Copy example source"}
+          {failed
+            ? zh ? "重新加载源码" : "Retry source"
+            : copied
+              ? m.common.copied
+              : zh ? "复制示例源码" : "Copy example source"}
         </button>
       }
     />

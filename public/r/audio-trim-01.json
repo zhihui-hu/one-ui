@@ -4,11 +4,13 @@
   "title": "Audio trim",
   "description": "Adjust the start and end of a waveform to audition a selection.",
   "dependencies": [
-    "lucide-react"
+    "lucide-react",
+    "motion"
   ],
   "registryDependencies": [
     "https://ui.huzhihui.com/r/audio-clip.json",
-    "https://ui.huzhihui.com/r/sounds.json"
+    "https://ui.huzhihui.com/r/sounds.json",
+    "https://ui.huzhihui.com/r/button.json"
   ],
   "files": [
     {

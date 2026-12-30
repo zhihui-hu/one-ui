@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { SlidersHorizontal, X } from "lucide-react";
+import { SlidersHorizontal } from "lucide-react";
+import CategoryNav from "@/components/catalog/CategoryNav";
 import { CatalogPageTransition } from "@/components/catalog/CatalogStage";
 import {
   TransitionLink,
@@ -10,7 +11,6 @@ import {
 import { useI18n } from "@/components/i18n/I18nProvider";
 import { useGallerySettings } from "@/components/galleries/Settings";
 import { playSound, type SoundName } from "@/lib/sounds";
-import { cn } from "@/lib/utils";
 import {
   groups,
   library,
@@ -66,35 +66,13 @@ export default function Gallery({
     >
       <h1 className="sr-only">{zh ? "交互音效" : "UI Sound Effects"}</h1>
 
-      <nav
-        aria-label={zh ? "音效分类" : "Sound categories"}
-        className="mb-5 flex flex-wrap items-center gap-1.5"
-      >
-        {[
-          { slug: undefined, path: "/sounds", label: { en: "All", zh: "全部" } },
-          ...soundCategories,
-        ].map((item) => {
-          const active = item.slug === group;
-          return (
-            <TransitionLink
-              key={item.path}
-              href={href(active && item.slug ? "/sounds" : item.path)}
-              prefetch={false}
-              scroll={false}
-              aria-current={active ? "page" : undefined}
-              className={cn(
-                "inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-xs font-medium transition-all duration-150 hover:scale-[0.97] active:scale-[0.94]",
-                active
-                  ? "bg-foreground text-background"
-                  : "bg-foreground/[0.05] text-foreground/80 hover:bg-foreground/[0.09] dark:bg-white/[0.07] dark:hover:bg-white/[0.11]",
-              )}
-            >
-              <span>{item.label[lang]}</span>
-              {active && item.slug && <X className="size-3 opacity-80" />}
-            </TransitionLink>
-          );
-        })}
-      </nav>
+      <CategoryNav
+        label={zh ? "音效分类" : "Sound categories"}
+        categories={soundCategories.map(({ slug, label }) => ({ id: slug, label: label[lang] }))}
+        selected={group}
+        basePath="/sounds"
+        className="mb-5"
+      />
 
       <div className="grid grid-cols-1 gap-3 @[28rem]:grid-cols-2 @[48rem]:grid-cols-3 @[68rem]:grid-cols-4">
         {matches.map(({ name, path, label: title }) => {

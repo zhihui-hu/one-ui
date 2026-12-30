@@ -4,20 +4,14 @@ import * as React from "react";
 import { createPortal } from "react-dom";
 import { Slot } from "@/lib/slot";
 import { CheckIcon, CircleIcon } from "lucide-react";
+import {
+  useAnchoredOverlay,
+  type AnchoredOverlay,
+  type OverlayProps,
+} from "@/lib/use-overlay";
 import { cn } from "@/lib/utils";
 
-type DropdownContextValue = {
-  open: boolean;
-  present: boolean;
-  setOpen: (open: boolean) => void;
-  rootRef: React.RefObject<HTMLDivElement | null>;
-};
-
-const DropdownContext = React.createContext<DropdownContextValue | null>(null);
-const RadioContext = React.createContext<{
-  value?: string;
-  onValueChange?: (value: string) => void;
-} | null>(null);
+const DropdownContext = React.createContext<AnchoredOverlay | null>(null);
 
 function useDropdown() {
   const ctx = React.useContext(DropdownContext);
@@ -29,58 +23,13 @@ function useDropdown() {
   return ctx;
 }
 
-function DropdownMenu({
-  open: controlledOpen,
-  defaultOpen = false,
-  onOpenChange,
-  children,
-}: {
-  open?: boolean;
-  defaultOpen?: boolean;
-  onOpenChange?: (open: boolean) => void;
-  children: React.ReactNode;
-}) {
-  const [uncontrolled, setUncontrolled] = React.useState(defaultOpen);
-  const isControlled = controlledOpen !== undefined;
-  const open = isControlled ? controlledOpen : uncontrolled;
-  const [present, setPresent] = React.useState(open);
-  if (open && !present) setPresent(true);
-  const rootRef = React.useRef<HTMLDivElement>(null);
-
-  React.useEffect(() => {
-    if (open) return;
-    const id = setTimeout(() => setPresent(false), 160);
-    return () => clearTimeout(id);
-  }, [open]);
-
-  const setOpen = React.useCallback(
-    (next: boolean) => {
-      if (!isControlled) setUncontrolled(next);
-      onOpenChange?.(next);
-    },
-    [isControlled, onOpenChange],
-  );
-
-  React.useEffect(() => {
-    if (!open) return;
-    const onPointerDown = (e: MouseEvent) => {
-      if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
-    };
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
-    document.addEventListener("mousedown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("mousedown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [open, setOpen]);
+function DropdownMenu({ children, ...props }: OverlayProps) {
+  const overlay = useAnchoredOverlay(props);
 
   return (
-    <DropdownContext.Provider value={{ open, present, setOpen, rootRef }}>
+    <DropdownContext.Provider value={overlay}>
       <div
-        ref={rootRef}
+        ref={overlay.rootRef}
         data-slot="dropdown-menu"
         className="relative inline-block"
       >
@@ -165,195 +114,14 @@ function DropdownMenuGroup({
   );
 }
 
-function DropdownMenuItem({
-  className,
-  inset,
-  variant = "default",
-  onClick,
-  disabled,
-  ...props
-}: React.ComponentProps<"button"> & {
-  inset?: boolean;
-  variant?: "default" | "destructive";
-}) {
-  const { setOpen } = useDropdown();
-
-  return (
-    <button
-      type="button"
-      role="menuitem"
-      data-slot="dropdown-menu-item"
-      data-inset={inset}
-      data-variant={variant}
-      disabled={disabled}
-      onClick={(e) => {
-        onClick?.(e);
-        if (!e.defaultPrevented && !disabled) setOpen(false);
-      }}
-      className={cn(
-        "relative flex w-full cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm outline-none select-none hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground disabled:pointer-events-none disabled:opacity-50 data-[inset]:pl-8 data-[variant=destructive]:text-destructive data-[variant=destructive]:hover:bg-destructive/10 data-[variant=destructive]:focus:bg-destructive/10 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-        className,
-      )}
-      {...props}
-    />
-  );
-}
-
-function DropdownMenuCheckboxItem({
-  className,
-  children,
-  checked = false,
-  onCheckedChange,
-  onClick,
-  disabled,
-  ...props
-}: React.ComponentProps<"button"> & {
-  checked?: boolean;
-  onCheckedChange?: (checked: boolean) => void;
-}) {
-  return (
-    <button
-      type="button"
-      role="menuitemcheckbox"
-      aria-checked={checked}
-      data-slot="dropdown-menu-checkbox-item"
-      disabled={disabled}
-      onClick={(e) => {
-        onClick?.(e);
-        if (!e.defaultPrevented && !disabled) onCheckedChange?.(!checked);
-      }}
-      className={cn(
-        "relative flex w-full cursor-default items-center gap-2 rounded-sm py-1.5 pr-2 pl-8 text-left text-sm outline-none select-none hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-        className,
-      )}
-      {...props}
-    >
-      <span className="pointer-events-none absolute left-2 flex size-3.5 items-center justify-center">
-        {checked ? <CheckIcon className="t-check-pop size-4" /> : null}
-      </span>
-      {children}
-    </button>
-  );
-}
-
-function DropdownMenuRadioGroup({
-  value,
-  onValueChange,
-  children,
-  ...props
-}: React.ComponentProps<"div"> & {
-  value?: string;
-  onValueChange?: (value: string) => void;
-}) {
-  return (
-    <RadioContext.Provider value={{ value, onValueChange }}>
-      <div role="group" data-slot="dropdown-menu-radio-group" {...props}>
-        {children}
-      </div>
-    </RadioContext.Provider>
-  );
-}
-
-function DropdownMenuRadioItem({
-  className,
-  children,
-  value,
-  onClick,
-  disabled,
-  ...props
-}: Omit<React.ComponentProps<"button">, "value"> & { value: string }) {
-  const radio = React.useContext(RadioContext);
-  const checked = radio?.value === value;
-
-  return (
-    <button
-      type="button"
-      role="menuitemradio"
-      aria-checked={checked}
-      data-slot="dropdown-menu-radio-item"
-      disabled={disabled}
-      onClick={(e) => {
-        onClick?.(e);
-        if (!e.defaultPrevented && !disabled) radio?.onValueChange?.(value);
-      }}
-      className={cn(
-        "relative flex w-full cursor-default items-center gap-2 rounded-sm py-1.5 pr-2 pl-8 text-left text-sm outline-none select-none hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground disabled:pointer-events-none disabled:opacity-50",
-        className,
-      )}
-      {...props}
-    >
-      <span className="pointer-events-none absolute left-2 flex size-3.5 items-center justify-center">
-        {checked ? <CircleIcon className="t-check-pop size-2 fill-current" /> : null}
-      </span>
-      {children}
-    </button>
-  );
-}
-
-function DropdownMenuLabel({
-  className,
-  inset,
-  ...props
-}: React.ComponentProps<"div"> & { inset?: boolean }) {
-  return (
-    <div
-      data-slot="dropdown-menu-label"
-      data-inset={inset}
-      className={cn(
-        "px-2 py-1.5 text-sm font-medium data-[inset]:pl-8",
-        className,
-      )}
-      {...props}
-    />
-  );
-}
-
-function DropdownMenuSeparator({
-  className,
-  ...props
-}: React.ComponentProps<"div">) {
-  return (
-    <div
-      role="separator"
-      data-slot="dropdown-menu-separator"
-      className={cn("-mx-1 my-1 h-px bg-border", className)}
-      {...props}
-    />
-  );
-}
-
-function DropdownMenuShortcut({
-  className,
-  ...props
-}: React.ComponentProps<"span">) {
-  return (
-    <span
-      data-slot="dropdown-menu-shortcut"
-      className={cn(
-        "ml-auto text-xs tracking-widest text-muted-foreground",
-        className,
-      )}
-      {...props}
-    />
-  );
-}
-
-type ContextMenuContextValue = {
-  open: boolean;
-  present: boolean;
+type ContextMenuContextValue = AnchoredOverlay & {
   pos: { x: number; y: number };
   openAt: (x: number, y: number) => void;
-  close: () => void;
-  menuRef: React.RefObject<HTMLDivElement | null>;
 };
 
 const ContextMenuContext = React.createContext<ContextMenuContextValue | null>(
   null,
 );
-const ContextRadioContext = React.createContext<{
-  value?: string;
-  onValueChange?: (value: string) => void;
-} | null>(null);
 
 function useContextMenu() {
   const ctx = React.useContext(ContextMenuContext);
@@ -366,45 +134,20 @@ function useContextMenu() {
 }
 
 function ContextMenu({ children }: { children: React.ReactNode }) {
-  const [open, setOpen] = React.useState(false);
-  const [present, setPresent] = React.useState(false);
-  if (open && !present) setPresent(true);
+  const overlay = useAnchoredOverlay();
+  const { setOpen } = overlay;
   const [pos, setPos] = React.useState({ x: 0, y: 0 });
-  const menuRef = React.useRef<HTMLDivElement>(null);
 
-  React.useEffect(() => {
-    if (open) return;
-    const id = setTimeout(() => setPresent(false), 160);
-    return () => clearTimeout(id);
-  }, [open]);
-
-  const openAt = React.useCallback((x: number, y: number) => {
-    setPos({ x, y });
-    setOpen(true);
-  }, []);
-
-  const close = React.useCallback(() => setOpen(false), []);
-
-  React.useEffect(() => {
-    if (!open) return;
-    const onPointerDown = (e: MouseEvent) => {
-      if (!menuRef.current?.contains(e.target as Node)) close();
-    };
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") close();
-    };
-    document.addEventListener("mousedown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("mousedown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [open, close]);
+  const openAt = React.useCallback(
+    (x: number, y: number) => {
+      setPos({ x, y });
+      setOpen(true);
+    },
+    [setOpen],
+  );
 
   return (
-    <ContextMenuContext.Provider
-      value={{ open, present, pos, openAt, close, menuRef }}
-    >
+    <ContextMenuContext.Provider value={{ ...overlay, pos, openAt }}>
       {children}
     </ContextMenuContext.Provider>
   );
@@ -438,12 +181,12 @@ function ContextMenuContent({
   style,
   ...props
 }: React.ComponentProps<"div">) {
-  const { open, present, pos, menuRef } = useContextMenu();
+  const { open, present, pos, rootRef } = useContextMenu();
   if (!present || typeof document === "undefined") return null;
 
   return createPortal(
     <div
-      ref={menuRef}
+      ref={rootRef}
       role="menu"
       data-slot="context-menu-content"
       data-state={open ? "open" : "closed"}
@@ -459,33 +202,43 @@ function ContextMenuContent({
   );
 }
 
-function ContextMenuItem({
-  className,
-  inset,
-  variant = "default",
-  onClick,
-  disabled,
-  ...props
-}: React.ComponentProps<"button"> & {
+type MenuKind = "dropdown-menu" | "context-menu";
+type MenuItemProps = React.ComponentProps<"button"> & {
   inset?: boolean;
   variant?: "default" | "destructive";
-}) {
-  const { close } = useContextMenu();
+};
 
+const itemIcons =
+  "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4";
+
+function renderMenuItem(
+  menu: MenuKind,
+  {
+    className,
+    inset,
+    variant = "default",
+    onClick,
+    disabled,
+    ...props
+  }: MenuItemProps,
+  setOpen: AnchoredOverlay["setOpen"],
+) {
   return (
     <button
       type="button"
       role="menuitem"
-      data-slot="context-menu-item"
+      data-slot={`${menu}-item`}
       data-inset={inset}
       data-variant={variant}
       disabled={disabled}
       onClick={(e) => {
         onClick?.(e);
-        if (!e.defaultPrevented && !disabled) close();
+        if (!e.defaultPrevented && !disabled) setOpen(false);
       }}
       className={cn(
-        "relative flex w-full cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm outline-none select-none hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground disabled:pointer-events-none disabled:opacity-50 data-[inset]:pl-8 data-[variant=destructive]:text-destructive data-[variant=destructive]:hover:bg-destructive/10 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "relative flex w-full cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm outline-none select-none hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground disabled:pointer-events-none disabled:opacity-50 data-[inset]:pl-8 data-[variant=destructive]:text-destructive data-[variant=destructive]:hover:bg-destructive/10",
+        menu === "dropdown-menu" && "data-[variant=destructive]:focus:bg-destructive/10",
+        itemIcons,
         className,
       )}
       {...props}
@@ -493,36 +246,53 @@ function ContextMenuItem({
   );
 }
 
-function ContextMenuCheckboxItem({
-  className,
-  children,
-  checked = false,
-  onCheckedChange,
-  onClick,
-  disabled,
-  ...props
-}: React.ComponentProps<"button"> & {
+function DropdownMenuItem(props: MenuItemProps) {
+  const { setOpen } = useDropdown();
+  return renderMenuItem("dropdown-menu", props, setOpen);
+}
+
+function ContextMenuItem(props: MenuItemProps) {
+  const { setOpen } = useContextMenu();
+  return renderMenuItem("context-menu", props, setOpen);
+}
+
+type MenuCheckboxItemProps = React.ComponentProps<"button"> & {
   checked?: boolean;
   onCheckedChange?: (checked: boolean) => void;
-}) {
+};
+
+const choiceItem =
+  "relative flex w-full cursor-default items-center gap-2 rounded-sm py-1.5 pr-2 pl-8 text-left text-sm outline-none select-none hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground disabled:pointer-events-none disabled:opacity-50";
+const choiceIndicator =
+  "pointer-events-none absolute left-2 flex size-3.5 items-center justify-center";
+
+function renderMenuCheckboxItem(
+  menu: MenuKind,
+  {
+    className,
+    children,
+    checked = false,
+    onCheckedChange,
+    onClick,
+    disabled,
+    ...props
+  }: MenuCheckboxItemProps,
+) {
   return (
     <button
       type="button"
       role="menuitemcheckbox"
       aria-checked={checked}
-      data-slot="context-menu-checkbox-item"
+      data-slot={`${menu}-checkbox-item`}
       disabled={disabled}
       onClick={(e) => {
         onClick?.(e);
         if (!e.defaultPrevented && !disabled) onCheckedChange?.(!checked);
       }}
-      className={cn(
-        "relative flex w-full cursor-default items-center gap-2 rounded-sm py-1.5 pr-2 pl-8 text-left text-sm outline-none select-none hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground disabled:pointer-events-none disabled:opacity-50",
-        className,
-      )}
+      className={cn(choiceItem, menu === "dropdown-menu" && itemIcons, className)}
       {...props}
     >
-      <span className="pointer-events-none absolute left-2 flex size-3.5 items-center justify-center">
+      <span className={choiceIndicator}>
         {checked ? <CheckIcon className="t-check-pop size-4" /> : null}
       </span>
       {children}
@@ -530,71 +300,112 @@ function ContextMenuCheckboxItem({
   );
 }
 
-function ContextMenuRadioGroup({
-  value,
-  onValueChange,
-  children,
-  ...props
-}: React.ComponentProps<"div"> & {
+function DropdownMenuCheckboxItem(props: MenuCheckboxItemProps) {
+  return renderMenuCheckboxItem("dropdown-menu", props);
+}
+
+function ContextMenuCheckboxItem(props: MenuCheckboxItemProps) {
+  return renderMenuCheckboxItem("context-menu", props);
+}
+
+type MenuRadioGroupValue = {
   value?: string;
   onValueChange?: (value: string) => void;
-}) {
+};
+type MenuRadioGroupProps = React.ComponentProps<"div"> & MenuRadioGroupValue;
+type MenuRadioItemProps = Omit<React.ComponentProps<"button">, "value"> & {
+  value: string;
+};
+
+const DropdownRadioContext = React.createContext<MenuRadioGroupValue | null>(null);
+const ContextRadioContext = React.createContext<MenuRadioGroupValue | null>(null);
+
+function renderMenuRadioGroup(
+  menu: MenuKind,
+  { value, onValueChange, children, ...props }: MenuRadioGroupProps,
+) {
+  const RadioContext =
+    menu === "dropdown-menu" ? DropdownRadioContext : ContextRadioContext;
   return (
-    <ContextRadioContext.Provider value={{ value, onValueChange }}>
-      <div role="group" data-slot="context-menu-radio-group" {...props}>
+    <RadioContext.Provider value={{ value, onValueChange }}>
+      <div role="group" data-slot={`${menu}-radio-group`} {...props}>
         {children}
       </div>
-    </ContextRadioContext.Provider>
+    </RadioContext.Provider>
   );
 }
 
-function ContextMenuRadioItem({
-  className,
-  children,
-  value,
-  onClick,
-  disabled,
-  ...props
-}: Omit<React.ComponentProps<"button">, "value"> & { value: string }) {
-  const radio = React.useContext(ContextRadioContext);
-  const checked = radio?.value === value;
+function DropdownMenuRadioGroup(props: MenuRadioGroupProps) {
+  return renderMenuRadioGroup("dropdown-menu", props);
+}
 
+function ContextMenuRadioGroup(props: MenuRadioGroupProps) {
+  return renderMenuRadioGroup("context-menu", props);
+}
+
+function renderMenuRadioItem(
+  menu: MenuKind,
+  {
+    className,
+    children,
+    value,
+    onClick,
+    disabled,
+    ...props
+  }: MenuRadioItemProps,
+  radio: MenuRadioGroupValue | null,
+) {
+  const checked = radio?.value === value;
   return (
     <button
       type="button"
       role="menuitemradio"
       aria-checked={checked}
-      data-slot="context-menu-radio-item"
+      data-slot={`${menu}-radio-item`}
       disabled={disabled}
       onClick={(e) => {
         onClick?.(e);
         if (!e.defaultPrevented && !disabled) radio?.onValueChange?.(value);
       }}
-      className={cn(
-        "relative flex w-full cursor-default items-center gap-2 rounded-sm py-1.5 pr-2 pl-8 text-left text-sm outline-none select-none hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground disabled:pointer-events-none disabled:opacity-50",
-        className,
-      )}
+      className={cn(choiceItem, className)}
       {...props}
     >
-      <span className="pointer-events-none absolute left-2 flex size-3.5 items-center justify-center">
-        {checked ? <CircleIcon className="size-2 fill-current" /> : null}
+      <span className={choiceIndicator}>
+        {checked ? (
+          <CircleIcon
+            className={cn(menu === "dropdown-menu" && "t-check-pop", "size-2 fill-current")}
+          />
+        ) : null}
       </span>
       {children}
     </button>
   );
 }
 
-function ContextMenuLabel({
-  className,
-  inset,
-  ...props
-}: React.ComponentProps<"div"> & { inset?: boolean }) {
+function DropdownMenuRadioItem(props: MenuRadioItemProps) {
+  const radio = React.useContext(DropdownRadioContext);
+  return renderMenuRadioItem("dropdown-menu", props, radio);
+}
+
+function ContextMenuRadioItem(props: MenuRadioItemProps) {
+  const radio = React.useContext(ContextRadioContext);
+  return renderMenuRadioItem("context-menu", props, radio);
+}
+
+type MenuLabelProps = React.ComponentProps<"div"> & { inset?: boolean };
+
+function renderMenuLabel(
+  menu: MenuKind,
+  { className, inset, ...props }: MenuLabelProps,
+) {
   return (
     <div
-      data-slot="context-menu-label"
+      data-slot={`${menu}-label`}
       data-inset={inset}
       className={cn(
-        "px-2 py-1.5 text-sm font-medium text-foreground data-[inset]:pl-8",
+        "px-2 py-1.5 text-sm font-medium",
+        menu === "context-menu" && "text-foreground",
+        "data-[inset]:pl-8",
         className,
       )}
       {...props}
@@ -602,34 +413,55 @@ function ContextMenuLabel({
   );
 }
 
-function ContextMenuSeparator({
-  className,
-  ...props
-}: React.ComponentProps<"div">) {
+function DropdownMenuLabel(props: MenuLabelProps) {
+  return renderMenuLabel("dropdown-menu", props);
+}
+
+function ContextMenuLabel(props: MenuLabelProps) {
+  return renderMenuLabel("context-menu", props);
+}
+
+function renderMenuSeparator(
+  menu: MenuKind,
+  { className, ...props }: React.ComponentProps<"div">,
+) {
   return (
     <div
       role="separator"
-      data-slot="context-menu-separator"
+      data-slot={`${menu}-separator`}
       className={cn("-mx-1 my-1 h-px bg-border", className)}
       {...props}
     />
   );
 }
 
-function ContextMenuShortcut({
-  className,
-  ...props
-}: React.ComponentProps<"span">) {
+function DropdownMenuSeparator(props: React.ComponentProps<"div">) {
+  return renderMenuSeparator("dropdown-menu", props);
+}
+
+function ContextMenuSeparator(props: React.ComponentProps<"div">) {
+  return renderMenuSeparator("context-menu", props);
+}
+
+function renderMenuShortcut(
+  menu: MenuKind,
+  { className, ...props }: React.ComponentProps<"span">,
+) {
   return (
     <span
-      data-slot="context-menu-shortcut"
-      className={cn(
-        "ml-auto text-xs tracking-widest text-muted-foreground",
-        className,
-      )}
+      data-slot={`${menu}-shortcut`}
+      className={cn("ml-auto text-xs tracking-widest text-muted-foreground", className)}
       {...props}
     />
   );
+}
+
+function DropdownMenuShortcut(props: React.ComponentProps<"span">) {
+  return renderMenuShortcut("dropdown-menu", props);
+}
+
+function ContextMenuShortcut(props: React.ComponentProps<"span">) {
+  return renderMenuShortcut("context-menu", props);
 }
 
 export {

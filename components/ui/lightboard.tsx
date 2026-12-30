@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useReducedMotion } from "motion/react";
+import { observeVisibility } from "@/lib/observe-visibility";
 import { cn } from "@/lib/utils";
 
 const FONT_5X7: Record<string, string[]> = {
@@ -109,20 +110,25 @@ export function Lightboard({
   });
   const offset = offsetState.key === scrollKey ? offsetState.value : 0;
   const [painted, setPainted] = React.useState<Record<string, boolean>>({});
+  const gridRef = React.useRef<HTMLDivElement>(null);
   const paintModeRef = React.useRef<boolean | null>(null);
 
   React.useEffect(() => {
-    if (!shouldScroll || scrollLength <= 0) return;
-
-    const interval = window.setInterval(() => {
-      if (document.hidden) return;
-      setOffsetState((prev) => {
-        const current = prev.key === scrollKey ? prev.value : 0;
-        return { key: scrollKey, value: (current + 1) % scrollLength };
-      });
-    }, Math.max(24, speed));
-
-    return () => window.clearInterval(interval);
+    const grid = gridRef.current;
+    if (!grid || !shouldScroll || scrollLength <= 0) return;
+    let timer = 0;
+    return observeVisibility(grid, (visible) => {
+      if (!visible) {
+        window.clearInterval(timer);
+        return;
+      }
+      timer = window.setInterval(() => {
+        setOffsetState((prev) => {
+          const current = prev.key === scrollKey ? prev.value : 0;
+          return { key: scrollKey, value: (current + 1) % scrollLength };
+        });
+      }, Math.max(24, speed));
+    });
   }, [shouldScroll, speed, scrollLength, scrollKey]);
 
   React.useEffect(() => {
@@ -170,6 +176,7 @@ export function Lightboard({
       {...props}
     >
       <div
+        ref={gridRef}
         className="grid w-full"
         style={{
           gridTemplateColumns: `repeat(${safeCols}, minmax(0, 1fr))`,

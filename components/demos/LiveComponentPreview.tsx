@@ -1,20 +1,12 @@
 "use client";
 
-import {
-  Component,
-  startTransition,
-  useEffect,
-  useRef,
-  useState,
-  type ComponentType,
-  type ReactNode,
-} from "react";
+import type { ComponentType } from "react";
 import dynamic from "next/dynamic";
 import { AutoScalePreview } from "@/components/catalog/DemoPlayer";
 import { baseComponentSources } from "@/lib/base-components";
 import { hasShowcase } from "@/lib/showcase";
 import { isAgentSlug } from "@/lib/agent-components";
-import PreviewFallback from "@/components/gallery/PreviewFallback";
+import PreviewFallback, { PreviewBoundary } from "@/components/gallery/PreviewFallback";
 import { cn } from "@/lib/utils";
 
 const loading = () => (
@@ -83,20 +75,6 @@ const CUSTOM_DEMOS: Record<string, ComponentType> = {
   "fluted-glass": dynamic(() => import("@/app/[lang]/(docs)/components/(docs)/fluted-glass/demo"), { ssr: false, loading }),
 };
 
-class PreviewBoundary extends Component<
-  { children: ReactNode },
-  { hasError: boolean }
-> {
-  state = { hasError: false };
-  static getDerivedStateFromError() {
-    return { hasError: true };
-  }
-  render() {
-    if (this.state.hasError) return <PreviewFallback />;
-    return this.props.children;
-  }
-}
-
 // compact standalone widgets that measure themselves (e.g. useMeasure clip-path) or fit at 1:1
 const INTRINSIC_DEMOS = new Set([
   "durationpicker",
@@ -163,54 +141,6 @@ function DemoCanvas({ slug, compact }: { slug: string; compact: boolean }) {
   return <PreviewFallback />;
 }
 
-type VisibilityHandler = (isIntersecting: boolean) => void;
-
-const visibilityHandlers = new WeakMap<Element, VisibilityHandler>();
-let sharedObserver: IntersectionObserver | null = null;
-
-function getSharedObserver() {
-  if (sharedObserver || typeof IntersectionObserver === "undefined") {
-    return sharedObserver;
-  }
-  sharedObserver = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        visibilityHandlers.get(entry.target)?.(entry.isIntersecting);
-      }
-    },
-    { rootMargin: "120px 0px" },
-  );
-  return sharedObserver;
-}
-
-// mount at most 2 compact previews per animation frame so route entry stays responsive
-const mountQueue: Array<() => void> = [];
-let mountRaf = 0;
-
-function flushMountQueue() {
-  mountRaf = 0;
-  let budget = 2;
-  while (budget > 0 && mountQueue.length > 0) {
-    const task = mountQueue.shift();
-    if (task) {
-      task();
-      budget--;
-    }
-  }
-  if (mountQueue.length > 0) {
-    mountRaf = requestAnimationFrame(flushMountQueue);
-  }
-}
-
-function enqueueMount(task: () => void) {
-  mountQueue.push(task);
-  if (!mountRaf) mountRaf = requestAnimationFrame(flushMountQueue);
-  return () => {
-    const index = mountQueue.indexOf(task);
-    if (index !== -1) mountQueue.splice(index, 1);
-  };
-}
-
 export default function LiveComponentPreview({
   slug,
   compact = false,
@@ -220,53 +150,11 @@ export default function LiveComponentPreview({
   compact?: boolean;
   className?: string;
 }) {
-  const hostRef = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(!compact);
-
-  useEffect(() => {
-    if (!compact) return;
-    const node = hostRef.current;
-    const observer = getSharedObserver();
-    if (!node || !observer) {
-      setVisible(true);
-      return;
-    }
-    let cancelPending: (() => void) | null = null;
-    visibilityHandlers.set(node, (isIntersecting) => {
-      if (isIntersecting) {
-        cancelPending?.();
-        cancelPending = enqueueMount(() => {
-          cancelPending = null;
-          startTransition(() => setVisible(true));
-        });
-      } else {
-        cancelPending?.();
-        cancelPending = null;
-        startTransition(() => setVisible(false));
-      }
-    });
-    observer.observe(node);
-    return () => {
-      cancelPending?.();
-      visibilityHandlers.delete(node);
-      observer.unobserve(node);
-    };
-  }, [compact]);
-
   return (
-    <div
-      ref={hostRef}
-      className={cn("relative size-full overflow-hidden", className)}
-    >
-      {visible ? (
-        <PreviewBoundary>
-          <DemoCanvas slug={slug} compact={compact} />
-        </PreviewBoundary>
-      ) : (
-        <div className="flex size-full items-center justify-center">
-          <span className="size-6 rounded-full bg-foreground/[0.06]" />
-        </div>
-      )}
+    <div className={cn("relative size-full overflow-hidden", className)}>
+      <PreviewBoundary>
+        <DemoCanvas slug={slug} compact={compact} />
+      </PreviewBoundary>
     </div>
   );
 }

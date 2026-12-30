@@ -3,6 +3,9 @@
   "name": "signature-pad-01",
   "title": "Signature Pad",
   "description": "A pressure-sensitive drawing surface with undo, ink colors and transparent PNG export.",
+  "dependencies": [
+    "motion"
+  ],
   "registryDependencies": [
     "https://ui.huzhihui.com/r/card.json",
     "https://ui.huzhihui.com/r/signature-pad.json"

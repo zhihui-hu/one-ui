@@ -27,11 +27,10 @@ export default function ComponentsShowcase() {
         <ComponentCard
           item={hero}
           large
-          autoPlay
           className="sm:col-span-2 lg:row-span-2"
         />
         {rest.map((item) => (
-          <ComponentCard key={item.href} item={item} autoPlay />
+          <ComponentCard key={item.href} item={item} />
         ))}
         <ViewAllCard
           count={components.length}

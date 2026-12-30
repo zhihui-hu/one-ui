@@ -1,0 +1,14 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "shared-visibility",
+  "title": "Animation visibility",
+  "description": "Visibility updates for animations that pause offscreen or in hidden tabs.",
+  "files": [
+    {
+      "path": "lib/observe-visibility.ts",
+      "content": "export function observeVisibility(\n  element: Element,\n  onChange: (visible: boolean) => void,\n) {\n  let inView = typeof IntersectionObserver === \"undefined\";\n  let visible = false;\n  let disposed = false;\n\n  const update = () => {\n    const next = inView && !document.hidden;\n    if (disposed || next === visible) return;\n    visible = next;\n    onChange(next);\n  };\n\n  const observer = inView ? null : new IntersectionObserver((entries) => {\n    inView = entries[entries.length - 1].isIntersecting;\n    update();\n  });\n  observer?.observe(element);\n  document.addEventListener(\"visibilitychange\", update);\n  update();\n\n  return () => {\n    disposed = true;\n    observer?.disconnect();\n    document.removeEventListener(\"visibilitychange\", update);\n    if (visible) onChange(false);\n  };\n}\n",
+      "type": "registry:lib"
+    }
+  ],
+  "type": "registry:lib"
+}

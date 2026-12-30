@@ -1,5 +1,6 @@
 "use client";
 
+import { Component, type ReactNode } from "react";
 import { useI18n } from "@/components/i18n/I18nProvider";
 
 export default function PreviewFallback() {
@@ -12,4 +13,18 @@ export default function PreviewFallback() {
       </span>
     </div>
   );
+}
+
+export class PreviewBoundary extends Component<
+  { children: ReactNode; fallback?: ReactNode },
+  { hasError: boolean }
+> {
+  state = { hasError: false };
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+  render() {
+    if (this.state.hasError) return this.props.fallback ?? <PreviewFallback />;
+    return this.props.children;
+  }
 }

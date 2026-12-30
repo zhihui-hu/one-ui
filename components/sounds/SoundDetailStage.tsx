@@ -10,7 +10,7 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-react";
-import { CatalogStage } from "@/components/catalog/CatalogStage";
+import { CatalogStage, TOOL_BTN } from "@/components/catalog/CatalogStage";
 import CatalogCodeAccordion from "@/components/catalog/CatalogCodeAccordion";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import InstallCommand from "@/components/Description/InstallCommand";
@@ -40,9 +40,6 @@ const CONTROLS = [
   ["pitch", "Pitch", "音高", 0.5, 2],
   ["echo", "Echo", "回声", 0, 1],
 ] as const;
-
-const TOOL_BTN =
-  "grid size-9 cursor-pointer place-items-center rounded-full border border-black/[0.07] bg-white/88 text-foreground shadow-xs backdrop-blur-xl transition-transform hover:scale-95 active:scale-90 dark:border-white/[0.1] dark:bg-[#1e1e21]/90";
 
 const STORAGE_KEY = "one-ui:saved-sounds";
 const savedListeners = new Set<() => void>();

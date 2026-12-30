@@ -2,19 +2,20 @@
 
 import * as React from "react";
 import { CheckIcon, ChevronDownIcon } from "lucide-react";
+import {
+  useAnchoredOverlay,
+  type AnchoredOverlay,
+  type OverlayProps,
+} from "@/lib/use-overlay";
 import { cn } from "@/lib/utils";
 
-type SelectContextValue = {
-  open: boolean;
-  present: boolean;
-  setOpen: (open: boolean) => void;
+type SelectContextValue = AnchoredOverlay & {
   value?: string;
   onValueChange: (value: string, label?: string) => void;
   registerLabel: (value: string, label: string) => void;
   selectedLabel?: string;
   listboxId: string;
   triggerRef: React.RefObject<HTMLButtonElement | null>;
-  contentRef: React.RefObject<HTMLDivElement | null>;
   disabled?: boolean;
 };
 
@@ -26,55 +27,38 @@ function useSelect() {
   return ctx;
 }
 
-type SelectProps = {
+type SelectProps = OverlayProps & {
   value?: string;
   defaultValue?: string;
   onValueChange?: (value: string) => void;
-  open?: boolean;
-  defaultOpen?: boolean;
-  onOpenChange?: (open: boolean) => void;
   disabled?: boolean;
-  children: React.ReactNode;
 };
 
 function Select({
   value: controlledValue,
   defaultValue,
   onValueChange,
-  open: controlledOpen,
-  defaultOpen = false,
-  onOpenChange,
   disabled,
   children,
+  ...props
 }: SelectProps) {
   const [uncontrolledValue, setUncontrolledValue] =
     React.useState(defaultValue);
-  const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen);
   const [labelMap, setLabelMap] = React.useState<Record<string, string>>({});
   const triggerRef = React.useRef<HTMLButtonElement>(null);
-  const contentRef = React.useRef<HTMLDivElement>(null);
+  const overlay = useAnchoredOverlay(props, triggerRef);
+  const { setOpen: setOverlayOpen } = overlay;
   const listboxId = React.useId();
 
   const isValueControlled = controlledValue !== undefined;
   const value = isValueControlled ? controlledValue : uncontrolledValue;
-  const isOpenControlled = controlledOpen !== undefined;
-  const open = isOpenControlled ? controlledOpen : uncontrolledOpen;
-  const [present, setPresent] = React.useState(open);
-  if (open && !present) setPresent(true);
-
-  React.useEffect(() => {
-    if (open) return;
-    const id = setTimeout(() => setPresent(false), 160);
-    return () => clearTimeout(id);
-  }, [open]);
 
   const setOpen = React.useCallback(
     (next: boolean) => {
       if (disabled && next) return;
-      if (!isOpenControlled) setUncontrolledOpen(next);
-      onOpenChange?.(next);
+      setOverlayOpen(next);
     },
-    [disabled, isOpenControlled, onOpenChange],
+    [disabled, setOverlayOpen],
   );
 
   const registerLabel = React.useCallback((val: string, label: string) => {
@@ -92,39 +76,13 @@ function Select({
     [isValueControlled, onValueChange, registerLabel, setOpen],
   );
 
-  React.useEffect(() => {
-    if (!open) return;
-    const onPointerDown = (e: MouseEvent) => {
-      const target = e.target as Node;
-      if (
-        !triggerRef.current?.contains(target) &&
-        !contentRef.current?.contains(target)
-      ) {
-        setOpen(false);
-      }
-    };
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setOpen(false);
-        triggerRef.current?.focus();
-      }
-    };
-    document.addEventListener("mousedown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("mousedown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [open, setOpen]);
-
   const resolvedLabel =
     value !== undefined ? (labelMap[value] ?? value) : undefined;
 
   return (
     <SelectContext.Provider
       value={{
-        open,
-        present,
+        ...overlay,
         setOpen,
         value,
         onValueChange: handleValueChange,
@@ -132,7 +90,6 @@ function Select({
         selectedLabel: resolvedLabel,
         listboxId,
         triggerRef,
-        contentRef,
         disabled,
       }}
     >
@@ -233,13 +190,13 @@ function SelectContent({
 }: React.ComponentProps<"div"> & {
   align?: "start" | "center" | "end";
 }) {
-  const { open, present, listboxId, contentRef } = useSelect();
+  const { open, present, listboxId, rootRef } = useSelect();
 
   if (!present) return null;
 
   return (
     <div
-      ref={contentRef}
+      ref={rootRef}
       id={listboxId}
       role="listbox"
       data-slot="select-content"

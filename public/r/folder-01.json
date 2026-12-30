@@ -9,9 +9,14 @@
   "files": [
     {
       "path": "components/blocks/examples/folder-01.tsx",
-      "content": "\"use client\";\n\nimport { useRef } from \"react\";\nimport FolderComponent from \"@/components/ui/folder-component\";\nimport ColorSwatches from \"@/components/preview/ColorSwatches\";\nimport { usePreviewControl } from \"@/components/preview/PreviewControls\";\nimport { useIsMobile } from \"@/lib/use-media-query\";\n\nexport default function FolderComponentPage() {\n  const [color] = usePreviewControl(\"color\", \"black\");\n  const isMobile = useIsMobile();\n  const previewRef = useRef<HTMLDivElement>(null);\n\n  return (\n    <div\n      ref={previewRef}\n      className=\"relative flex h-full items-center justify-center\"\n    >\n      <FolderComponent\n        color={color as \"black\" | \"white\" | \"blue\"}\n        size={isMobile ? \"sm\" : \"md\"}\n      />\n\n      <ColorSwatches\n        draggable\n        constraintsRef={previewRef}\n        className=\"absolute bottom-4 inset-x-0 mx-auto w-fit rounded-2xl bg-muted px-4 py-2.5 shadow-xl backdrop-blur\"\n      />\n    </div>\n  );\n}\n",
+      "content": "\"use client\";\n\nimport FolderComponent from \"@/components/ui/folder-component\";\nimport { useIsMobile } from \"@/lib/use-media-query\";\n\nexport default function FolderComponentPage() {\n  const isMobile = useIsMobile();\n\n  return <FolderComponent size={isMobile ? \"sm\" : \"md\"} />;\n}\n",
       "type": "registry:component",
       "target": "@components/blocks/folder-01.tsx"
+    },
+    {
+      "path": "lib/use-media-query.ts",
+      "content": "\"use client\";\n\nimport { useCallback, useSyncExternalStore } from \"react\";\n\nconst MOBILE_QUERY = \"(max-width: 767px)\";\n\nconst lists = new Map<string, MediaQueryList>();\n\nfunction mediaQueryList(query: string) {\n  let list = lists.get(query);\n  if (!list) {\n    list = window.matchMedia(query);\n    lists.set(query, list);\n  }\n  return list;\n}\n\nexport function useIsMobile() {\n  return useMediaQuery(MOBILE_QUERY);\n}\n\nexport function useMediaQuery(query: string) {\n  const subscribe = useCallback(\n    (onStoreChange: () => void) => {\n      const list = mediaQueryList(query);\n      list.addEventListener(\"change\", onStoreChange);\n      return () => list.removeEventListener(\"change\", onStoreChange);\n    },\n    [query],\n  );\n\n  return useSyncExternalStore(\n    subscribe,\n    () => mediaQueryList(query).matches,\n    () => false,\n  );\n}\n",
+      "type": "registry:lib"
     }
   ],
   "type": "registry:block"

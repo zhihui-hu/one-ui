@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import BlocksGallery from "@/components/blocks/BlocksGallery";
+import BlockDetailStage from "@/components/blocks/BlockDetailStage";
 import { BLOCKS } from "@/lib/blocks";
 import { OG_LOCALE, localizePath } from "@/lib/i18n/config";
 import { localeAlternates } from "@/lib/i18n/metadata";
@@ -45,5 +45,5 @@ export async function generateMetadata({ params }: BlockPageProps): Promise<Meta
 
 export default async function BlockPage({ params }: BlockPageProps) {
   const block = await resolveBlock(params);
-  return <BlocksGallery key={block.id} block={block} />;
+  return <BlockDetailStage key={block.id} block={block} />;
 }

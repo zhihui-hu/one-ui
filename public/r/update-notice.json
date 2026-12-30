@@ -8,7 +8,7 @@
   ],
   "registryDependencies": [
     "utils",
-    "spinner"
+    "https://ui.huzhihui.com/r/spinner.json"
   ],
   "files": [
     {

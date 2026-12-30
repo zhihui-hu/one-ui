@@ -16,6 +16,10 @@
 // COPY THIS FILE VERBATIM. Do not rewrite or "simplify" the shader: the look comes
 // from the exact constants below. MIT — https://github.com/bilalgursen/liquid-glass
 
+import { clamp, glassContext, glassDpr, HANDED_ON, isLowPowerGlass, lerp, LIGHT, stepSpring, type Spring } from './glass-core'
+
+export { clamp, glassDpr, HANDED_ON, isLowPowerGlass, isSoftwareWebGL, lerp, LIGHT, SPRINGS, stepSpring, type Spring } from './glass-core'
+
 export type Rgb = [number, number, number]
 export type Rgba = [number, number, number, number]
 
@@ -386,35 +390,6 @@ export type GlassEngine = {
   resolveColor: (css: string) => Rgba
 }
 
-/** Damped spring. `omega` = speed (rad/s), `zeta` = damping ratio (< 1 bounces). Returns true while moving. */
-export type Spring = { x: number; v: number }
-export function stepSpring(s: Spring, target: number, { omega, zeta }: { omega: number; zeta: number }, dt: number) {
-  const d = s.x - target
-  if (zeta > 0.9995) {
-    const b = s.v + omega * d
-    const e = Math.exp(-omega * dt)
-    s.x = target + (d + b * dt) * e
-    s.v = (s.v - omega * b * dt) * e
-  } else {
-    const wd = omega * Math.sqrt(1 - zeta * zeta)
-    const b = (s.v + zeta * omega * d) / wd
-    const e = Math.exp(-zeta * omega * dt)
-    const cos = Math.cos(wd * dt)
-    const sin = Math.sin(wd * dt)
-    const x = (d * cos + b * sin) * e
-    s.x = target + x
-    s.v = e * wd * (b * cos - d * sin) - zeta * omega * x
-  }
-  // Thresholds scale with the target so pixel springs do not idle on an invisible tail.
-  const scale = Math.max(1, Math.abs(target))
-  const settled = Math.abs(s.x - target) < 5e-4 * scale && Math.abs(s.v) < 0.005 * scale
-  if (settled) {
-    s.x = target
-    s.v = 0
-  }
-  return !settled
-}
-
 /**
  * The light of a press. The rule, kept here and applied by the engine:
  *
@@ -560,54 +535,6 @@ export const MORPH_GLOW: typeof GLOW = { ...GLOW, stack: 3.5, hold: 0.5 }
 export const MORPH_GLOW_SMALL: typeof GLOW = { ...GLOW_SMALL, stack: MORPH_GLOW.stack, hold: MORPH_GLOW.hold }
 
 /**
- * LIGHT, the light every glass takes under a press and the only one a surface takes (the rule is
- * above GLOW): glass lit from within, beginning where the press landed. A press (any
- * pointer, or Space / Enter on the focused control) brings it up, and it stays at that point of
- * the glass for as long as the press is held, wherever the pointer goes; let go, it sinks back.
- * It follows nothing, and a pointer that only rests on the glass lights nothing. It is white laid over the
- * glass: strongest at that point, falling off evenly to nothing at its radius, and it never
- * leaves the glass. Every glass takes it: the kit's controls, and a surface that opens
- * (GlassPopup), on top of its own light (GLOW). A lens that says `pointerLight: false` does not,
- * and `on: false` turns it off everywhere. The light and its numbers are those of Glass HQ's liquid-glass 0.0.2 (MIT,
- * https://github.com/Glass-HQ/liquid-glass). Read on every frame: do not tune them casually.
- */
-export const LIGHT = {
-  on: true,
-  /** How white the glass is under the pointer at full light (0–1): on a light page, and on a dark one. */
-  strength: 0.3,
-  strengthDark: 0.16,
-  /** How much of the full light a press brings. */
-  press: 1,
-  /** The light's radius: `size ×` the glass's longer side, between `sizeMin` and `sizeMax` px. */
-  size: 0.9,
-  sizeMin: 36,
-  sizeMax: 180,
-  /** A press comes up in about `rise` seconds, overshooting a little (`riseBounce`: 0 = none), and sinks back in `fade` seconds, without bounce. */
-  rise: 0.24,
-  riseBounce: 0.2,
-  fade: 0.42,
-}
-
-/** Every spring the kit uses. Hover width/height bounce out of phase: the glass wobbles like a drop. */
-export const SPRINGS = {
-  press: { omega: 16, zeta: 0.6 },
-  hoverX: { omega: 17, zeta: 0.42 },
-  hoverY: { omega: 12, zeta: 0.34 },
-  /** A droplet separating from the body: slow, one small overshoot. */
-  dropletOut: { omega: 5, zeta: 0.72 },
-  /** The droplet melting back in (pointer leaves or presses). */
-  dropletIn: { omega: 13, zeta: 0.7 },
-  /** A row of droplets budding off (BUD): the body pulling back, a droplet on its way out, and all of it going back in. */
-  budBody: { omega: 9, zeta: 0.6 },
-  budOut: { omega: 10.8, zeta: 0.75 },
-  budIn: { omega: 31.46, zeta: 1 },
-  /** A lens sliding to the newly selected option. */
-  slide: { omega: 14, zeta: 0.75 },
-  /** A dragged lens following the finger. */
-  drag: { omega: 40, zeta: 0.999 },
-} as const
-
-/**
  * Glass that a held pointer pulls after itself: press it, drag away, and it follows a little way
  * through a rubber band, stretches along the pull and thins across it, then swings back like gel
  * when let go. It is for buttons: the engine does it for glass whose view says `pull: true`
@@ -727,13 +654,6 @@ export const BUD = {
   /** The bridge between a droplet and what it buds from: its softness at most, × the glass's height at rest. */
   softness: 0.26,
 }
-
-/**
- * Presses the kit sends itself: GlassPopup keeps a press that would open its surface and hands it
- * on when it is let go. Such a press is no pointer holding the glass: nothing is pulled or lit by
- * it, and no release follows it. Whoever dispatches one adds it here first.
- */
-export const HANDED_ON = new WeakSet<Event>()
 
 /**
  * The kit's two tempos. `default`: every motion at the time it was made with. `quick`: the same
@@ -990,8 +910,6 @@ export const MENU = {
   frostTo: 0.3,
 }
 
-export const lerp =(a: number, b: number, t: number) => a + (b - a) * t
-export const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v))
 export const smooth = (a: number, b: number, v: number) => {
   const t = clamp((v - a) / (b - a))
   return t * t * (3 - 2 * t)
@@ -2140,54 +2058,10 @@ void main() {
 }
 `
 
-const SOFTWARE_GPU = /swiftshader|llvmpipe|software|basic render|mesa offscreen/i
-const INTEGRATED_LOW_GPU = /intel.*(?:hd|uhd|gma)|mali-t|mali-g5|adreno\s*[345]\d\d/i
-
-let cachedLowPower: boolean | null = null
-
-function detectRenderer(gl: WebGL2RenderingContext): string {
-  try {
-    const ext = gl.getExtension('WEBGL_debug_renderer_info')
-    const raw = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)
-    return typeof raw === 'string' ? raw : ''
-  } catch {
-    return ''
-  }
-}
-
-export function isSoftwareWebGL(gl: WebGL2RenderingContext): boolean {
-  return SOFTWARE_GPU.test(detectRenderer(gl))
-}
-
-export function isLowPowerGlass(gl?: WebGL2RenderingContext | null): boolean {
-  if (cachedLowPower !== null) return cachedLowPower
-  if (typeof navigator === 'undefined') return false
-  const cores = navigator.hardwareConcurrency || 8
-  const mem = (navigator as { deviceMemory?: number }).deviceMemory ?? 8
-  const saveData = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData === true
-  const gpu = gl ? detectRenderer(gl) : ''
-  const low = cores <= 4 || mem <= 4 || saveData || INTEGRATED_LOW_GPU.test(gpu)
-  if (gl) cachedLowPower = low
-  return low
-}
-
-export function glassDpr(gl?: WebGL2RenderingContext | null): number {
-  const raw = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1
-  return Math.min(raw, isLowPowerGlass(gl) ? 1 : 1.5)
-}
-
 function createEngine(): GlassEngine | null {
   const glCanvas = document.createElement('canvas')
-  const gl = glCanvas.getContext('webgl2', {
-    alpha: true,
-    premultipliedAlpha: true,
-    antialias: false,
-    depth: false,
-    stencil: false,
-    powerPreference: 'low-power',
-    failIfMajorPerformanceCaveat: true,
-  })
-  if (!gl || isSoftwareWebGL(gl)) return null
+  const gl = glassContext(glCanvas)
+  if (!gl) return null
   const lowPower = isLowPowerGlass(gl)
   const compile = (type: number, src: string) => {
     const s = gl.createShader(type)
@@ -2304,7 +2178,7 @@ function createEngine(): GlassEngine | null {
   // painter first asks for one.
   type Layer = ReturnType<typeof layer>
   type Layers = { back: Layer; front: Layer | null; used: number }
-  const LAYER_SIZES = 12
+  const LAYER_SIZES = lowPower ? 4 : 12
   const layersOf = new Map<string, Layers>()
   let layerUse = 0
   const sized = (w: number, h: number) => {
@@ -2312,6 +2186,9 @@ function createEngine(): GlassEngine | null {
     l.canvas.width = w
     l.canvas.height = h
     return l
+  }
+  const dropLayers = (entry: Layers) => {
+    for (const layer of [entry.back, entry.front]) if (layer) layer.canvas.width = layer.canvas.height = 0
   }
   const layersFor = (w: number, h: number, fw: number, fh: number) => {
     const key = `${w}x${h}|${fw}x${fh}`
@@ -2323,7 +2200,7 @@ function createEngine(): GlassEngine | null {
         let least = Infinity
         for (const [k, o] of layersOf) if (o.used < least) [oldest, least] = [k, o.used]
         const gone = layersOf.get(oldest)
-        for (const o of gone ? [gone.back, gone.front] : []) if (o) o.canvas.width = o.canvas.height = 0
+        if (gone) dropLayers(gone)
         layersOf.delete(oldest)
       }
       layersOf.set(key, (l = { back: sized(w, h), front: null, used: 0 }))
@@ -3182,12 +3059,13 @@ function createEngine(): GlassEngine | null {
   const draw = (v: GlassView, refresh: boolean, repaint: boolean, read?: GlassLens | null, kept = false, lightOnly = false) => {
     const m = read !== undefined ? read : v.lens(refresh)
     let on = shown.get(v)
-    if (!on) shown.set(v, (on = { sent: [], box: '' }))
     if (!m || m.width < 2 || m.height < 2) {
-      v.ctx.clearRect(0, 0, v.canvas.width, v.canvas.height)
-      on.sent.length = 0
+      if (!on || on.sent.length) v.ctx.clearRect(0, 0, v.canvas.width, v.canvas.height)
+      if (on) on.sent.length = 0
+      else shown.set(v, { sent: [], box: '' })
       return
     }
+    if (!on) shown.set(v, (on = { sent: [], box: '' }))
     // The canvas's box is written only when it changes.
     const box = `${m.left}|${m.top}|${m.width}|${m.height}`
     if (box !== on.box) {
@@ -3559,10 +3437,8 @@ function createEngine(): GlassEngine | null {
     if (fresh && on.sent.length === sent.length && sent.every((value, i) => value === on.sent[i])) return
     on.sent = sent.slice()
     // The shared GL canvas only grows; each view is drawn into its bottom-left corner.
-    if (glCanvas.width < devW || glCanvas.height < devH) {
-      glCanvas.width = Math.max(glCanvas.width, devW)
-      glCanvas.height = Math.max(glCanvas.height, devH)
-    }
+    if (glCanvas.width < devW) glCanvas.width = devW
+    if (glCanvas.height < devH) glCanvas.height = devH
     gl.viewport(0, 0, devW, devH)
     // What lies beneath, what rides on top and what surrounds the glass: the pictures taken on
     // this frame are uploaded, the others are the ones this view already has.
@@ -3784,11 +3660,17 @@ function createEngine(): GlassEngine | null {
     if (turning.size || waiting) wake()
   }
   const wake = () => {
-    if (!raf && !dead && !document.hidden) raf = requestAnimationFrame(frame)
+    if (!raf && !dead && !document.hidden && (views.size || drivers.size)) raf = requestAnimationFrame(frame)
   }
+  const listeners = new AbortController()
+  const { signal } = listeners
+  const capture = { capture: true, passive: true, signal }
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && !dead) wake()
-  })
+    if (document.hidden) {
+      cancelAnimationFrame(raf)
+      raf = last = 0
+    } else wake()
+  }, { signal })
   const invalidateAll = () => {
     for (const v of views) v.dirty = true
     wake()
@@ -3843,9 +3725,20 @@ function createEngine(): GlassEngine | null {
       scrolling.at = e.timeStamp
       if (!scrolling.timer) scrolling.timer = window.setTimeout(rested, AROUND_REST)
     },
-    { passive: true, capture: true },
+    capture,
   )
 
+  const cursorChanged = () => {
+    if (lowPower || reduced.matches) return
+    pointer.moved = true
+    if (raf) return
+    for (const v of views) {
+      if (v.visible && shown.get(v)?.sent.length) {
+        wake()
+        return
+      }
+    }
+  }
   window.addEventListener(
     'pointermove',
     (e) => {
@@ -3853,16 +3746,14 @@ function createEngine(): GlassEngine | null {
       pointer.x = e.clientX
       pointer.y = e.clientY
       pointer.active = true
-      pointer.moved = true
-      wake()
+      cursorChanged()
     },
-    { passive: true },
+    { passive: true, signal },
   )
   document.documentElement.addEventListener('pointerleave', () => {
     pointer.active = false
-    pointer.moved = true
-    wake()
-  })
+    cursorChanged()
+  }, { signal })
   // Pull (PULL): a press holds the innermost glass under it that asks to be pulled, and it is
   // followed over the whole window until it lets go.
   window.addEventListener(
@@ -3893,7 +3784,7 @@ function createEngine(): GlassEngine | null {
       held.held = true
       wake()
     },
-    { passive: true, capture: true },
+    capture,
   )
   window.addEventListener(
     'pointermove',
@@ -3905,7 +3796,7 @@ function createEngine(): GlassEngine | null {
         wake()
       }
     },
-    { passive: true, capture: true },
+    capture,
   )
   const unhold = (e: PointerEvent) => {
     for (const [v, p] of pulls) {
@@ -3914,8 +3805,8 @@ function createEngine(): GlassEngine | null {
       wake()
     }
   }
-  window.addEventListener('pointerup', unhold, { passive: true, capture: true })
-  window.addEventListener('pointercancel', unhold, { passive: true, capture: true })
+  window.addEventListener('pointerup', unhold, capture)
+  window.addEventListener('pointercancel', unhold, capture)
   // Pointer light (LIGHT): where the lighting pointer is, what it is over and whether it is held.
   // Which glass that lights is decided when each glass is drawn, so every change asks for a frame.
   const lightMoved = () => {
@@ -3932,7 +3823,7 @@ function createEngine(): GlassEngine | null {
       beam.over = e.target
       lightMoved()
     },
-    { passive: true, capture: true },
+    capture,
   )
   window.addEventListener(
     'pointerdown',
@@ -3944,16 +3835,17 @@ function createEngine(): GlassEngine | null {
       beam.id = e.pointerId
       lightMoved()
     },
-    { passive: true, capture: true },
+    capture,
   )
   const lift = (e: PointerEvent) => {
     if (e.pointerId !== beam.id) return
     beam.id = -1
+    beam.over = null
     for (const s of lights.values()) s.press = false
     lightMoved()
   }
-  window.addEventListener('pointerup', lift, { passive: true, capture: true })
-  window.addEventListener('pointercancel', lift, { passive: true, capture: true })
+  window.addEventListener('pointerup', lift, capture)
+  window.addEventListener('pointercancel', lift, capture)
   // A button's flash (GLOW): a press lights the innermost button under it where it lands, and
   // holds it until that pointer lets go; Space or Enter lights the focused button's centre.
   window.addEventListener(
@@ -3978,7 +3870,7 @@ function createEngine(): GlassEngine | null {
       const f = hit && flash(hit, e.clientX, e.clientY, hit.button === true || hit.flash ? undefined : (chosen ?? undefined))
       if (f) f.by = e.pointerId
     },
-    { passive: true, capture: true },
+    capture,
   )
   const unflash = (e: PointerEvent) => {
     for (const f of flashes.values()) {
@@ -3987,8 +3879,8 @@ function createEngine(): GlassEngine | null {
       wake()
     }
   }
-  window.addEventListener('pointerup', unflash, { passive: true, capture: true })
-  window.addEventListener('pointercancel', unflash, { passive: true, capture: true })
+  window.addEventListener('pointerup', unflash, capture)
+  window.addEventListener('pointercancel', unflash, capture)
   const flashKey = (e: KeyboardEvent) => {
     if (e.key !== ' ' && e.key !== 'Enter') return
     const down = e.type === 'keydown'
@@ -4023,15 +3915,15 @@ function createEngine(): GlassEngine | null {
     }
     wake()
   }
-  window.addEventListener('keydown', flashKey, true)
-  window.addEventListener('keyup', flashKey, true)
+  window.addEventListener('keydown', flashKey, { capture: true, signal })
+  window.addEventListener('keyup', flashKey, { capture: true, signal })
   window.addEventListener(
     'focusout',
     () => {
       for (const f of flashes.values()) f.key = false
       wake()
     },
-    true,
+    { capture: true, signal },
   )
   // Space or Enter on the focused control lights the middle of its glass while the key is down.
   const key = (e: KeyboardEvent) => {
@@ -4049,27 +3941,34 @@ function createEngine(): GlassEngine | null {
     }
     wake()
   }
-  window.addEventListener('keydown', key, true)
-  window.addEventListener('keyup', key, true)
+  window.addEventListener('keydown', key, { capture: true, signal })
+  window.addEventListener('keyup', key, { capture: true, signal })
   window.addEventListener(
     'focusout',
     () => {
       for (const s of lights.values()) s.key = false
       wake()
     },
-    true,
+    { capture: true, signal },
   )
   // Theme switches (class="dark", data-theme, color-scheme) re-read every colour.
-  new MutationObserver(invalidateAll).observe(document.documentElement, {
+  const themeObserver = new MutationObserver(invalidateAll)
+  themeObserver.observe(document.documentElement, {
     attributes: true,
     attributeFilter: ['class', 'data-theme', 'style'],
   })
-  new MutationObserver(invalidateAll).observe(document.body, { attributes: true, attributeFilter: ['data-theme'], subtree: true })
-  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', invalidateAll)
+  themeObserver.observe(document.body, { attributes: true, attributeFilter: ['data-theme'], subtree: true })
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', invalidateAll, { signal })
+  reduced.addEventListener('change', invalidateAll, { signal })
   // A radial bend scales with the viewport.
-  window.addEventListener('resize', invalidateAll, { passive: true })
+  window.addEventListener('resize', invalidateAll, { passive: true, signal })
   glCanvas.addEventListener('webglcontextlost', () => {
     dead = true
+    listeners.abort()
+    themeObserver.disconnect()
+    cancelAnimationFrame(raf)
+    clearTimeout(scrolling.timer)
+    for (const reflection of mirrored.values()) clearTimeout(reflection.timer)
     for (const v of views) {
       v.lost()
       v.ctx.clearRect(0, 0, v.canvas.width, v.canvas.height)
@@ -4086,6 +3985,27 @@ function createEngine(): GlassEngine | null {
     engine = undefined
   })
 
+  const releaseIdleBuffers = () => {
+    if (views.size || dead) return
+    layersOf.forEach(dropLayers)
+    layersOf.clear()
+    for (const canvas of [strip.canvas, around.canvas, glance]) canvas.width = canvas.height = 0
+    glCanvas.width = glCanvas.height = 1
+    if (mixer) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, mixer.fbo)
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, null, 0)
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null)
+    }
+    if (frostPic.tex) {
+      gl.deleteTexture(frostPic.tex)
+      gl.deleteFramebuffer(frostPic.fbo)
+      frostPic.tex = frostPic.fbo = null
+      frostPic.w = frostPic.h = 0
+      gl.activeTexture(gl.TEXTURE3)
+      gl.bindTexture(gl.TEXTURE_2D, blank.front)
+    }
+  }
+
   return {
     prepare,
     add: (v) => {
@@ -4095,6 +4015,9 @@ function createEngine(): GlassEngine | null {
     },
     remove: (v) => {
       views.delete(v)
+      shown.delete(v)
+      scrolling.beside.delete(v)
+      if (!views.size) queueMicrotask(releaseIdleBuffers)
       lights.delete(v)
       flashes.delete(v)
       // The glass that melted into it lets go.

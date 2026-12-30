@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useReducedMotion } from "motion/react";
+import { observeVisibility } from "@/lib/observe-visibility";
 import { cn } from "@/lib/utils";
 
 type DotPoint = {
@@ -77,19 +78,22 @@ export function DotField({
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     const dots = createDots();
+    const projected = dots.map(() => ({ x: 0, y: 0, z: 0, size: 0, alpha: 0 }));
+    const cosX = Math.cos(0.42);
+    const sinX = Math.sin(0.42);
     let morph = shapeRef.current === "sphere" ? 1 : 0;
     let bloom = reduced ? 1 : 0.35;
     let angle = 0.55;
     let frame = 0;
     let lastFrame = 0;
-    let visible = true;
+    let visible = false;
     let width = 0;
     let height = 0;
     let dpr = 1;
 
     const render = (time: number) => {
       frame = 0;
-      if (!visible || document.hidden || !width || !height) return;
+      if (!visible || !width || !height) return;
       const dt = lastFrame ? Math.min(40, time - lastFrame) / (1000 / 60) : 1;
       lastFrame = time;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -100,11 +104,11 @@ export function DotField({
       if (!reduced) angle += 0.008 * dt;
       const cosY = Math.cos(angle);
       const sinY = Math.sin(angle);
-      const cosX = Math.cos(0.42);
-      const sinX = Math.sin(0.42);
+      const fit = Math.min(width / 210, height / 200, 1);
       ctx.fillStyle = getComputedStyle(canvas).color;
 
-      const projected = dots.map((dot) => {
+      for (let i = 0; i < dots.length; i++) {
+        const dot = dots[i];
         const px = (dot.cx + (dot.sx - dot.cx) * morph) * bloom;
         const py = (dot.cy + (dot.sy - dot.cy) * morph) * bloom;
         const pz = (dot.cz + (dot.sz - dot.cz) * morph) * bloom;
@@ -114,7 +118,7 @@ export function DotField({
         const ry = py * cosX - rz1 * sinX;
         const rz = py * sinX + rz1 * cosX;
 
-        const perspective = (260 / (260 - rz)) * Math.min(width / 210, height / 200, 1);
+        const perspective = (260 / (260 - rz)) * fit;
         const tx = width / 2 + rx * perspective;
         const ty = height / 2 + ry * perspective;
 
@@ -134,14 +138,13 @@ export function DotField({
         dot.x += dot.vx;
         dot.y += dot.vy;
 
-        return {
-          x: tx + dot.x,
-          y: ty + dot.y,
-          z: rz,
-          size: Math.max(1.6, 2.7 * perspective),
-          alpha: Math.min(0.95, Math.max(0.18, (rz + 95) / 170)),
-        };
-      });
+        const point = projected[i];
+        point.x = tx + dot.x;
+        point.y = ty + dot.y;
+        point.z = rz;
+        point.size = Math.max(1.6, 2.7 * perspective);
+        point.alpha = Math.min(0.95, Math.max(0.18, (rz + 95) / 170));
+      }
 
       projected.sort((a, b) => a.z - b.z);
       for (const p of projected) {
@@ -157,35 +160,33 @@ export function DotField({
     const refresh = () => {
       cancelAnimationFrame(frame);
       lastFrame = 0;
-      if (visible && !document.hidden) frame = requestAnimationFrame(render);
+      if (visible) frame = requestAnimationFrame(render);
     };
     const resize = () => {
       width = canvas.clientWidth;
       height = canvas.clientHeight;
       dpr = Math.min(2, window.devicePixelRatio || 1);
-      canvas.width = Math.round(width * dpr);
-      canvas.height = Math.round(height * dpr);
+      const w = Math.round(width * dpr);
+      const h = Math.round(height * dpr);
+      if (canvas.width !== w) canvas.width = w;
+      if (canvas.height !== h) canvas.height = h;
       refresh();
     };
     const observer = new ResizeObserver(resize);
     observer.observe(canvas);
-    const visibility = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
+    const disconnect = observeVisibility(canvas, (inView) => {
+      visible = inView;
       refresh();
     });
-    visibility.observe(canvas);
     const theme = new MutationObserver(refresh);
     if (reduced) theme.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "data-theme"] });
-    document.addEventListener("visibilitychange", refresh);
     redraw.current = refresh;
     resize();
     return () => {
       redraw.current = () => {};
       observer.disconnect();
-      visibility.disconnect();
+      disconnect();
       theme.disconnect();
-      document.removeEventListener("visibilitychange", refresh);
-      cancelAnimationFrame(frame);
     };
   }, [reduced]);
 

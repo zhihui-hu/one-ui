@@ -12,7 +12,7 @@ import {
   RotateCcw,
   RotateCw,
 } from "lucide-react";
-import { CatalogStage } from "@/components/catalog/CatalogStage";
+import { CatalogStage, TOOL_BTN } from "@/components/catalog/CatalogStage";
 import CatalogCodeAccordion from "@/components/catalog/CatalogCodeAccordion";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import { GlassSlider } from "@/components/ui/glass-slider";
@@ -44,9 +44,6 @@ import {
   loadIconScenario,
   type UnifiedIconItem,
 } from "./scenarios";
-
-const TOOL_BTN =
-  "grid size-9 cursor-pointer place-items-center rounded-full border border-black/[0.07] bg-white/88 text-foreground shadow-xs backdrop-blur-xl transition-transform hover:scale-95 active:scale-90 dark:border-white/[0.1] dark:bg-[#1e1e21]/90";
 
 const SIZE_PRESETS = [16, 20, 24, 32, 48] as const;
 

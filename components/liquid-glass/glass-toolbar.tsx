@@ -3,7 +3,6 @@
 import {
   createContext,
   useContext,
-  useMemo,
   useState,
   type ButtonHTMLAttributes,
   type CSSProperties,
@@ -13,7 +12,7 @@ import {
 import { AnimatePresence, motion, useReducedMotion, type HTMLMotionProps } from "motion/react";
 
 import { cn } from "@/lib/utils";
-import { GlassLayer, type GlassMaterial, type GlassOptics } from "./glass-layer";
+import { GlassLayer, usePanelOptics, type GlassMaterial, type GlassOptics } from "./glass-layer";
 
 type ToolbarSize = "sm" | "md" | "lg";
 type ToolbarOrientation = "horizontal" | "vertical";
@@ -27,27 +26,6 @@ const GlassToolbarContext = createContext<GlassToolbarContextValue>({
   size: "md",
   orientation: "horizontal",
 });
-
-const TOOLBAR_OPTICS: GlassOptics = {
-  bendMode: "radial",
-  borderColor: "#000000",
-  borderAlpha: 0,
-  borderWidth: 0.95,
-  outlineColor: "#000000",
-  outlineAlpha: 0,
-  outlineWidth: 0.1,
-  frostMix: 1,
-  frostEdge: 1,
-  saturation: 1.5,
-  refraction: 1,
-  bendDepth: 0.7,
-  bendCurve: 12,
-  dispersion: 0,
-  magnify: 0,
-  light: 0,
-  cursorLight: false,
-  shadow: 0,
-};
 
 const SHADOW = "0 12px 30px rgba(0, 0, 0, 0.1), 0 4px 12px rgba(0, 0, 0, 0.06)";
 const DARK = {
@@ -107,22 +85,7 @@ export function GlassToolbar({
     "--glass-toolbar-blur": `${Math.max(0, blur)}px`,
   } as CSSProperties;
 
-  const glass = useMemo<GlassOptics>(
-    () => ({
-      ...TOOLBAR_OPTICS,
-      ...optics,
-      dark: {
-        tintColor: DARK.tintColor,
-        tint: tint ?? DARK.tint,
-        borderColor: optics?.borderColor ?? DARK.borderColor,
-        borderAlpha: optics?.borderAlpha ?? DARK.borderAlpha,
-        outlineColor: optics?.outlineColor ?? DARK.outlineColor,
-        outlineAlpha: optics?.outlineAlpha ?? DARK.outlineAlpha,
-        ...optics?.dark,
-      },
-    }),
-    [optics, tint],
-  );
+  const glass = usePanelOptics(DARK, tint, optics);
 
   return (
     <GlassToolbarContext.Provider value={{ size, orientation }}>

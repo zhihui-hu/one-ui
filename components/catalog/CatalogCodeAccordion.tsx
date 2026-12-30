@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   Check,
@@ -15,7 +15,7 @@ import { LOGOS } from "@/components/logos";
 import CodeBlock from "@/components/ui/code-block";
 import { GlassTabs, type GlassTabOption } from "@/components/ui/glass-tab-bar";
 import {
-  fetchSource,
+  useRegistrySource,
   type SourceEntry,
 } from "@/components/Description/fetchSource";
 import { useI18n } from "@/components/i18n/I18nProvider";
@@ -190,7 +190,7 @@ export default function CatalogCodeAccordion({
   name,
   description,
   registry,
-  initialSource,
+  sourceState,
   usage,
   props: componentProps,
   inlineCode,
@@ -201,7 +201,7 @@ export default function CatalogCodeAccordion({
   name?: string;
   description?: string;
   registry?: string;
-  initialSource?: SourceEntry | null;
+  sourceState?: ReturnType<typeof useRegistrySource>;
   usage?: string;
   props?: readonly Pick<ComponentProp, "name" | "type" | "description">[];
   inlineCode?: string;
@@ -215,35 +215,10 @@ export default function CatalogCodeAccordion({
   const [openSection, setOpenSection] = useState<SectionId | null>(
     defaultSection,
   );
-  const [source, setSource] = useState<SourceEntry | null>(
-    initialSource ?? null,
-  );
-  const [failed, setFailed] = useState(false);
+  const localSource = useRegistrySource(sourceState ? undefined : registry);
+  const { source, failed, retry } = sourceState ?? localSource;
   const [selectedFileIndex, setSelectedFileIndex] = useState(0);
-
-  useEffect(() => {
-    if (!registry || initialSource || failed) return;
-    const controller = new AbortController();
-    fetchSource(registry, controller.signal)
-      .then((result) => {
-        if (!controller.signal.aborted) {
-          setSource(result);
-          setSelectedFileIndex(0);
-        }
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setFailed(true);
-      });
-    return () => controller.abort();
-  }, [registry, initialSource, failed]);
-
-  const files = useMemo(() => {
-    if (!source?.files?.length) return [];
-    return source.files.filter(
-      (file) => !/(?:^|\/)LICENSE(?:\.[^/]+)?$/i.test(file.path),
-    );
-  }, [source]);
-
+  const files = source?.files ?? [];
   const activeFile = files[selectedFileIndex] ?? files[0];
   const installCmd = registry ? installCommand({ registry }, pm) : null;
   const codeValue = activeFile?.content ?? inlineCode ?? "";
@@ -410,7 +385,7 @@ export default function CatalogCodeAccordion({
               {failed ? (
                 <button
                   type="button"
-                  onClick={() => setFailed(false)}
+                  onClick={retry}
                   className="cursor-pointer rounded-full bg-background px-3 py-1 font-medium text-foreground shadow-xs"
                 >
                   {zh ? "重新加载源码" : "Retry source"}

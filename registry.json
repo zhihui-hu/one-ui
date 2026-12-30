@@ -32,6 +32,198 @@
       ]
     },
     {
+      "name": "shared-visibility",
+      "type": "registry:lib",
+      "title": "Animation visibility",
+      "description": "Visibility updates for animations that pause offscreen or in hidden tabs.",
+      "files": [
+        {
+          "path": "lib/observe-visibility.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "shared-overlay",
+      "type": "registry:lib",
+      "title": "Overlay state",
+      "description": "Opening, closing and dismissal for menus, dialogs and related overlays.",
+      "files": [
+        {
+          "path": "lib/use-overlay.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "shared-glass-core",
+      "type": "registry:lib",
+      "title": "Glass motion and rendering",
+      "description": "Spring motion, lighting and WebGL settings for glass controls and surfaces.",
+      "files": [
+        {
+          "path": "components/liquid-glass/glass-core.ts",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/glass-core.ts"
+        },
+        {
+          "path": "components/liquid-glass/LICENSE",
+          "type": "registry:file",
+          "target": "@components/liquid-glass/LICENSE"
+        }
+      ]
+    },
+    {
+      "name": "shared-glass-engine",
+      "type": "registry:lib",
+      "title": "Glass engine",
+      "description": "A shared renderer and backdrop capture for glass surfaces.",
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/shared-glass-core.json"
+      ],
+      "files": [
+        {
+          "path": "components/liquid-glass/engine.ts",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/engine.ts"
+        },
+        {
+          "path": "components/liquid-glass/dom-snapshot.ts",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/dom-snapshot.ts"
+        }
+      ]
+    },
+    {
+      "name": "shared-glass-layer",
+      "type": "registry:lib",
+      "title": "Glass layer",
+      "description": "Adaptive glass surfaces for cards, lenses and buttons.",
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/shared-glass-engine.json"
+      ],
+      "files": [
+        {
+          "path": "components/liquid-glass/glass-layer.tsx",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/glass-layer.tsx"
+        },
+        {
+          "path": "components/liquid-glass/glass-adapt.ts",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/glass-adapt.ts"
+        },
+        {
+          "path": "components/liquid-glass/glass-surface.tsx",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/glass-surface.tsx"
+        }
+      ]
+    },
+    {
+      "name": "shared-glass-controls",
+      "type": "registry:lib",
+      "title": "Glass controls",
+      "description": "The track and lens renderer used by switches and sliders.",
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/shared-glass-core.json"
+      ],
+      "files": [
+        {
+          "path": "components/liquid-glass/controls/glass/draw.ts",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/controls/glass/draw.ts"
+        },
+        {
+          "path": "components/liquid-glass/controls/glass/physics.ts",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/controls/glass/physics.ts"
+        },
+        {
+          "path": "components/liquid-glass/controls/glass/runtime.ts",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/controls/glass/runtime.ts"
+        },
+        {
+          "path": "components/liquid-glass/controls/glass/tokens.ts",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/controls/glass/tokens.ts"
+        },
+        {
+          "path": "components/liquid-glass/controls/glass/useGlassCanvas.ts",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/controls/glass/useGlassCanvas.ts"
+        }
+      ]
+    },
+    {
+      "name": "shared-glass-gather",
+      "type": "registry:lib",
+      "title": "Glass ripple",
+      "description": "Page capture and ripple effects for toasts and transitions.",
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/shared-glass-engine.json"
+      ],
+      "files": [
+        {
+          "path": "components/liquid-glass/glass-gather.ts",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/glass-gather.ts"
+        }
+      ]
+    },
+    {
+      "name": "shared-glass-wave",
+      "type": "registry:lib",
+      "title": "Glass wave",
+      "description": "Wave motion and rendering for page transitions.",
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/shared-glass-core.json"
+      ],
+      "files": [
+        {
+          "path": "components/liquid-glass/glass-wave-model.ts",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/glass-wave-model.ts"
+        },
+        {
+          "path": "components/liquid-glass/glass-wave-renderer.ts",
+          "type": "registry:component",
+          "target": "@components/liquid-glass/glass-wave-renderer.ts"
+        }
+      ]
+    },
+    {
+      "name": "shared-error-page",
+      "type": "registry:lib",
+      "title": "Error page layout",
+      "description": "Shared layout, animated digits and actions for HTTP error pages.",
+      "dependencies": [
+        "@squircle-js/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/not-found/ErrorPage.tsx",
+          "type": "registry:component",
+          "target": "@components/not-found/ErrorPage.tsx"
+        },
+        {
+          "path": "components/not-found/DodgingDigits.tsx",
+          "type": "registry:component",
+          "target": "@components/not-found/DodgingDigits.tsx"
+        },
+        {
+          "path": "components/not-found/Rise.tsx",
+          "type": "registry:component",
+          "target": "@components/not-found/Rise.tsx"
+        }
+      ]
+    },
+    {
       "name": "folder-component",
       "type": "registry:ui",
       "title": "Folder Component",
@@ -92,7 +284,8 @@
       "description": "A bottom drawer with smooth, morphing transitions between stacked views, inspired by the Family app. Built on Vaul.",
       "dependencies": [
         "motion",
-        "vaul"
+        "vaul",
+        "react-use-measure"
       ],
       "registryDependencies": [
         "utils"
@@ -135,7 +328,7 @@
       ],
       "registryDependencies": [
         "utils",
-        "slot"
+        "https://ui.huzhihui.com/r/slot.json"
       ],
       "files": [
         {
@@ -150,12 +343,17 @@
       "title": "Fluid Orb",
       "description": "An animated WebGL orb with drifting fluid shading. Supports size and color props.",
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://ui.huzhihui.com/r/shared-visibility.json"
       ],
       "files": [
         {
           "path": "components/ui/fluid-orb.tsx",
           "type": "registry:ui"
+        },
+        {
+          "path": "lib/webgl.ts",
+          "type": "registry:lib"
         }
       ]
     },
@@ -263,7 +461,10 @@
         "figma-squircle"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://ui.huzhihui.com/r/shared-glass-gather.json",
+        "https://ui.huzhihui.com/r/shared-glass-engine.json",
+        "https://ui.huzhihui.com/r/shared-glass-core.json"
       ],
       "files": [
         {
@@ -274,26 +475,6 @@
           "path": "components/liquid-glass/toast-ripple.ts",
           "type": "registry:component",
           "target": "@components/liquid-glass/toast-ripple.ts"
-        },
-        {
-          "path": "components/liquid-glass/glass-gather.ts",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/glass-gather.ts"
-        },
-        {
-          "path": "components/liquid-glass/dom-snapshot.ts",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/dom-snapshot.ts"
-        },
-        {
-          "path": "components/liquid-glass/engine.ts",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/engine.ts"
-        },
-        {
-          "path": "components/liquid-glass/LICENSE",
-          "type": "registry:file",
-          "target": "@components/liquid-glass/LICENSE"
         }
       ]
     },
@@ -307,8 +488,8 @@
       ],
       "registryDependencies": [
         "utils",
-        "glass-tab-bar",
-        "sounds"
+        "https://ui.huzhihui.com/r/glass-tab-bar.json",
+        "https://ui.huzhihui.com/r/sounds.json"
       ],
       "files": [
         {
@@ -362,7 +543,7 @@
       ],
       "registryDependencies": [
         "utils",
-        "slot"
+        "https://ui.huzhihui.com/r/slot.json"
       ],
       "files": [
         {
@@ -381,7 +562,7 @@
       ],
       "registryDependencies": [
         "utils",
-        "slot"
+        "https://ui.huzhihui.com/r/slot.json"
       ],
       "files": [
         {
@@ -488,7 +669,8 @@
       "title": "Matrix Orb",
       "description": "A dot-matrix orb that animates through idle, listening and thinking states.",
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://ui.huzhihui.com/r/shared-visibility.json"
       ],
       "files": [
         {
@@ -675,7 +857,7 @@
       ],
       "registryDependencies": [
         "utils",
-        "spinner"
+        "https://ui.huzhihui.com/r/spinner.json"
       ],
       "files": [
         {
@@ -717,43 +899,16 @@
       "title": "Glass Slide to Confirm",
       "description": "A slide control for actions that need deliberate confirmation.",
       "registryDependencies": [
-        "https://ui.huzhihui.com/r/sounds.json"
+        "https://ui.huzhihui.com/r/sounds.json",
+        "https://ui.huzhihui.com/r/shared-glass-layer.json",
+        "https://ui.huzhihui.com/r/shared-glass-engine.json",
+        "https://ui.huzhihui.com/r/shared-glass-core.json"
       ],
       "files": [
         {
           "path": "components/liquid-glass/glass-slide-to-confirm.tsx",
           "type": "registry:component",
           "target": "@components/liquid-glass/glass-slide-to-confirm.tsx"
-        },
-        {
-          "path": "components/liquid-glass/engine.ts",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/engine.ts"
-        },
-        {
-          "path": "components/liquid-glass/dom-snapshot.ts",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/dom-snapshot.ts"
-        },
-        {
-          "path": "components/liquid-glass/glass-layer.tsx",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/glass-layer.tsx"
-        },
-        {
-          "path": "components/liquid-glass/glass-adapt.ts",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/glass-adapt.ts"
-        },
-        {
-          "path": "components/liquid-glass/glass-surface.tsx",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/glass-surface.tsx"
-        },
-        {
-          "path": "components/liquid-glass/LICENSE",
-          "type": "registry:file",
-          "target": "@components/liquid-glass/LICENSE"
         }
       ]
     },
@@ -763,7 +918,12 @@
       "title": "Glass Action Button",
       "description": "A glass button that reports the result of an asynchronous action.",
       "registryDependencies": [
-        "https://ui.huzhihui.com/r/sounds.json"
+        "https://ui.huzhihui.com/r/sounds.json",
+        "https://ui.huzhihui.com/r/shared-glass-layer.json",
+        "https://ui.huzhihui.com/r/shared-glass-gather.json",
+        "https://ui.huzhihui.com/r/shared-glass-wave.json",
+        "https://ui.huzhihui.com/r/shared-glass-engine.json",
+        "https://ui.huzhihui.com/r/shared-glass-core.json"
       ],
       "files": [
         {
@@ -775,51 +935,6 @@
           "path": "components/liquid-glass/glass-sweep.ts",
           "type": "registry:component",
           "target": "@components/liquid-glass/glass-sweep.ts"
-        },
-        {
-          "path": "components/liquid-glass/glass-gather.ts",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/glass-gather.ts"
-        },
-        {
-          "path": "components/liquid-glass/glass-wave-model.ts",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/glass-wave-model.ts"
-        },
-        {
-          "path": "components/liquid-glass/glass-wave-renderer.ts",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/glass-wave-renderer.ts"
-        },
-        {
-          "path": "components/liquid-glass/engine.ts",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/engine.ts"
-        },
-        {
-          "path": "components/liquid-glass/dom-snapshot.ts",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/dom-snapshot.ts"
-        },
-        {
-          "path": "components/liquid-glass/glass-layer.tsx",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/glass-layer.tsx"
-        },
-        {
-          "path": "components/liquid-glass/glass-adapt.ts",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/glass-adapt.ts"
-        },
-        {
-          "path": "components/liquid-glass/glass-surface.tsx",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/glass-surface.tsx"
-        },
-        {
-          "path": "components/liquid-glass/LICENSE",
-          "type": "registry:file",
-          "target": "@components/liquid-glass/LICENSE"
         }
       ]
     },
@@ -828,41 +943,16 @@
       "type": "registry:block",
       "title": "Glass Card",
       "description": "A frosted glass surface for short pieces of content.",
+      "registryDependencies": [
+        "https://ui.huzhihui.com/r/shared-glass-layer.json",
+        "https://ui.huzhihui.com/r/shared-glass-engine.json",
+        "https://ui.huzhihui.com/r/shared-glass-core.json"
+      ],
       "files": [
         {
           "path": "components/liquid-glass/glass-card.tsx",
           "type": "registry:component",
           "target": "@components/liquid-glass/glass-card.tsx"
-        },
-        {
-          "path": "components/liquid-glass/engine.ts",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/engine.ts"
-        },
-        {
-          "path": "components/liquid-glass/dom-snapshot.ts",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/dom-snapshot.ts"
-        },
-        {
-          "path": "components/liquid-glass/glass-layer.tsx",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/glass-layer.tsx"
-        },
-        {
-          "path": "components/liquid-glass/glass-adapt.ts",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/glass-adapt.ts"
-        },
-        {
-          "path": "components/liquid-glass/glass-surface.tsx",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/glass-surface.tsx"
-        },
-        {
-          "path": "components/liquid-glass/LICENSE",
-          "type": "registry:file",
-          "target": "@components/liquid-glass/LICENSE"
         }
       ]
     },
@@ -872,7 +962,12 @@
       "title": "Glass Sweep",
       "description": "A page or scene transition that reveals the next view behind a glass wave.",
       "registryDependencies": [
-        "https://ui.huzhihui.com/r/sounds.json"
+        "https://ui.huzhihui.com/r/sounds.json",
+        "https://ui.huzhihui.com/r/shared-glass-layer.json",
+        "https://ui.huzhihui.com/r/shared-glass-gather.json",
+        "https://ui.huzhihui.com/r/shared-glass-wave.json",
+        "https://ui.huzhihui.com/r/shared-glass-engine.json",
+        "https://ui.huzhihui.com/r/shared-glass-core.json"
       ],
       "files": [
         {
@@ -881,54 +976,9 @@
           "target": "@components/liquid-glass/glass-sweep.ts"
         },
         {
-          "path": "components/liquid-glass/glass-gather.ts",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/glass-gather.ts"
-        },
-        {
-          "path": "components/liquid-glass/glass-wave-model.ts",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/glass-wave-model.ts"
-        },
-        {
-          "path": "components/liquid-glass/glass-wave-renderer.ts",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/glass-wave-renderer.ts"
-        },
-        {
           "path": "components/liquid-glass/glass-slide-to-confirm.tsx",
           "type": "registry:component",
           "target": "@components/liquid-glass/glass-slide-to-confirm.tsx"
-        },
-        {
-          "path": "components/liquid-glass/engine.ts",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/engine.ts"
-        },
-        {
-          "path": "components/liquid-glass/dom-snapshot.ts",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/dom-snapshot.ts"
-        },
-        {
-          "path": "components/liquid-glass/glass-layer.tsx",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/glass-layer.tsx"
-        },
-        {
-          "path": "components/liquid-glass/glass-adapt.ts",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/glass-adapt.ts"
-        },
-        {
-          "path": "components/liquid-glass/glass-surface.tsx",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/glass-surface.tsx"
-        },
-        {
-          "path": "components/liquid-glass/LICENSE",
-          "type": "registry:file",
-          "target": "@components/liquid-glass/LICENSE"
         }
       ]
     },
@@ -974,7 +1024,10 @@
       "description": "A segmented control with a travelling glass selection.",
       "registryDependencies": [
         "utils",
-        "https://ui.huzhihui.com/r/sounds.json"
+        "https://ui.huzhihui.com/r/sounds.json",
+        "https://ui.huzhihui.com/r/shared-glass-layer.json",
+        "https://ui.huzhihui.com/r/shared-glass-engine.json",
+        "https://ui.huzhihui.com/r/shared-glass-core.json"
       ],
       "files": [
         {
@@ -985,36 +1038,6 @@
           "path": "components/liquid-glass/glass-lens.tsx",
           "type": "registry:component",
           "target": "@components/liquid-glass/glass-lens.tsx"
-        },
-        {
-          "path": "components/liquid-glass/engine.ts",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/engine.ts"
-        },
-        {
-          "path": "components/liquid-glass/dom-snapshot.ts",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/dom-snapshot.ts"
-        },
-        {
-          "path": "components/liquid-glass/glass-layer.tsx",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/glass-layer.tsx"
-        },
-        {
-          "path": "components/liquid-glass/glass-adapt.ts",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/glass-adapt.ts"
-        },
-        {
-          "path": "components/liquid-glass/glass-surface.tsx",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/glass-surface.tsx"
-        },
-        {
-          "path": "components/liquid-glass/LICENSE",
-          "type": "registry:file",
-          "target": "@components/liquid-glass/LICENSE"
         }
       ]
     },
@@ -1025,7 +1048,9 @@
       "description": "A numeric slider with a glass thumb.",
       "registryDependencies": [
         "utils",
-        "https://ui.huzhihui.com/r/sounds.json"
+        "https://ui.huzhihui.com/r/sounds.json",
+        "https://ui.huzhihui.com/r/shared-glass-controls.json",
+        "https://ui.huzhihui.com/r/shared-glass-core.json"
       ],
       "dependencies": [
         "motion"
@@ -1034,41 +1059,6 @@
         {
           "path": "components/ui/glass-slider.tsx",
           "type": "registry:ui"
-        },
-        {
-          "path": "components/liquid-glass/engine.ts",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/engine.ts"
-        },
-        {
-          "path": "components/liquid-glass/controls/glass/draw.ts",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/controls/glass/draw.ts"
-        },
-        {
-          "path": "components/liquid-glass/controls/glass/physics.ts",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/controls/glass/physics.ts"
-        },
-        {
-          "path": "components/liquid-glass/controls/glass/runtime.ts",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/controls/glass/runtime.ts"
-        },
-        {
-          "path": "components/liquid-glass/controls/glass/tokens.ts",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/controls/glass/tokens.ts"
-        },
-        {
-          "path": "components/liquid-glass/controls/glass/useGlassCanvas.ts",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/controls/glass/useGlassCanvas.ts"
-        },
-        {
-          "path": "components/liquid-glass/LICENSE",
-          "type": "registry:file",
-          "target": "@components/liquid-glass/LICENSE"
         }
       ]
     },
@@ -1153,7 +1143,7 @@
       ],
       "registryDependencies": [
         "utils",
-        "slot"
+        "https://ui.huzhihui.com/r/slot.json"
       ],
       "files": [
         {
@@ -1229,8 +1219,9 @@
       ],
       "registryDependencies": [
         "utils",
-        "button",
-        "slot"
+        "https://ui.huzhihui.com/r/button.json",
+        "https://ui.huzhihui.com/r/slot.json",
+        "https://ui.huzhihui.com/r/shared-overlay.json"
       ],
       "files": [
         {
@@ -1250,7 +1241,8 @@
       ],
       "registryDependencies": [
         "utils",
-        "slot"
+        "https://ui.huzhihui.com/r/slot.json",
+        "https://ui.huzhihui.com/r/shared-overlay.json"
       ],
       "files": [
         {
@@ -1269,7 +1261,8 @@
       ],
       "registryDependencies": [
         "utils",
-        "slot"
+        "https://ui.huzhihui.com/r/slot.json",
+        "https://ui.huzhihui.com/r/shared-overlay.json"
       ],
       "files": [
         {
@@ -1350,8 +1343,8 @@
       ],
       "registryDependencies": [
         "utils",
-        "separator",
-        "slot"
+        "https://ui.huzhihui.com/r/separator.json",
+        "https://ui.huzhihui.com/r/slot.json"
       ],
       "files": [
         {
@@ -1385,7 +1378,7 @@
       ],
       "registryDependencies": [
         "utils",
-        "button"
+        "https://ui.huzhihui.com/r/button.json"
       ],
       "files": [
         {
@@ -1401,7 +1394,8 @@
       "description": "Anchored floating Popover and hover-triggered HoverCard preview panels.",
       "registryDependencies": [
         "utils",
-        "slot"
+        "https://ui.huzhihui.com/r/slot.json",
+        "https://ui.huzhihui.com/r/shared-overlay.json"
       ],
       "files": [
         {
@@ -1467,7 +1461,8 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://ui.huzhihui.com/r/shared-overlay.json"
       ],
       "files": [
         {
@@ -1528,47 +1523,14 @@
       "description": "A two-state switch with a frosted glass knob.",
       "registryDependencies": [
         "utils",
-        "https://ui.huzhihui.com/r/sounds.json"
+        "https://ui.huzhihui.com/r/sounds.json",
+        "https://ui.huzhihui.com/r/shared-glass-controls.json",
+        "https://ui.huzhihui.com/r/shared-glass-core.json"
       ],
       "files": [
         {
           "path": "components/ui/switch.tsx",
           "type": "registry:ui"
-        },
-        {
-          "path": "components/liquid-glass/engine.ts",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/engine.ts"
-        },
-        {
-          "path": "components/liquid-glass/controls/glass/draw.ts",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/controls/glass/draw.ts"
-        },
-        {
-          "path": "components/liquid-glass/controls/glass/physics.ts",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/controls/glass/physics.ts"
-        },
-        {
-          "path": "components/liquid-glass/controls/glass/runtime.ts",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/controls/glass/runtime.ts"
-        },
-        {
-          "path": "components/liquid-glass/controls/glass/tokens.ts",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/controls/glass/tokens.ts"
-        },
-        {
-          "path": "components/liquid-glass/controls/glass/useGlassCanvas.ts",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/controls/glass/useGlassCanvas.ts"
-        },
-        {
-          "path": "components/liquid-glass/LICENSE",
-          "type": "registry:file",
-          "target": "@components/liquid-glass/LICENSE"
         }
       ]
     },
@@ -2588,7 +2550,8 @@
       "description": "Thumbless vertical-tick scrubber whose bars spring upward in a wake behind the pointer.",
       "registryDependencies": [
         "https://ui.huzhihui.com/r/card.json",
-        "https://ui.huzhihui.com/r/tick-slider.json"
+        "https://ui.huzhihui.com/r/tick-slider.json",
+        "https://ui.huzhihui.com/r/animated-counter.json"
       ],
       "files": [
         {
@@ -2643,6 +2606,9 @@
       "type": "registry:block",
       "title": "Signature Pad",
       "description": "A pressure-sensitive drawing surface with undo, ink colors and transparent PNG export.",
+      "dependencies": [
+        "motion"
+      ],
       "registryDependencies": [
         "https://ui.huzhihui.com/r/card.json",
         "https://ui.huzhihui.com/r/signature-pad.json"
@@ -2665,7 +2631,8 @@
       ],
       "registryDependencies": [
         "https://ui.huzhihui.com/r/tilt-card.json",
-        "https://ui.huzhihui.com/r/sounds.json"
+        "https://ui.huzhihui.com/r/sounds.json",
+        "https://ui.huzhihui.com/r/button.json"
       ],
       "files": [
         {
@@ -2851,7 +2818,8 @@
         "motion"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://ui.huzhihui.com/r/shared-visibility.json"
       ],
       "files": [
         {
@@ -3315,7 +3283,8 @@
       "title": "Pull to refresh",
       "description": "Pull down or use the refresh control to update a local feed.",
       "dependencies": [
-        "lucide-react"
+        "lucide-react",
+        "motion"
       ],
       "registryDependencies": [
         "https://ui.huzhihui.com/r/pull-to-refresh.json"
@@ -3434,7 +3403,8 @@
         "https://ui.huzhihui.com/r/audio-level.json",
         "https://ui.huzhihui.com/r/voice-note.json",
         "https://ui.huzhihui.com/r/sounds.json",
-        "https://ui.huzhihui.com/r/use-voice-recorder.json"
+        "https://ui.huzhihui.com/r/use-voice-recorder.json",
+        "https://ui.huzhihui.com/r/button.json"
       ],
       "files": [
         {
@@ -3450,11 +3420,13 @@
       "title": "Audio trim",
       "description": "Adjust the start and end of a waveform to audition a selection.",
       "dependencies": [
-        "lucide-react"
+        "lucide-react",
+        "motion"
       ],
       "registryDependencies": [
         "https://ui.huzhihui.com/r/audio-clip.json",
-        "https://ui.huzhihui.com/r/sounds.json"
+        "https://ui.huzhihui.com/r/sounds.json",
+        "https://ui.huzhihui.com/r/button.json"
       ],
       "files": [
         {
@@ -3475,7 +3447,8 @@
       "registryDependencies": [
         "https://ui.huzhihui.com/r/audio-level.json",
         "https://ui.huzhihui.com/r/audio-clip.json",
-        "utils"
+        "utils",
+        "https://ui.huzhihui.com/r/button.json"
       ],
       "files": [
         {
@@ -3491,12 +3464,14 @@
       "title": "Presence picker",
       "description": "Choose a presence badge for your avatar.",
       "dependencies": [
-        "lucide-react"
+        "lucide-react",
+        "motion"
       ],
       "registryDependencies": [
         "https://ui.huzhihui.com/r/avatar.json",
         "utils",
-        "https://ui.huzhihui.com/r/sounds.json"
+        "https://ui.huzhihui.com/r/sounds.json",
+        "https://ui.huzhihui.com/r/button.json"
       ],
       "files": [
         {
@@ -3695,7 +3670,8 @@
         "motion"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://ui.huzhihui.com/r/shared-visibility.json"
       ],
       "files": [
         {
@@ -3714,7 +3690,10 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://ui.huzhihui.com/r/shared-glass-layer.json",
+        "https://ui.huzhihui.com/r/shared-glass-engine.json",
+        "https://ui.huzhihui.com/r/shared-glass-core.json"
       ],
       "files": [
         {
@@ -3726,36 +3705,6 @@
           "path": "components/liquid-glass/glass-card.tsx",
           "type": "registry:component",
           "target": "@components/liquid-glass/glass-card.tsx"
-        },
-        {
-          "path": "components/liquid-glass/engine.ts",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/engine.ts"
-        },
-        {
-          "path": "components/liquid-glass/dom-snapshot.ts",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/dom-snapshot.ts"
-        },
-        {
-          "path": "components/liquid-glass/glass-layer.tsx",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/glass-layer.tsx"
-        },
-        {
-          "path": "components/liquid-glass/glass-adapt.ts",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/glass-adapt.ts"
-        },
-        {
-          "path": "components/liquid-glass/glass-surface.tsx",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/glass-surface.tsx"
-        },
-        {
-          "path": "components/liquid-glass/LICENSE",
-          "type": "registry:file",
-          "target": "@components/liquid-glass/LICENSE"
         }
       ]
     },
@@ -3768,43 +3717,16 @@
         "motion"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://ui.huzhihui.com/r/shared-glass-layer.json",
+        "https://ui.huzhihui.com/r/shared-glass-engine.json",
+        "https://ui.huzhihui.com/r/shared-glass-core.json"
       ],
       "files": [
         {
           "path": "components/liquid-glass/glass-toolbar.tsx",
           "type": "registry:component",
           "target": "@components/liquid-glass/glass-toolbar.tsx"
-        },
-        {
-          "path": "components/liquid-glass/engine.ts",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/engine.ts"
-        },
-        {
-          "path": "components/liquid-glass/dom-snapshot.ts",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/dom-snapshot.ts"
-        },
-        {
-          "path": "components/liquid-glass/glass-layer.tsx",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/glass-layer.tsx"
-        },
-        {
-          "path": "components/liquid-glass/glass-adapt.ts",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/glass-adapt.ts"
-        },
-        {
-          "path": "components/liquid-glass/glass-surface.tsx",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/glass-surface.tsx"
-        },
-        {
-          "path": "components/liquid-glass/LICENSE",
-          "type": "registry:file",
-          "target": "@components/liquid-glass/LICENSE"
         }
       ]
     },
@@ -3817,43 +3739,16 @@
         "motion"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://ui.huzhihui.com/r/shared-glass-layer.json",
+        "https://ui.huzhihui.com/r/shared-glass-engine.json",
+        "https://ui.huzhihui.com/r/shared-glass-core.json"
       ],
       "files": [
         {
           "path": "components/liquid-glass/glass-segmented.tsx",
           "type": "registry:component",
           "target": "@components/liquid-glass/glass-segmented.tsx"
-        },
-        {
-          "path": "components/liquid-glass/engine.ts",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/engine.ts"
-        },
-        {
-          "path": "components/liquid-glass/dom-snapshot.ts",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/dom-snapshot.ts"
-        },
-        {
-          "path": "components/liquid-glass/glass-layer.tsx",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/glass-layer.tsx"
-        },
-        {
-          "path": "components/liquid-glass/glass-adapt.ts",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/glass-adapt.ts"
-        },
-        {
-          "path": "components/liquid-glass/glass-surface.tsx",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/glass-surface.tsx"
-        },
-        {
-          "path": "components/liquid-glass/LICENSE",
-          "type": "registry:file",
-          "target": "@components/liquid-glass/LICENSE"
         }
       ]
     },
@@ -3866,43 +3761,16 @@
         "motion"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://ui.huzhihui.com/r/shared-glass-layer.json",
+        "https://ui.huzhihui.com/r/shared-glass-engine.json",
+        "https://ui.huzhihui.com/r/shared-glass-core.json"
       ],
       "files": [
         {
           "path": "components/liquid-glass/glass-switch.tsx",
           "type": "registry:component",
           "target": "@components/liquid-glass/glass-switch.tsx"
-        },
-        {
-          "path": "components/liquid-glass/engine.ts",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/engine.ts"
-        },
-        {
-          "path": "components/liquid-glass/dom-snapshot.ts",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/dom-snapshot.ts"
-        },
-        {
-          "path": "components/liquid-glass/glass-layer.tsx",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/glass-layer.tsx"
-        },
-        {
-          "path": "components/liquid-glass/glass-adapt.ts",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/glass-adapt.ts"
-        },
-        {
-          "path": "components/liquid-glass/glass-surface.tsx",
-          "type": "registry:component",
-          "target": "@components/liquid-glass/glass-surface.tsx"
-        },
-        {
-          "path": "components/liquid-glass/LICENSE",
-          "type": "registry:file",
-          "target": "@components/liquid-glass/LICENSE"
         }
       ]
     },
@@ -4001,6 +3869,10 @@
       "type": "registry:block",
       "title": "AI Web Search",
       "description": "Search pill, source cards, streamed answer, and inline citations behind an AI response.",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
       "registryDependencies": [
         "https://ui.huzhihui.com/r/web-search.json"
       ],
@@ -4017,8 +3889,17 @@
       "type": "registry:block",
       "title": "AI Prompt Box",
       "description": "Chat prompt composer where holding the send button sets the AI reasoning depth.",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
       "registryDependencies": [
-        "https://ui.huzhihui.com/r/prompt-box.json"
+        "https://ui.huzhihui.com/r/prompt-box.json",
+        "https://ui.huzhihui.com/r/ai-status.json",
+        "https://ui.huzhihui.com/r/automation-sentence.json",
+        "https://ui.huzhihui.com/r/audio-level.json",
+        "https://ui.huzhihui.com/r/use-voice-recorder.json",
+        "https://ui.huzhihui.com/r/sounds.json"
       ],
       "files": [
         {
@@ -4033,6 +3914,9 @@
       "type": "registry:block",
       "title": "Onboarding Flow",
       "description": "Multi-step onboarding card with progress pills, directional transitions, and step controls.",
+      "dependencies": [
+        "lucide-react"
+      ],
       "registryDependencies": [
         "https://ui.huzhihui.com/r/onboarding.json"
       ],
@@ -4105,6 +3989,10 @@
           "path": "components/blocks/examples/folder-01.tsx",
           "type": "registry:component",
           "target": "@components/blocks/folder-01.tsx"
+        },
+        {
+          "path": "lib/use-media-query.ts",
+          "type": "registry:lib"
         }
       ]
     },
@@ -4129,8 +4017,13 @@
       "type": "registry:block",
       "title": "Matrix Orb",
       "description": "Dot-matrix orb that transitions across idle, listening, and thinking states.",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
       "registryDependencies": [
-        "https://ui.huzhihui.com/r/matrix-orb.json"
+        "https://ui.huzhihui.com/r/matrix-orb.json",
+        "https://ui.huzhihui.com/r/glass-tab-bar.json"
       ],
       "files": [
         {
@@ -4162,7 +4055,8 @@
       "title": "LED Lightboard",
       "description": "Pixel-grid LED marquee displaying scrolling or static dot-matrix text.",
       "registryDependencies": [
-        "https://ui.huzhihui.com/r/lightboard.json"
+        "https://ui.huzhihui.com/r/lightboard.json",
+        "https://ui.huzhihui.com/r/button.json"
       ],
       "files": [
         {
@@ -4177,33 +4071,14 @@
       "type": "registry:block",
       "title": "400 Bad request",
       "description": "Show how to fix a malformed link or an incomplete form.",
-      "dependencies": [
-        "@squircle-js/react",
-        "motion"
-      ],
       "registryDependencies": [
-        "utils"
+        "https://ui.huzhihui.com/r/shared-error-page.json"
       ],
       "files": [
         {
           "path": "components/blocks/examples/error-400-01.tsx",
           "type": "registry:component",
           "target": "@components/blocks/error-400-01.tsx"
-        },
-        {
-          "path": "components/not-found/ErrorPage.tsx",
-          "type": "registry:component",
-          "target": "@components/not-found/ErrorPage.tsx"
-        },
-        {
-          "path": "components/not-found/DodgingDigits.tsx",
-          "type": "registry:component",
-          "target": "@components/not-found/DodgingDigits.tsx"
-        },
-        {
-          "path": "components/not-found/Rise.tsx",
-          "type": "registry:component",
-          "target": "@components/not-found/Rise.tsx"
         }
       ]
     },
@@ -4212,33 +4087,14 @@
       "type": "registry:block",
       "title": "401 Sign-in required",
       "description": "Prompt visitors to sign in when their session expires.",
-      "dependencies": [
-        "@squircle-js/react",
-        "motion"
-      ],
       "registryDependencies": [
-        "utils"
+        "https://ui.huzhihui.com/r/shared-error-page.json"
       ],
       "files": [
         {
           "path": "components/blocks/examples/error-401-01.tsx",
           "type": "registry:component",
           "target": "@components/blocks/error-401-01.tsx"
-        },
-        {
-          "path": "components/not-found/ErrorPage.tsx",
-          "type": "registry:component",
-          "target": "@components/not-found/ErrorPage.tsx"
-        },
-        {
-          "path": "components/not-found/DodgingDigits.tsx",
-          "type": "registry:component",
-          "target": "@components/not-found/DodgingDigits.tsx"
-        },
-        {
-          "path": "components/not-found/Rise.tsx",
-          "type": "registry:component",
-          "target": "@components/not-found/Rise.tsx"
         }
       ]
     },
@@ -4247,33 +4103,14 @@
       "type": "registry:block",
       "title": "403 Access denied",
       "description": "Explain why access is restricted and offer to switch accounts.",
-      "dependencies": [
-        "@squircle-js/react",
-        "motion"
-      ],
       "registryDependencies": [
-        "utils"
+        "https://ui.huzhihui.com/r/shared-error-page.json"
       ],
       "files": [
         {
           "path": "components/blocks/examples/error-403-01.tsx",
           "type": "registry:component",
           "target": "@components/blocks/error-403-01.tsx"
-        },
-        {
-          "path": "components/not-found/ErrorPage.tsx",
-          "type": "registry:component",
-          "target": "@components/not-found/ErrorPage.tsx"
-        },
-        {
-          "path": "components/not-found/DodgingDigits.tsx",
-          "type": "registry:component",
-          "target": "@components/not-found/DodgingDigits.tsx"
-        },
-        {
-          "path": "components/not-found/Rise.tsx",
-          "type": "registry:component",
-          "target": "@components/not-found/Rise.tsx"
         }
       ]
     },
@@ -4282,33 +4119,14 @@
       "type": "registry:block",
       "title": "404 Page not found",
       "description": "Move the pointer near the digits or click them to switch between solid and outlined numbers.",
-      "dependencies": [
-        "@squircle-js/react",
-        "motion"
-      ],
       "registryDependencies": [
-        "utils"
+        "https://ui.huzhihui.com/r/shared-error-page.json"
       ],
       "files": [
         {
           "path": "components/blocks/examples/error-404-01.tsx",
           "type": "registry:component",
           "target": "@components/blocks/error-404-01.tsx"
-        },
-        {
-          "path": "components/not-found/ErrorPage.tsx",
-          "type": "registry:component",
-          "target": "@components/not-found/ErrorPage.tsx"
-        },
-        {
-          "path": "components/not-found/DodgingDigits.tsx",
-          "type": "registry:component",
-          "target": "@components/not-found/DodgingDigits.tsx"
-        },
-        {
-          "path": "components/not-found/Rise.tsx",
-          "type": "registry:component",
-          "target": "@components/not-found/Rise.tsx"
         }
       ]
     },
@@ -4317,33 +4135,14 @@
       "type": "registry:block",
       "title": "429 Too many requests",
       "description": "Count down the wait time before allowing another attempt.",
-      "dependencies": [
-        "@squircle-js/react",
-        "motion"
-      ],
       "registryDependencies": [
-        "utils"
+        "https://ui.huzhihui.com/r/shared-error-page.json"
       ],
       "files": [
         {
           "path": "components/blocks/examples/error-429-01.tsx",
           "type": "registry:component",
           "target": "@components/blocks/error-429-01.tsx"
-        },
-        {
-          "path": "components/not-found/ErrorPage.tsx",
-          "type": "registry:component",
-          "target": "@components/not-found/ErrorPage.tsx"
-        },
-        {
-          "path": "components/not-found/DodgingDigits.tsx",
-          "type": "registry:component",
-          "target": "@components/not-found/DodgingDigits.tsx"
-        },
-        {
-          "path": "components/not-found/Rise.tsx",
-          "type": "registry:component",
-          "target": "@components/not-found/Rise.tsx"
         }
       ]
     },
@@ -4352,33 +4151,14 @@
       "type": "registry:block",
       "title": "500 Internal server error",
       "description": "Offer to reload a page that failed on the server.",
-      "dependencies": [
-        "@squircle-js/react",
-        "motion"
-      ],
       "registryDependencies": [
-        "utils"
+        "https://ui.huzhihui.com/r/shared-error-page.json"
       ],
       "files": [
         {
           "path": "components/blocks/examples/error-500-01.tsx",
           "type": "registry:component",
           "target": "@components/blocks/error-500-01.tsx"
-        },
-        {
-          "path": "components/not-found/ErrorPage.tsx",
-          "type": "registry:component",
-          "target": "@components/not-found/ErrorPage.tsx"
-        },
-        {
-          "path": "components/not-found/DodgingDigits.tsx",
-          "type": "registry:component",
-          "target": "@components/not-found/DodgingDigits.tsx"
-        },
-        {
-          "path": "components/not-found/Rise.tsx",
-          "type": "registry:component",
-          "target": "@components/not-found/Rise.tsx"
         }
       ]
     },
@@ -4387,33 +4167,14 @@
       "type": "registry:block",
       "title": "502 Bad gateway",
       "description": "Let visitors reconnect after an invalid upstream response.",
-      "dependencies": [
-        "@squircle-js/react",
-        "motion"
-      ],
       "registryDependencies": [
-        "utils"
+        "https://ui.huzhihui.com/r/shared-error-page.json"
       ],
       "files": [
         {
           "path": "components/blocks/examples/error-502-01.tsx",
           "type": "registry:component",
           "target": "@components/blocks/error-502-01.tsx"
-        },
-        {
-          "path": "components/not-found/ErrorPage.tsx",
-          "type": "registry:component",
-          "target": "@components/not-found/ErrorPage.tsx"
-        },
-        {
-          "path": "components/not-found/DodgingDigits.tsx",
-          "type": "registry:component",
-          "target": "@components/not-found/DodgingDigits.tsx"
-        },
-        {
-          "path": "components/not-found/Rise.tsx",
-          "type": "registry:component",
-          "target": "@components/not-found/Rise.tsx"
         }
       ]
     },
@@ -4422,33 +4183,14 @@
       "type": "registry:block",
       "title": "503 Service unavailable",
       "description": "Direct visitors to the service status page during an outage.",
-      "dependencies": [
-        "@squircle-js/react",
-        "motion"
-      ],
       "registryDependencies": [
-        "utils"
+        "https://ui.huzhihui.com/r/shared-error-page.json"
       ],
       "files": [
         {
           "path": "components/blocks/examples/error-503-01.tsx",
           "type": "registry:component",
           "target": "@components/blocks/error-503-01.tsx"
-        },
-        {
-          "path": "components/not-found/ErrorPage.tsx",
-          "type": "registry:component",
-          "target": "@components/not-found/ErrorPage.tsx"
-        },
-        {
-          "path": "components/not-found/DodgingDigits.tsx",
-          "type": "registry:component",
-          "target": "@components/not-found/DodgingDigits.tsx"
-        },
-        {
-          "path": "components/not-found/Rise.tsx",
-          "type": "registry:component",
-          "target": "@components/not-found/Rise.tsx"
         }
       ]
     },
@@ -4457,33 +4199,14 @@
       "type": "registry:block",
       "title": "504 Gateway timeout",
       "description": "Offer another attempt when an upstream service takes too long to respond.",
-      "dependencies": [
-        "@squircle-js/react",
-        "motion"
-      ],
       "registryDependencies": [
-        "utils"
+        "https://ui.huzhihui.com/r/shared-error-page.json"
       ],
       "files": [
         {
           "path": "components/blocks/examples/error-504-01.tsx",
           "type": "registry:component",
           "target": "@components/blocks/error-504-01.tsx"
-        },
-        {
-          "path": "components/not-found/ErrorPage.tsx",
-          "type": "registry:component",
-          "target": "@components/not-found/ErrorPage.tsx"
-        },
-        {
-          "path": "components/not-found/DodgingDigits.tsx",
-          "type": "registry:component",
-          "target": "@components/not-found/DodgingDigits.tsx"
-        },
-        {
-          "path": "components/not-found/Rise.tsx",
-          "type": "registry:component",
-          "target": "@components/not-found/Rise.tsx"
         }
       ]
     }

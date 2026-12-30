@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { bindFullscreenQuad, createProgram, hexToRgb } from "@/lib/webgl";
+import { useFluidCanvas } from "@/lib/webgl";
+
+const FALLBACK: [number, number, number] = [1, 1, 1];
 
 // rendered below native resolution, then upscaled by css, which softens the flame and cuts the pixel cost
 const RESOLUTION_SCALE = 0.5;
@@ -9,50 +10,7 @@ const RESOLUTION_SCALE = 0.5;
 // the field is already fully developed at t=0, so start mid flow rather than at the origin of the noise
 const TIME_OFFSET = 18;
 
-const VERT = `
-attribute vec2 a_pos;
-void main() {
-  gl_Position = vec4(a_pos, 0.0, 1.0);
-}
-`;
-
 const FRAG = `
-#ifdef GL_FRAGMENT_PRECISION_HIGH
-precision highp float;
-#else
-precision mediump float;
-#endif
-
-uniform vec2 u_resolution;
-uniform float u_time;
-uniform vec3 u_color;
-
-float hash(vec2 p) {
-  return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
-}
-
-float noise(vec2 p) {
-  vec2 i = floor(p);
-  vec2 f = fract(p);
-  vec2 u = f * f * (3.0 - 2.0 * f);
-  return mix(
-    mix(hash(i + vec2(0.0, 0.0)), hash(i + vec2(1.0, 0.0)), u.x),
-    mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
-    u.y
-  );
-}
-
-float fbm(vec2 p) {
-  float v = 0.0;
-  float a = 0.6;
-  for (int i = 0; i < 3; i++) {
-    v += a * noise(p);
-    p *= 2.0;
-    a *= 0.5;
-  }
-  return v;
-}
-
 void main() {
   vec2 uv = gl_FragCoord.xy / u_resolution.xy;
   float t = u_time * 0.18;
@@ -75,120 +33,10 @@ void main() {
 }
 `;
 
-type Teardown = () => void;
-
-// draws until the returned teardown runs; null when webgl or the shader is unavailable
-function start(canvas: HTMLCanvasElement, color: string): Teardown | null {
-  const gl = canvas.getContext("webgl", { antialias: false, alpha: true });
-  if (!gl || gl.isContextLost()) return null;
-
-  const compiled = createProgram(gl, VERT, FRAG);
-  if (!compiled) return null;
-
-  gl.useProgram(compiled.program);
-  const quad = bindFullscreenQuad(gl, compiled.program, "a_pos");
-
-  const uResolution = gl.getUniformLocation(compiled.program, "u_resolution");
-  const uTime = gl.getUniformLocation(compiled.program, "u_time");
-  gl.uniform3f(
-    gl.getUniformLocation(compiled.program, "u_color"),
-    ...hexToRgb(color),
-  );
-
-  const reduceMotion = window.matchMedia(
-    "(prefers-reduced-motion: reduce)",
-  ).matches;
-  const startedAt = performance.now();
-  const elapsed = () => (performance.now() - startedAt) / 1000;
-
-  let frame = 0;
-
-  const draw = () => {
-    gl.uniform1f(uTime, TIME_OFFSET + (reduceMotion ? 0 : elapsed()));
-    gl.drawArrays(gl.TRIANGLES, 0, 6);
-  };
-
-  const loop = () => {
-    draw();
-    frame = requestAnimationFrame(loop);
-  };
-
-  const play = () => {
-    if (frame || reduceMotion) return;
-    frame = requestAnimationFrame(loop);
-  };
-
-  const pause = () => {
-    cancelAnimationFrame(frame);
-    frame = 0;
-  };
-
-  const resize = (force = false) => {
-    const w = Math.max(1, Math.round(canvas.clientWidth * RESOLUTION_SCALE));
-    const h = Math.max(1, Math.round(canvas.clientHeight * RESOLUTION_SCALE));
-    if (!force && canvas.width === w && canvas.height === h) return;
-    canvas.width = w;
-    canvas.height = h;
-    gl.viewport(0, 0, w, h);
-    gl.uniform2f(uResolution, w, h);
-    // redraw at once so a resize never exposes a blank or stretched frame
-    draw();
-  };
-
-  // a restored context starts with default uniforms, so set them even when the size is unchanged
-  resize(true);
-
-  const resizeObserver = new ResizeObserver(() => resize());
-  resizeObserver.observe(canvas);
-
-  // no reason to burn frames while the footer is off screen
-  const visibilityObserver = new IntersectionObserver(([entry]) => {
-    if (entry.isIntersecting) play();
-    else pause();
-  });
-  visibilityObserver.observe(canvas);
-
-  return () => {
-    pause();
-    resizeObserver.disconnect();
-    visibilityObserver.disconnect();
-    if (!gl.isContextLost()) {
-      gl.deleteBuffer(quad);
-      compiled.dispose();
-    }
-  };
-}
-
 export default function FluidWave({ color = "#0088ff" }: { color?: string }) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-
-    let teardown = start(canvas, color);
-    const unavailable = teardown === null;
-
-    // the browser drops webgl contexts after sleep, a gpu reset or too many live contexts; without this the flame vanishes for good
-    const onLost = (event: Event) => {
-      event.preventDefault();
-      teardown?.();
-      teardown = null;
-    };
-    const onRestored = () => {
-      teardown = start(canvas, color);
-    };
-    canvas.addEventListener("webglcontextlost", onLost);
-    canvas.addEventListener("webglcontextrestored", onRestored);
-    if (unavailable) queueMicrotask(() => setFailed(true));
-
-    return () => {
-      canvas.removeEventListener("webglcontextlost", onLost);
-      canvas.removeEventListener("webglcontextrestored", onRestored);
-      teardown?.();
-    };
-  }, [color]);
+  const { canvasRef, failed } = useFluidCanvas(
+    FRAG, color, FALLBACK, RESOLUTION_SCALE, TIME_OFFSET,
+  );
 
   if (failed) {
     return (

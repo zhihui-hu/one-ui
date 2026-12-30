@@ -1,14 +1,11 @@
 "use client";
 
-import { useI18n } from "@/components/i18n/I18nProvider";
 import GitHubActivity, {
   type Contribution,
   type ContributionLevel,
   type GitHubActivityLabels,
   type RepoContribution,
 } from "@/components/ui/github-activity";
-import { HTML_LANG } from "@/lib/i18n/config";
-import { format } from "@/lib/i18n/format";
 
 const WEEKS = 53;
 const ANCHOR = new Date("2025-12-27T00:00:00Z");
@@ -156,26 +153,20 @@ const repos: RepoContribution[] = [
   },
 ];
 
-export default function GitHubActivityDemo() {
-  const { m, lang } = useI18n();
-  const t = m.demos.githubactivity;
-  const date = new Intl.DateTimeFormat(HTML_LANG[lang], {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
-  const labels: GitHubActivityLabels = {
-    heading: (total, year) =>
-      format(year ? t.headingYear : t.heading, { total, year: year ?? "" }),
-    day: (count, day) =>
-      format(count === 1 ? t.dayOne : t.dayOther, {
-        count,
-        date: date.format(day),
-      }),
-    months: t.months,
-    showRepos: t.showRepos,
-    hideRepos: t.hideRepos,
-  };
+const date = new Intl.DateTimeFormat("zh-CN", {
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+});
+const ZH_LABELS: GitHubActivityLabels = {
+  heading: (total, year) => `${year ? `${year} 年 ` : ""}${total} 次贡献`,
+  day: (count, day) => `${date.format(day)} ${count} 次贡献`,
+  months: Array.from({ length: 12 }, (_, month) => `${month + 1}月`),
+  showRepos: "显示主要仓库",
+  hideRepos: "隐藏主要仓库",
+};
+
+export default function GitHubActivityDemo({ isZh = false }: { isZh?: boolean }) {
   return (
     <div className="flex h-full items-center justify-center p-6">
       <GitHubActivity
@@ -184,8 +175,8 @@ export default function GitHubActivityDemo() {
         className="max-w-md"
         year={2025}
         showMonths={true}
-        label={t.label}
-        labels={labels}
+        label={isZh ? "主要贡献于：" : undefined}
+        labels={isZh ? ZH_LABELS : undefined}
       />
     </div>
   );

@@ -1,16 +1,17 @@
 "use client";
 
+import type { ComponentType } from "react";
 import dynamic from "next/dynamic";
 import { AutoScalePreview } from "@/components/catalog/DemoPlayer";
 import { useI18n } from "@/components/i18n/I18nProvider";
-import charts from "@/lib/showcase-charts.json";
+import { chartDemos } from "./showcase-charts";
 import controls from "@/lib/showcase-controls.json";
 import media from "@/lib/showcase-media.json";
 
 type Props = { isZh?: boolean };
 
-const demos = {
-  ...Object.fromEntries(charts.map(({ slug }) => [slug, dynamic<Props>(() => import("./showcase-charts").then((m) => m.demos[slug]))])),
+const demos: Record<string, ComponentType<Props>> = {
+  ...chartDemos,
   ...Object.fromEntries(controls.map(({ slug }) => [slug, dynamic<Props>(() => import("./showcase-controls").then((m) => m.demos[slug]))])),
   ...Object.fromEntries(media.map(({ slug }) => [slug, dynamic<Props>(() => import("./showcase-media").then((m) => m.demos[slug]))])),
 };

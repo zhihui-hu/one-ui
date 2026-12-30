@@ -10,7 +10,8 @@
     "https://ui.huzhihui.com/r/audio-level.json",
     "https://ui.huzhihui.com/r/voice-note.json",
     "https://ui.huzhihui.com/r/sounds.json",
-    "https://ui.huzhihui.com/r/use-voice-recorder.json"
+    "https://ui.huzhihui.com/r/use-voice-recorder.json",
+    "https://ui.huzhihui.com/r/button.json"
   ],
   "files": [
     {

@@ -3,18 +3,105 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Globe, Paperclip, Workflow, X } from "lucide-react";
-import { useI18n } from "@/components/i18n/I18nProvider";
 import { AiStatus, type AiStatusStateConfig } from "@/components/ui/ai-status";
 import { AutomationSentence } from "@/components/ui/automation-sentence";
 import { useVoiceRecorder } from "@/lib/use-voice-recorder";
 import { AudioLevel } from "@/components/ui/audio-level";
 import { playSound } from "@/lib/sounds";
-import { format } from "@/lib/i18n/format";
 import {
   PromptBox,
   type PromptBoxStatus,
   type PromptEffort,
 } from "@/components/ui/prompt-box";
+
+const COPY = {
+  en: {
+    heading: "What should we think about?",
+    placeholders: [
+      "Ask anything",
+      "Plan a weekend in Kyoto",
+      "Explain springs like I'm five",
+      "Draft a launch tweet"
+    ],
+    hint: "Hold to think harder",
+    efforts: {
+      quick: "Quick",
+      think: "Think",
+      deep: "Think deeply"
+    },
+    labels: {
+      send: "Send, hold to think harder",
+      stop: "Stop"
+    },
+    attach: "Attach a file",
+    search: "Search the web",
+    automation: "Automation",
+    status: {
+      thinking: "Thinking",
+      thinkingDeeply: "Thinking deeply",
+      writing: "Writing",
+      done: "Done",
+      stopped: "Stopped"
+    },
+    answers: {
+      quick: [
+        "Quick answer, straight off the top. Hold send a little longer next time and I'll think it through first.",
+        "Here's the short version. For anything tricky, hold the button until it turns amber."
+      ],
+      think: [
+        "I gave this a moment of thought before answering. Holding send told me it was worth more than a quick reply, so I weighed a couple of options first.",
+        "Thought about it for a bit. Keep holding past amber to orange and I'll go even deeper next time."
+      ],
+      deep: [
+        "You held all the way to orange, so I took my time. I broke the question into parts, checked each one, and only then wrote this. Long holds are for the questions that deserve them.",
+        "Deep mode. I worked through this step by step before replying, which is slower but more careful. Tap for speed, hold for depth."
+      ]
+    }
+  },
+  zh: {
+    heading: "想一起思考点什么？",
+    placeholders: [
+      "随便问点什么",
+      "规划一个京都周末",
+      "像给五岁小孩讲那样解释弹簧动画",
+      "写一条发布推文"
+    ],
+    hint: "按住以深入思考",
+    efforts: {
+      quick: "快速",
+      think: "思考",
+      deep: "深度思考"
+    },
+    labels: {
+      send: "发送，按住以深入思考",
+      stop: "停止"
+    },
+    attach: "添加附件",
+    search: "联网搜索",
+    automation: "自动化指令",
+    status: {
+      thinking: "思考中",
+      thinkingDeeply: "深度思考中",
+      writing: "写作中",
+      done: "完成",
+      stopped: "已停止"
+    },
+    answers: {
+      quick: [
+        "快速回答，脱口而出。下次多按住发送键一会儿，我会先想清楚再回答。",
+        "这是简短版本。遇到棘手的问题，按住按钮直到它变成琥珀色。"
+      ],
+      think: [
+        "回答之前我稍微想了一下。你按住发送键，说明这个问题值得比快速回复更多的思考，所以我先权衡了几个方案。",
+        "想了一会儿。下次按住越过琥珀色到橙色，我会想得更深入。"
+      ],
+      deep: [
+        "你一直按到了橙色，所以我花了些时间。我把问题拆成几部分，逐一核对，然后才写下这段回答。长按留给值得深思的问题。",
+        "深度模式。回复前我一步步推敲了这个问题，速度慢一些，但更严谨。轻点求快，长按求深。"
+      ]
+    }
+  }
+};
 
 const THINK_MS: Record<string, number> = {
   quick: 500,
@@ -93,10 +180,8 @@ function statusFor(
   return { state: "done", label: undefined };
 }
 
-export default function PromptBoxDemo() {
-  const { m, lang } = useI18n();
-  const t = m.demos.promptbox;
-  const isZh = lang === "zh";
+export default function PromptBoxDemo({ isZh = false }: { isZh?: boolean }) {
+  const t = isZh ? COPY.zh : COPY.en;
   const voice = useVoiceRecorder(isZh);
   const [files, setFiles] = useState<string[]>([]);
   const [search, setSearch] = useState(false);
@@ -110,7 +195,7 @@ export default function PromptBoxDemo() {
     writing: { label: t.status.writing },
     done: {
       label: (elapsed) =>
-        elapsed ? format(t.status.workedFor, { elapsed }) : t.status.done,
+        elapsed ? isZh ? `用时 ${elapsed}` : `Worked for ${elapsed}` : t.status.done,
     },
   };
   const [messages, setMessages] = useState<Message[]>([]);
@@ -355,7 +440,7 @@ export default function PromptBoxDemo() {
           }}
         >
           <AutomationSentence
-            lang={lang}
+            lang={isZh ? "zh" : "en"}
             onApply={insertPrompt}
             onCancel={() => automation.current?.close()}
           />

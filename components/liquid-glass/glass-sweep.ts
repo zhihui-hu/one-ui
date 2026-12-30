@@ -95,6 +95,7 @@
 // COPY THIS FILE VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
 import { drawDom } from './dom-snapshot'
+import { glassEffectDpr, isLowPowerGlass } from './glass-core'
 import { clamp, getGlassEngine, surfaceColorOf } from './engine'
 import { GATHER, leanPage, warmLean, type PageLean } from './glass-gather'
 import { COVER_ZONE, defaultStyle, duration, lightStyle, makeParticles, newFront, particleAt, rimLumps, waveFront, type Palette, type Rect, type RGB, type WaveStyle, type WaveType } from './glass-wave-model'
@@ -433,7 +434,7 @@ function bandOf(): Band | null {
   if (band !== undefined) return band
   band = null
   const canvas = document.createElement('canvas')
-  const gl = canvas.getContext('webgl', { alpha: true, antialias: false, premultipliedAlpha: true, depth: false, stencil: false })
+  const gl = canvas.getContext('webgl', { powerPreference: 'low-power', alpha: true, antialias: false, premultipliedAlpha: true, depth: false, stencil: false })
   if (!gl) return null
   const compile = (type: number, source: string) => {
     const shader = gl.createShader(type)
@@ -546,13 +547,11 @@ function rename(marked: Set<Element>) {
 //     or the right it is the same wave in a mirror: the pictures are taken mirrored and the canvas
 //     is turned over.
 
-type Wave = { canvas: HTMLCanvasElement; renderer: WaveRenderer; pictures: [HTMLCanvasElement, HTMLCanvasElement]; cut: [CSSStyleRule, CSSStyleRule] | null }
+type Wave = { canvas: HTMLCanvasElement; renderer: WaveRenderer; picture: HTMLCanvasElement; cut: [CSSStyleRule, CSSStyleRule] | null }
 let wave: Wave | null | undefined
 
 /** The screen the wave was tuned on: a point is as many CSS px as this screen is larger. */
 const PHONE = 393 * 852
-/** The most pixels a picture of the page is taken at. */
-const MOST = 9_000_000
 /**
  * The wave gathers first, as his does (`anticipation`): the page is drawn towards where it will
  * leave from (what was pressed, for a ring; an edge of the screen, where light gathers and
@@ -561,7 +560,6 @@ const MOST = 9_000_000
  */
 const AT_ONCE: SweepWave = { anticipation: 0, pull: 0, inhale: 0, gatherGlow: 0, gatherDots: 0 }
 
-/** The wave's canvas, its renderer and its two pictures of the page, made on the first sweep. `null`: no WebGL2. */
 function waveOf(): Wave | null {
   if (wave !== undefined) return wave
   wave = null
@@ -572,20 +570,16 @@ function waveOf(): Wave | null {
   canvas.setAttribute('data-glass-skip', '')
   canvas.setAttribute('data-sweep-band', '')
   canvas.style.cssText = 'position:fixed;left:0;top:0;z-index:2147483000;pointer-events:none;margin:0'
-  // Text drawn in a canvas takes its smoothing from the canvas's place in the document: one that
-  // is not in it draws every letter heavier than the page does. So the pictures lie, unseen, in the page.
-  const picture = () => {
-    const made = document.createElement('canvas')
-    made.setAttribute('aria-hidden', 'true')
-    made.setAttribute('data-glass-skip', '')
-    made.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none'
-    return made
-  }
-  const made: Wave = { canvas, renderer, pictures: [picture(), picture()], cut: null }
+  // text smoothing depends on being in the document, and setScreen copies the pixels before the next capture
+  const picture = document.createElement('canvas')
+  picture.setAttribute('aria-hidden', 'true')
+  picture.setAttribute('data-glass-skip', '')
+  picture.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none'
+  const made: Wave = { canvas, renderer, picture, cut: null }
   // A context the GPU took back is made again on the next sweep.
   canvas.addEventListener('webglcontextlost', () => {
     canvas.remove()
-    for (const p of made.pictures) p.remove()
+    picture.remove()
     wave = undefined
   })
   bringCss()
@@ -668,7 +662,7 @@ function turnBehindWave({ point, keep, under, span, above, work, change, S, from
     pressed.inert = false
     if (focused?.isConnected && document.activeElement === document.body) focused.focus({ preventScroll: true })
   }
-  const { canvas, renderer, pictures } = w
+  const { canvas, renderer, picture } = w
   const root = document.documentElement
   const W = innerWidth
   const H = innerHeight
@@ -732,12 +726,11 @@ function turnBehindWave({ point, keep, under, span, above, work, change, S, from
   const src: Rect = { x: css.x / k, y: css.y / k, w: css.w / k, h: css.h / k }
 
   // The pictures the lens reads: the viewport, as the page is in it now.
-  const bs = Math.min(2, devicePixelRatio || 1, Math.sqrt(MOST / (W * H)))
+  const bs = glassEffectDpr(W, H)
   const PW = Math.max(1, Math.round(W * bs))
   const PH = Math.max(1, Math.round(H * bs))
   const skip = (el: Element) => el.hasAttribute('data-glass-skip') || el === keep
-  const take = (which: 0 | 1, slot: 'content' | 'revealed') => {
-    const picture = pictures[which]
+  const take = (slot: 'content' | 'revealed') => {
     if (!picture.isConnected) document.body.appendChild(picture)
     if (picture.width !== PW || picture.height !== PH) {
       picture.width = PW
@@ -747,6 +740,7 @@ function turnBehindWave({ point, keep, under, span, above, work, change, S, from
     if (!ctx) return false
     ctx.setTransform(flipX ? -bs : bs, 0, 0, flipY ? -bs : bs, flipX ? PW : 0, flipY ? PH : 0)
     ctx.globalAlpha = 1
+    ctx.clearRect(0, 0, W, H)
     ctx.fillStyle = surfaceColorOf(document.body)
     ctx.fillRect(0, 0, W, H)
     drawDom(ctx, document.body, { origin: { left: 0, top: 0 }, region: { left: 0, top: 0, right: W, bottom: H }, skip })
@@ -812,7 +806,7 @@ function turnBehindWave({ point, keep, under, span, above, work, change, S, from
     giveBack()
     if (early && two) {
       two = false
-      take(1, 'content')
+      take('content')
     }
   }
   const release_ = (event: Event) => {
@@ -842,14 +836,14 @@ function turnBehindWave({ point, keep, under, span, above, work, change, S, from
     changed.catch(() => {}).then(() => {
       leave()
       two = false
-      take(0, 'content')
+      take('content')
       requestAnimationFrame(run)
     })
   const turn = () => {
     phase = 'turn'
     // The page under the lean is about to be another page: its picture stays as it is.
     lean?.still()
-    take(0, 'content')
+    take('content')
     document.body.appendChild(canvas)
     unname(unnamed)
     root.setAttribute('data-sweep', '')
@@ -862,7 +856,7 @@ function turnBehindWave({ point, keep, under, span, above, work, change, S, from
       late = !(await Promise.race([changed.then(() => true, () => true), wait(FREEZE).then(() => false)]))
       // The new page is there, under the browser's picture of the old one: its own picture is taken now.
       if (!late) {
-        two = take(1, 'revealed')
+        two = take('revealed')
         unname(unnamed)
       }
     })
@@ -896,8 +890,13 @@ function turnBehindWave({ point, keep, under, span, above, work, change, S, from
     sunk.end()
     transition?.skipTransition()
     uncut()
-    if (!renderer.lost) renderer.clear()
     canvas.remove()
+    picture.remove()
+    picture.width = picture.height = 0
+    if (!renderer.lost) {
+      renderer.releaseScreens()
+      canvas.width = canvas.height = 1
+    }
     playing = false
     giveBack()
   }
@@ -1187,7 +1186,7 @@ export function sweepPage({ at: point, keep, under = keep, span, above, tune, wo
   const root = document.documentElement
   const W = innerWidth
   const H = innerHeight
-  const dpr = Math.min(2, devicePixelRatio || 1)
+  const dpr = glassEffectDpr(W, H)
 
   // (A lean that a scroll ended on the way has left the page: the sweep starts one of its own, flat.)
   const held = taken?.lean.canvas.isConnected ? taken : null
@@ -1453,6 +1452,7 @@ export function sweepPage({ at: point, keep, under = keep, span, above, tune, wo
     sunk.end()
     transition?.skipTransition()
     canvas.remove()
+    canvas.width = canvas.height = 1
     playing = false
     if (pressed) {
       pressed.inert = false
@@ -1602,7 +1602,11 @@ export function warmSweep(control?: Element, from: SweepFrom = SWEEP.from): () =
     () => void (SWEEP.look === 'wave' && waveOf() ? null : bandOf()),
   ]
   const next = () => {
-    if (stopped) return
+    if (stopped || isLowPowerGlass()) return
+    if (control) {
+      const box = control.getBoundingClientRect()
+      if (box.bottom <= 0 || box.top >= innerHeight || box.right <= 0 || box.left >= innerWidth) return
+    }
     // (Not under a sweep, a lean or a hidden page: those have, or need, what this would make.)
     const step = !playing && !pulled && canSweep() && getGlassEngine() ? steps.shift() : undefined
     if (!step) return

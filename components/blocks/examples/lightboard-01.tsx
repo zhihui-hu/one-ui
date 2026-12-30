@@ -1,16 +1,13 @@
 "use client";
 
 import * as React from "react";
-import { useI18n } from "@/components/i18n/I18nProvider";
 import { Button } from "@/components/ui/button";
 import { Lightboard } from "@/components/ui/lightboard";
 
 const COLORS = ["#38bdf8", "#34d399", "#fbbf24", "#fb7185"] as const;
 const PRESETS = ["ONE UI", "SHIP FAST", "READY 24/7"] as const;
 
-export default function Demo() {
-  const { lang } = useI18n();
-  const isZh = lang === "zh";
+export default function Demo({ isZh = false }: { isZh?: boolean }) {
   const [text, setText] = React.useState<string>(PRESETS[0]);
   const [color, setColor] = React.useState<string>(COLORS[0]);
   const [speed, setSpeed] = React.useState(85);

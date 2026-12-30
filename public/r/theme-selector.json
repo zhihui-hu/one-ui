@@ -8,8 +8,8 @@
   ],
   "registryDependencies": [
     "utils",
-    "glass-tab-bar",
-    "sounds"
+    "https://ui.huzhihui.com/r/glass-tab-bar.json",
+    "https://ui.huzhihui.com/r/sounds.json"
   ],
   "files": [
     {

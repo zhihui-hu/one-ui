@@ -10,14 +10,8 @@ import {
   type ReactNode,
 } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { drawTrack } from "@/components/liquid-glass/controls/glass/draw";
-import {
-  PRESS,
-  pressedLens,
-  saturate,
-  stepSpring,
-  type Spring,
-} from "@/components/liquid-glass/controls/glass/physics";
+import { clamp, SPRINGS, stepSpring, type Spring } from "@/components/liquid-glass/glass-core";
+import { pressedLens } from "@/components/liquid-glass/controls/glass/physics";
 import { useGlassCanvas } from "@/components/liquid-glass/controls/glass/useGlassCanvas";
 import { createTickFeedback } from "@/lib/sounds";
 import { cn } from "@/lib/utils";
@@ -64,7 +58,7 @@ function rubberBand(overshoot: number) {
 }
 
 function quantize(rawFraction: number, min: number, max: number, step: number | "any") {
-  const raw = min + saturate(rawFraction) * (max - min);
+  const raw = min + clamp(rawFraction) * (max - min);
   const stepped =
     step !== "any" && step > 0 ? min + Math.round((raw - min) / step) * step : raw;
   return Math.min(max, Math.max(min, stepped));
@@ -82,7 +76,7 @@ function useSliderTrack(
   const [overshoot, setOvershoot] = useState(0);
 
   const displayValue = draftValue ?? value;
-  const fraction = max > min ? saturate((displayValue - min) / (max - min)) : 0;
+  const fraction = max > min ? clamp((displayValue - min) / (max - min)) : 0;
 
   useEffect(() => {
     const track = trackRef.current;
@@ -109,7 +103,7 @@ function useSliderTrack(
 
   function updateFromFraction(nextRaw: number) {
     const nextValue = quantize(nextRaw, min, max, step);
-    const ratio = max > min ? saturate((nextValue - min) / (max - min)) : 0;
+    const ratio = max > min ? clamp((nextValue - min) / (max - min)) : 0;
     if (nextValue !== displayValue) tick(step === "any" ? Math.round(ratio * 48) : nextValue, 0.85 + ratio * 0.55);
     if (dragRef.current) dragRef.current.latest = nextValue;
     if (continuous) {
@@ -193,7 +187,7 @@ function DefaultGlassSlider({
   function glassCenter() {
     const state = glassMotion.current;
     const lens = pressedLens(state.press.x, REST, LENS, 1);
-    const press = saturate(state.press.x);
+    const press = clamp(state.press.x);
     const inset = Math.min(length / 2, lens.hx * (1 - 0.44 * press));
     const x = Math.min(
       length - inset,
@@ -206,7 +200,6 @@ function DefaultGlassSlider({
     width: width + MARGIN.x * 2 * UNIT,
     height: (MARGIN.top + MARGIN.bottom) * UNIT,
     unit: UNIT,
-    cursorLight: true,
     step(dt, reducedMotion) {
       const state = glassMotion.current;
       const pressTarget = state.pressed && !disabled ? 1 : 0;
@@ -216,30 +209,27 @@ function DefaultGlassSlider({
         state.stretch = 0;
         return false;
       }
-      const moving = stepSpring(state.value, fraction, 30, 1, dt);
+      const moving = stepSpring(state.value, fraction, { omega: 30, zeta: 1 }, dt);
       const speed = state.value.v * length;
       const stretch = Math.max(-0.04, Math.min(0.04, speed * 9e-5));
       state.stretch += (stretch - state.stretch) * Math.min(1, dt * 18);
-      const pressing = stepSpring(state.press, pressTarget, PRESS.omega, PRESS.zeta, dt);
+      const pressing = stepSpring(state.press, pressTarget, SPRINGS.press, dt);
       return moving || pressing || Math.abs(state.stretch) > 1e-4;
     },
-    draw(bg, _fg, tokens) {
-      const state = glassMotion.current;
-      bg.save();
-      if (rtl) {
-        bg.translate(width + MARGIN.x * 2 * UNIT, 0);
-        bg.scale(-1, 1);
-      }
-      drawTrack(bg, {
+    track(tokens) {
+      return {
         x: MARGIN.x * UNIT,
         y: MARGIN.top * UNIT,
         length: width,
         height: TRACK * UNIT,
-        fillEnd: (MARGIN.x + state.value.x * length) * UNIT,
+        fillEnd: (MARGIN.x + glassMotion.current.value.x * length) * UNIT,
         track: tokens.track,
         accent: tokens.accent,
-      });
-      bg.restore();
+        rtl,
+      };
+    },
+    lens() {
+      const state = glassMotion.current;
       const { lens, x } = glassCenter();
       return {
         ...lens,
@@ -253,6 +243,8 @@ function DefaultGlassSlider({
       };
     },
   });
+
+  useEffect(invalidate, [invalidate, disabled, width, rtl, fraction, className]);
 
   function release(event: PointerEvent<HTMLInputElement>, cancelled = false) {
     if (!finish(event, cancelled)) return;
@@ -297,7 +289,7 @@ function DefaultGlassSlider({
             <canvas
               ref={canvasRef}
               aria-hidden
-              className="pointer-events-none absolute forced-colors:hidden"
+              className={cn("pointer-events-none absolute forced-colors:hidden", !ready && "invisible")}
               style={{
                 left: -MARGIN.x * UNIT,
                 top: AREA_HEIGHT / 2 - MARGIN.top * UNIT,

@@ -1,19 +1,18 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { GlassTabs } from "@/components/ui/glass-tab-bar";
 import { motion, useDragControls, useReducedMotion } from "motion/react";
 import { GripVertical } from "lucide-react";
 import MatrixOrb, { type MatrixOrbState } from "@/components/ui/matrix-orb";
-import { usePreviewControl } from "@/components/preview/PreviewControls";
-import { useI18n } from "@/components/i18n/I18nProvider";
 
 const STATES: MatrixOrbState[] = ["idle", "listening", "thinking"];
 
-export default function MatrixOrbPage() {
-  const { m, lang } = useI18n();
-  const t = m.demos.matrixorb;
-  const [state, setState] = usePreviewControl("state", "listening");
+export default function MatrixOrbPage({ isZh = false }: { isZh?: boolean }) {
+  const [state, setState] = useState<MatrixOrbState>("listening");
+  const labels = isZh
+    ? { idle: "空闲", listening: "聆听中", thinking: "思考中" }
+    : { idle: "Idle", listening: "Listening", thinking: "Thinking" };
   const previewRef = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
   const dragControls = useDragControls();
@@ -23,7 +22,7 @@ export default function MatrixOrbPage() {
       ref={previewRef}
       className="relative flex h-full items-center justify-center"
     >
-      <MatrixOrb state={state as MatrixOrbState} size={200} labels={t.states} />
+      <MatrixOrb state={state} size={200} labels={labels} />
       <motion.div
         drag
         dragControls={dragControls}
@@ -42,12 +41,12 @@ export default function MatrixOrbPage() {
           <GripVertical className="h-5 w-5" />
         </span>
 
-        <GlassTabs
-          aria-label={lang === "zh" ? "光球状态" : "Orb state"}
+        <GlassTabs<MatrixOrbState>
+          aria-label={isZh ? "光球状态" : "Orb state"}
           size="sm"
           value={state}
           onValueChange={setState}
-          options={STATES.map((value) => ({ value, label: t.states[value] }))}
+          options={STATES.map((value) => ({ value, label: labels[value] }))}
           className="min-w-0 [&>button]:px-2 sm:[&>button]:px-3"
         />
       </motion.div>

@@ -2,12 +2,9 @@
 
 import { useState } from "react";
 import { Keyboard, Layers, Sparkles } from "lucide-react";
-import { useI18n } from "@/components/i18n/I18nProvider";
 import { Onboarding, type OnboardingStep } from "@/components/ui/onboarding";
 
-export default function Demo() {
-  const { lang } = useI18n();
-  const zh = lang === "zh";
+export default function Demo({ isZh: zh = false }: { isZh?: boolean }) {
   const [step, setStep] = useState(0);
   const [status, setStatus] = useState<"active" | "done" | "skipped">("active");
 

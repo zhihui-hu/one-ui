@@ -52,6 +52,47 @@ export type RetryPageOptions = ErrorPageOptions & {
   retryAction?: () => void;
 };
 
+type StatusMessage = { headline: string; body: string; action: string };
+type StatusCopy = { code: string; en: StatusMessage; zh: StatusMessage };
+
+export function createLinkPage({ code, en, zh }: StatusCopy, href: string) {
+  return function LinkPage({
+    isZh = false,
+    actionHref = href,
+    ...options
+  }: ErrorPageOptions & { actionHref?: string }) {
+    const { action, ...message } = isZh ? zh : en;
+    return (
+      <ErrorPage
+        {...options}
+        {...message}
+        code={code}
+        isZh={isZh}
+        primary={<a href={actionHref}>{action}</a>}
+      />
+    );
+  };
+}
+
+export function createRetryPage({ code, en, zh }: StatusCopy) {
+  return function RetryPage({
+    isZh = false,
+    retryAction = () => window.location.reload(),
+    ...options
+  }: RetryPageOptions) {
+    const { action, ...message } = isZh ? zh : en;
+    return (
+      <ErrorPage
+        {...options}
+        {...message}
+        code={code}
+        isZh={isZh}
+        primary={<button type="button" onClick={retryAction}>{action}</button>}
+      />
+    );
+  };
+}
+
 type ErrorPageProps = ErrorPageOptions & {
   code: string;
   headline: string;

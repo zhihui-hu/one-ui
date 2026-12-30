@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useSyncExternalStore } from 'react'
 
+import { observeVisibility } from '@/lib/observe-visibility'
 import { cn } from '@/lib/utils'
 
 export type MatrixOrbState = 'idle' | 'listening' | 'thinking'
@@ -49,13 +50,14 @@ function envelope(t: number) {
   return 0.22 + 0.78 * (0.45 + 0.55 * slow) * fast
 }
 
+type OrbPoint = { x: number; y: number; nx: number; ny: number; d: number; radius: number }
+
 function intensityOf(
   state: MatrixOrbState,
-  d: number,
-  nx: number,
-  ny: number,
+  { d, nx, ny }: OrbPoint,
   t: number,
   amplitude: number,
+  orbiters: { x: number; y: number; spread: number }[],
 ) {
   if (state === 'listening') {
     const ripple = 0.5 + 0.5 * Math.sin(d * 4.2 - t * 3)
@@ -64,10 +66,9 @@ function intensityOf(
 
   if (state === 'thinking') {
     let heat = 0
-    for (const o of ORBITERS) {
-      const a = t * o.speed + o.phase
-      const dx = nx - Math.cos(a) * o.radius
-      const dy = ny - Math.sin(a) * o.radius
+    for (const o of orbiters) {
+      const dx = nx - o.x
+      const dy = ny - o.y
       heat += Math.exp(-(dx * dx + dy * dy) / (o.spread * o.spread))
     }
     return 0.26 + 0.8 * Math.min(1, heat)
@@ -139,57 +140,47 @@ const MatrixOrb = ({
         : Math.min(1, Math.max(0, v))
     }
 
+    const points: OrbPoint[] = []
+    for (let iy = 0; iy < grid; iy++) {
+      for (let ix = 0; ix < grid; ix++) {
+        const nx = (ix - half) / half
+        const ny = (iy - half) / half
+        const d = Math.hypot(nx, ny)
+        if (d > 1.12) continue
+        points.push({
+          nx, ny, d,
+          x: (ix - half) * spacing,
+          y: (iy - half) * spacing,
+          radius: maxRadius * Math.exp(-d * d * 1.7),
+        })
+      }
+    }
+    const orbiters = ORBITERS.map((o) => ({ ...o, x: 0, y: 0 }))
     const draw = (t: number, amplitude: number, scale: number) => {
       ctx.clearRect(0, 0, size, size)
-
-      for (let iy = 0; iy < grid; iy++) {
-        for (let ix = 0; ix < grid; ix++) {
-          const nx = (ix - half) / half
-          const ny = (iy - half) / half
-          const d = Math.hypot(nx, ny)
-          // 1.12, not the square's 1.41 corner, is what makes the outline round
-          if (d > 1.12) continue
-
-          let blended = 0
-          for (const s of STATES) {
-            if (weights[s] < 0.001) continue
-            blended += weights[s] * intensityOf(s, d, nx, ny, t, amplitude)
-          }
-
-          const intensity = Math.min(1, Math.max(0, blended))
-          const radius = maxRadius * Math.exp(-d * d * 1.7) * intensity * scale
-          // anything under half a device pixel renders as haze, not a dot
-          if (radius * dpr < 0.5) continue
-
-          ctx.beginPath()
-          ctx.arc(
-            center + (ix - half) * spacing * scale,
-            center + (iy - half) * spacing * scale,
-            radius,
-            0,
-            TAU,
-          )
-          ctx.fill()
+      if (weights.thinking >= 0.001) {
+        for (const o of orbiters) {
+          const angle = t * o.speed + o.phase
+          o.x = Math.cos(angle) * o.radius
+          o.y = Math.sin(angle) * o.radius
         }
       }
-    }
-
-    const reduce =
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
-    if (reduce) {
-      redrawRef.current = () => {
-        const current = stateRef.current
-        for (const s of STATES) weights[s] = s === current ? 1 : 0
-        draw(0, levelAt(0), SCALE[current])
-      }
-      redrawRef.current()
-      return () => {
-        redrawRef.current = null
+      for (const p of points) {
+        let blended = 0
+        for (const s of STATES) {
+          if (weights[s] < 0.001) continue
+          blended += weights[s] * intensityOf(s, p, t, amplitude, orbiters)
+        }
+        const radius = p.radius * Math.min(1, Math.max(0, blended)) * scale
+        if (radius * dpr < 0.5) continue
+        ctx.beginPath()
+        ctx.arc(center + p.x * scale, center + p.y * scale, radius, 0, TAU)
+        ctx.fill()
       }
     }
 
+    const motion = window.matchMedia?.('(prefers-reduced-motion: reduce)')
+    let visible = false
     let t = 0
     let amplitude = 0
     let scale = SCALE[stateRef.current]
@@ -219,10 +210,34 @@ const MatrixOrb = ({
       draw(t, amplitude, scale)
       raf = requestAnimationFrame(frame)
     }
-    raf = requestAnimationFrame(frame)
-
-    return () => cancelAnimationFrame(raf)
-    // state stays out of the deps on purpose: the loop retargets, it never restarts
+    const update = () => {
+      cancelAnimationFrame(raf)
+      redrawRef.current = null
+      if (!visible) return
+      if (motion?.matches) {
+        redrawRef.current = () => {
+          const current = stateRef.current
+          for (const s of STATES) weights[s] = s === current ? 1 : 0
+          scale = SCALE[current]
+          velocity = 0
+          amplitude = levelAt(0)
+          draw(0, amplitude, scale)
+        }
+        redrawRef.current()
+      } else {
+        last = performance.now()
+        raf = requestAnimationFrame(frame)
+      }
+    }
+    motion?.addEventListener('change', update)
+    const disconnect = observeVisibility(canvas, (inView) => {
+      visible = inView
+      update()
+    })
+    return () => {
+      motion?.removeEventListener('change', update)
+      disconnect()
+    }
   }, [size, color, dots, dpr])
 
   useEffect(() => {

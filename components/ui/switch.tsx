@@ -1,20 +1,15 @@
 "use client";
 
 import {
+  useEffect,
   useId,
   useRef,
   useState,
   type ComponentProps,
   type PointerEvent,
 } from "react";
-import { drawTrack, scaleOptics } from "@/components/liquid-glass/controls/glass/draw";
-import {
-  PRESS,
-  pressedLens,
-  saturate,
-  sliderOptics,
-  stepSpring,
-} from "@/components/liquid-glass/controls/glass/physics";
+import { clamp, SPRINGS, stepSpring } from "@/components/liquid-glass/glass-core";
+import { pressedLens, scaleOptics, sliderOptics } from "@/components/liquid-glass/controls/glass/physics";
 import { useGlassCanvas } from "@/components/liquid-glass/controls/glass/useGlassCanvas";
 import { playSound } from "@/lib/sounds";
 import { cn } from "@/lib/utils";
@@ -105,7 +100,6 @@ export function Switch({
     width: canvasWidth,
     height: canvasHeight,
     unit,
-    cursorLight: true,
     step(dt, reduced) {
       const { pos, press } = motion.current;
       const gesture = disabled ? null : drag.current;
@@ -118,14 +112,13 @@ export function Switch({
       }
       const travelling = Math.abs(pos.x - target) > 0.08;
       const moving = gesture?.position != null
-        ? stepSpring(pos, target, 40, 1, dt)
-        : stepSpring(pos, target, 15, 1 - knobBounce, dt);
-      const pressing = stepSpring(press, gesture || travelling ? 1 : 0, PRESS.omega, PRESS.zeta, dt);
+        ? stepSpring(pos, target, { omega: 40, zeta: 1 }, dt)
+        : stepSpring(pos, target, { omega: 15, zeta: 1 - knobBounce }, dt);
+      const pressing = stepSpring(press, gesture || travelling ? 1 : 0, SPRINGS.press, dt);
       return moving || pressing;
     },
-    draw(bg, _fg, tokens) {
-      const { pos, press } = motion.current;
-      drawTrack(bg, {
+    track(tokens) {
+      return {
         x: MARGIN.x * unit,
         y: (MARGIN.top + TRACK.h / 2) * unit,
         length: width,
@@ -133,8 +126,11 @@ export function Switch({
         fillEnd: (MARGIN.x + TRACK.w) * unit,
         track: tokens.track,
         accent: color ?? tokens.accent,
-        fillOpacity: saturate(pos.x),
-      });
+        fillOpacity: clamp(motion.current.pos.x),
+      };
+    },
+    lens() {
+      const { pos, press } = motion.current;
       const optics = scaleOptics(sliderOptics, (KNOB.h * lensScale) / 120);
       const lens = pressedLens(
         press.x,
@@ -155,6 +151,8 @@ export function Switch({
       };
     },
   });
+
+  useEffect(invalidate, [invalidate, on, disabled, unit, color, lensScale, refraction, knobBounce, theme, className, style]);
 
   function commit(next: boolean) {
     if (disabled || next === on) return;
@@ -226,7 +224,7 @@ export function Switch({
         while (trail.length > 2 && event.timeStamp - trail[0].time > FLICK.window) trail.shift();
         const dx = (event.clientX - current.startX) * current.direction;
         if (current.position === null && Math.abs(dx) < 3) return;
-        current.position = saturate(current.startPos + dx / (TRAVEL * unit));
+        current.position = clamp(current.startPos + dx / (TRAVEL * unit));
         if (!ready) setFallbackPosition(current.position);
         invalidate();
       }}
@@ -280,7 +278,7 @@ export function Switch({
       <canvas
         ref={canvasRef}
         aria-hidden
-        className="pointer-events-none absolute max-w-none rtl:-scale-x-100 forced-colors:hidden"
+        className={cn("pointer-events-none absolute max-w-none rtl:-scale-x-100 forced-colors:hidden", !ready && "invisible")}
         style={{
           left: -MARGIN.x * unit,
           top: -MARGIN.top * unit,

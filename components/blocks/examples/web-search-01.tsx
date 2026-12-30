@@ -3,8 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { GripVertical, RotateCcw } from "lucide-react";
-import { useI18n } from "@/components/i18n/I18nProvider";
-import { format } from "@/lib/i18n/format";
 import {
   WebSearch,
   WebSearchAnswer,
@@ -13,6 +11,88 @@ import {
   type WebSource,
   type WebSearchStatus,
 } from "@/components/ui/web-search";
+
+const COPY = {
+  en: {
+    query: "spring animations react",
+    replay: "Replay",
+    sources: {
+      motion: {
+        title: "Spring animations: physics based motion for React",
+        snippet: "Springs simulate real physics, so motion keeps its velocity when it is interrupted and settles naturally."
+      },
+      mdn: {
+        title: "prefers-reduced-motion - CSS media feature",
+        snippet: "Detects if a user has enabled a setting on their device to minimize the amount of non-essential motion."
+      },
+      react: {
+        title: "useEffect: synchronizing with external systems",
+        snippet: "useEffect is a React Hook that lets you synchronize a component with an external system."
+      },
+      webdev: {
+        title: "Animations and performance on the web",
+        snippet: "Animating transform and opacity keeps work on the compositor, so frames stay smooth."
+      },
+      github: {
+        title: "one-ui: animated React components"
+      },
+      vercel: {
+        title: "Building interfaces that feel fast"
+      }
+    },
+    answer: [
+      "Use a spring for anything the user can interrupt, since it keeps its velocity instead of restarting",
+      ". Stick to transform and opacity so the work stays on the compositor",
+      ", and turn the motion off when the user asks for less",
+      ". Start the animation from an effect, not during render",
+      "."
+    ]
+  },
+  zh: {
+    query: "React 弹簧动画",
+    replay: "重播",
+    sources: {
+      motion: {
+        title: "弹簧动画：基于物理的 React 动效",
+        snippet: "弹簧模拟真实物理，动画被打断时会保留速度，并自然地停下来。"
+      },
+      mdn: {
+        title: "prefers-reduced-motion：CSS 媒体特性",
+        snippet: "检测用户是否在设备上开启了减少非必要动效的设置。"
+      },
+      react: {
+        title: "useEffect：与外部系统同步",
+        snippet: "useEffect 是一个 React Hook，用于让组件与外部系统保持同步。"
+      },
+      webdev: {
+        title: "Web 上的动画与性能",
+        snippet: "只对 transform 和 opacity 做动画，工作会留在合成线程，帧率更平稳。"
+      },
+      github: {
+        title: "one-ui：带动画的 React 组件"
+      },
+      vercel: {
+        title: "打造让人觉得快的界面"
+      }
+    },
+    answer: [
+      "用户可能打断的动画都用弹簧，因为它会保留速度，而不是从头开始",
+      "。只对 transform 和 opacity 做动画，让工作留在合成线程",
+      "，并在用户希望减少动效时关闭动画",
+      "。从 effect 中启动动画，不要在渲染期间启动",
+      "。"
+    ]
+  }
+};
+
+const ZH_LABELS: WebSearchLabels = {
+  searching: "正在联网搜索",
+  searchingQuery: (query) => `正在搜索“${query}”`,
+  searched: (count) => `已搜索 ${count} 个网站`,
+  showLess: "收起",
+  showMore: (count) => `再显示 ${count} 个来源`,
+  moreSources: () => "个更多来源",
+};
 
 const favicon = (domain: string) =>
   `https://www.google.com/s2/favicons?domain=${domain}&sz=64`;
@@ -55,27 +135,14 @@ const preload = (urls: string[]) =>
 const ARRIVALS = [600, 1000, 1300, 1800, 2200, 2500];
 const FINISH = 2900;
 
-export default function WebSearchPage() {
-  const { m } = useI18n();
-  const t = m.demos.websearch;
+export default function WebSearchPage({ isZh = false }: { isZh?: boolean }) {
+  const t = isZh ? COPY.zh : COPY.en;
   const sources: WebSource[] = LINKS.map(({ id, url }, i) => ({
     id,
     url,
     favicon: FAVICONS[i],
     ...t.sources[id],
   }));
-  const labels: WebSearchLabels = {
-    searching: t.labels.searching,
-    searchingQuery: (query) => format(t.labels.searchingQuery, { query }),
-    searched: (count) =>
-      format(count === 1 ? t.labels.searchedOne : t.labels.searchedOther, {
-        count,
-      }),
-    showLess: t.labels.showLess,
-    showMore: (count) => format(t.labels.showMore, { count }),
-    moreSources: (count) =>
-      count === 1 ? t.labels.moreSourcesOne : t.labels.moreSourcesOther,
-  };
   const cite = (id: string) =>
     sources.find((source) => source.id === id) ?? sources[0];
   const previewRef = useRef<HTMLDivElement>(null);
@@ -119,7 +186,7 @@ export default function WebSearchPage() {
           status={status}
           query={t.query}
           sources={sources.slice(0, count)}
-          labels={labels}
+          labels={isZh ? ZH_LABELS : undefined}
           linked={false}
         />
 

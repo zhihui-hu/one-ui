@@ -5,7 +5,6 @@ import {
   useCallback,
   useContext,
   useId,
-  useMemo,
   useState,
   type ButtonHTMLAttributes,
   type CSSProperties,
@@ -16,7 +15,7 @@ import {
 import { motion, useReducedMotion } from "motion/react";
 
 import { cn } from "@/lib/utils";
-import { GlassLayer, type GlassMaterial, type GlassOptics } from "./glass-layer";
+import { GlassLayer, usePanelOptics, type GlassMaterial, type GlassOptics } from "./glass-layer";
 
 type SegmentedSize = "sm" | "md" | "lg";
 
@@ -39,24 +38,10 @@ function useGlassSegmented() {
 }
 
 const SEGMENTED_OPTICS: GlassOptics = {
-  bendMode: "radial",
-  borderColor: "#000000",
-  borderAlpha: 0,
-  borderWidth: 0.95,
-  outlineColor: "#000000",
-  outlineAlpha: 0,
-  outlineWidth: 0.1,
-  frostMix: 1,
-  frostEdge: 1,
   saturation: 1.45,
   refraction: 0.9,
   bendDepth: 0.65,
   bendCurve: 10,
-  dispersion: 0,
-  magnify: 0,
-  light: 0,
-  cursorLight: false,
-  shadow: 0,
 };
 
 const DARK = {
@@ -133,22 +118,7 @@ export function GlassSegmented({
     "--glass-seg-blur": `${Math.max(0, blur)}px`,
   } as CSSProperties;
 
-  const glass = useMemo<GlassOptics>(
-    () => ({
-      ...SEGMENTED_OPTICS,
-      ...optics,
-      dark: {
-        tintColor: DARK.tintColor,
-        tint: tint ?? DARK.tint,
-        borderColor: optics?.borderColor ?? DARK.borderColor,
-        borderAlpha: optics?.borderAlpha ?? DARK.borderAlpha,
-        outlineColor: optics?.outlineColor ?? DARK.outlineColor,
-        outlineAlpha: optics?.outlineAlpha ?? DARK.outlineAlpha,
-        ...optics?.dark,
-      },
-    }),
-    [optics, tint],
-  );
+  const glass = usePanelOptics(DARK, tint, optics, SEGMENTED_OPTICS);
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     onKeyDown?.(event);

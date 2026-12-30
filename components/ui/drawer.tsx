@@ -5,6 +5,11 @@ import { createPortal } from "react-dom";
 import { Slot } from "@/lib/slot";
 import { XIcon } from "lucide-react";
 import { Drawer as DrawerPrimitive } from "vaul";
+import {
+  useModalOverlay,
+  type ModalOverlay,
+  type OverlayProps,
+} from "@/lib/use-overlay";
 import { cn } from "@/lib/utils";
 
 function Drawer({
@@ -120,15 +125,7 @@ function DrawerDescription({
   );
 }
 
-type SheetContextValue = {
-  open: boolean;
-  present: boolean;
-  setOpen: (open: boolean) => void;
-  titleId: string;
-  descriptionId: string;
-};
-
-const SheetContext = React.createContext<SheetContextValue | null>(null);
+const SheetContext = React.createContext<ModalOverlay | null>(null);
 
 function useSheet() {
   const ctx = React.useContext(SheetContext);
@@ -136,59 +133,10 @@ function useSheet() {
   return ctx;
 }
 
-type SheetProps = {
-  open?: boolean;
-  defaultOpen?: boolean;
-  onOpenChange?: (open: boolean) => void;
-  children: React.ReactNode;
-};
-
-function Sheet({
-  open: controlledOpen,
-  defaultOpen = false,
-  onOpenChange,
-  children,
-}: SheetProps) {
-  const [uncontrolled, setUncontrolled] = React.useState(defaultOpen);
-  const isControlled = controlledOpen !== undefined;
-  const open = isControlled ? controlledOpen : uncontrolled;
-  const [present, setPresent] = React.useState(open);
-  if (open && !present) setPresent(true);
-  const titleId = React.useId();
-  const descriptionId = React.useId();
-
-  React.useEffect(() => {
-    if (open) return;
-    const id = setTimeout(() => setPresent(false), 190);
-    return () => clearTimeout(id);
-  }, [open]);
-
-  const setOpen = React.useCallback(
-    (next: boolean) => {
-      if (!isControlled) setUncontrolled(next);
-      onOpenChange?.(next);
-    },
-    [isControlled, onOpenChange],
-  );
-
-  React.useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [open, setOpen]);
-
+function Sheet({ children, ...props }: OverlayProps) {
+  const overlay = useModalOverlay(props, 190);
   return (
-    <SheetContext.Provider
-      value={{ open, present, setOpen, titleId, descriptionId }}
-    >
+    <SheetContext.Provider value={overlay}>
       {children}
     </SheetContext.Provider>
   );

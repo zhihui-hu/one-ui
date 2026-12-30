@@ -4,7 +4,8 @@
   "title": "Pull to refresh",
   "description": "Pull down or use the refresh control to update a local feed.",
   "dependencies": [
-    "lucide-react"
+    "lucide-react",
+    "motion"
   ],
   "registryDependencies": [
     "https://ui.huzhihui.com/r/pull-to-refresh.json"

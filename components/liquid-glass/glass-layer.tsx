@@ -42,7 +42,7 @@
 // and bends what really lies behind it. COPY VERBATIM.
 // MIT — https://github.com/bilalgursen/liquid-glass
 
-import { isValidElement, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react'
+import { isValidElement, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react'
 
 import { drawAround, drawDom } from './dom-snapshot'
 import {
@@ -153,6 +153,45 @@ export type GlassOptics = {
   shadowFlush?: boolean
   /** Dark glass (on a dark page): its own tint cover (in place of `tint`), tint colour (in place of black; `tintColor` still wins) and rim line. Unset values follow the rest. */
   dark?: { tint?: number; tintColor?: string; borderColor?: string; borderAlpha?: number; outlineColor?: string; outlineAlpha?: number }
+}
+
+export function usePanelOptics(
+  dark: Required<NonNullable<GlassOptics['dark']>>,
+  tint: number | undefined,
+  optics?: GlassOptics,
+  defaults?: GlassOptics,
+) {
+  return useMemo<GlassOptics>(() => ({
+    bendMode: 'radial',
+    borderColor: '#000000',
+    borderAlpha: 0,
+    borderWidth: 0.95,
+    outlineColor: '#000000',
+    outlineAlpha: 0,
+    outlineWidth: 0.1,
+    frostMix: 1,
+    frostEdge: 1,
+    saturation: 1.5,
+    refraction: 1,
+    bendDepth: 0.7,
+    bendCurve: 12,
+    dispersion: 0,
+    magnify: 0,
+    light: 0,
+    cursorLight: false,
+    shadow: 0,
+    ...defaults,
+    ...optics,
+    dark: {
+      tintColor: dark.tintColor,
+      tint: tint ?? dark.tint,
+      borderColor: optics?.borderColor ?? dark.borderColor,
+      borderAlpha: optics?.borderAlpha ?? dark.borderAlpha,
+      outlineColor: optics?.outlineColor ?? dark.outlineColor,
+      outlineAlpha: optics?.outlineAlpha ?? dark.outlineAlpha,
+      ...optics?.dark,
+    },
+  }), [dark, tint, defaults, optics])
 }
 
 export type GlassLayerProps = {

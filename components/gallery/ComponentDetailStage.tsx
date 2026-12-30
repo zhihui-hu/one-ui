@@ -1,8 +1,8 @@
 "use client";
 
 import { useRef, useState, type ReactNode } from "react";
-import { ArrowUpRight, Play, RotateCcw, Square } from "lucide-react";
-import { CatalogStage } from "@/components/catalog/CatalogStage";
+import { ArrowUpRight } from "lucide-react";
+import { CatalogStage, DemoControls } from "@/components/catalog/CatalogStage";
 import CatalogCodeAccordion from "@/components/catalog/CatalogCodeAccordion";
 import { SyntheticCursorOverlay } from "@/components/catalog/DemoPlayer";
 import CopyButton from "@/components/CopyButton";
@@ -24,11 +24,6 @@ import {
   type ComponentItem,
 } from "@/lib/components";
 import { format } from "@/lib/i18n/format";
-import { playSound } from "@/lib/sounds";
-import { cn } from "@/lib/utils";
-
-const TOOL_BTN =
-  "grid size-9 cursor-pointer place-items-center rounded-full border border-black/[0.07] bg-white/88 text-foreground shadow-xs backdrop-blur-xl transition-transform hover:scale-95 active:scale-90 dark:border-white/[0.1] dark:bg-[#1e1e21]/90";
 
 type DocTab = "overview" | "props" | "usage";
 
@@ -104,58 +99,15 @@ export default function ComponentDetailStage({
         ) : undefined
       }
       stageFooter={
-        <>
-          <button
-            type="button"
-            aria-pressed={playing}
-            onClick={() => {
-              playSound(playing ? "close" : "pop", { volume: 0.5 });
-              setPlaying((v) => !v);
-            }}
-            aria-label={
-              playing
-                ? zh
-                  ? "停止演示"
-                  : "Stop demonstration"
-                : zh
-                  ? "演示交互"
-                  : "Show me how"
-            }
-            title={
-              playing
-                ? zh
-                  ? "停止演示"
-                  : "Stop demonstration"
-                : zh
-                  ? "演示交互"
-                  : "Show me how"
-            }
-            className={cn(
-              TOOL_BTN,
-              playing &&
-                "border-transparent bg-foreground text-background dark:bg-foreground",
-            )}
-          >
-            {playing ? (
-              <Square className="size-3 fill-current" />
-            ) : (
-              <Play className="size-3.5 translate-x-[0.5px] fill-current" />
-            )}
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              playSound("reset", { volume: 0.65 });
-              setPlaying(false);
-              setRevision((value) => value + 1);
-            }}
-            aria-label={zh ? "重置预览" : "Reset preview"}
-            title={zh ? "重置预览" : "Reset preview"}
-            className={TOOL_BTN}
-          >
-            <RotateCcw className="size-4" />
-          </button>
-        </>
+        <DemoControls
+          playing={playing}
+          onPlayingChange={setPlaying}
+          onReset={() => {
+            setPlaying(false);
+            setRevision((value) => value + 1);
+          }}
+          resetLabel={zh ? "重置预览" : "Reset preview"}
+        />
       }
       panelContent={
         <div className="space-y-6">

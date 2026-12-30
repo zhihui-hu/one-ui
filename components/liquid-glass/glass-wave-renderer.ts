@@ -38,6 +38,7 @@
      clear, so the page underneath is the real thing, sharp and interactive,
      and the colour is laid straight over it. */
 
+import { glassContext } from './glass-core'
 import { COVER_ZONE, LUMPS, oklab, type Front, type WaveStyle } from './glass-wave-model'
 
 const VERT = `#version 300 es
@@ -556,14 +557,7 @@ export class WaveRenderer {
     options: RendererOptions = {},
   ) {
     this.alpha = !!options.alpha
-    const gl = canvas.getContext('webgl2', {
-      antialias: false,
-      premultipliedAlpha: true,
-      alpha: this.alpha,
-      depth: false,
-      stencil: false,
-      preserveDrawingBuffer: false,
-    })
+    const gl = glassContext(canvas, this.alpha)
     this.ok = !!gl
     this.gl = gl as WebGL2RenderingContext
     if (!gl) {
@@ -949,19 +943,22 @@ export class WaveRenderer {
     this.clear()
   }
 
+  releaseScreens() {
+    this.clearScreen('content')
+    this.clearScreen('revealed')
+    for (const target of this.scratches.values()) this.drop(target)
+    this.scratches.clear()
+  }
+
   /* Frees the textures and programs, but keeps the context: React's strict
      mode mounts the same canvas again straight after, and a lost context
      would not come back. The canvas going away frees it. */
   dispose() {
     if (!this.ok) return
     const gl = this.gl
-    this.dropScreen(this.screens.content)
-    this.dropScreen(this.screens.revealed)
-    this.screens = { content: null, revealed: null }
+    this.releaseScreens()
     if (this.blank) gl.deleteTexture(this.blank)
     this.blank = null
-    for (const t of this.scratches.values()) this.drop(t)
-    this.scratches.clear()
     for (const p of [this.main, this.blur, this.copy, this.dot]) gl.deleteProgram(p.p)
     gl.deleteBuffer(this.quad)
     gl.deleteBuffer(this.dots)

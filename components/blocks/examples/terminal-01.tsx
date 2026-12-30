@@ -1,13 +1,9 @@
 "use client";
 
 import { useMemo } from "react";
-import { useI18n } from "@/components/i18n/I18nProvider";
 import { TerminalAnimation, type TerminalStep } from "@/components/ui/terminal-animation";
 
-export default function Demo() {
-  const { lang } = useI18n();
-  const zh = lang === "zh";
-
+export default function Demo({ isZh: zh = false }: { isZh?: boolean }) {
   const steps = useMemo<TerminalStep[]>(
     () => [
       {
@@ -33,7 +29,7 @@ export default function Demo() {
     <div className="grid h-full place-items-center p-6">
       <TerminalAnimation
         steps={steps}
-        title={zh ? "zsh : one-ui" : "zsh : one-ui"}
+        title="zsh : one-ui"
         className="max-w-lg"
       />
     </div>

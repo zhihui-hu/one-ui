@@ -8,7 +8,7 @@
   ],
   "registryDependencies": [
     "utils",
-    "button"
+    "https://ui.huzhihui.com/r/button.json"
   ],
   "files": [
     {

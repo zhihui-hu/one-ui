@@ -39,6 +39,7 @@
 // COPY THIS FILE VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
 import { drawDom } from './dom-snapshot'
+import { glassContext, glassEffectDpr, isLowPowerGlass } from './glass-core'
 import { clamp, getGlassEngine, surfaceColorOf } from './engine'
 
 /**
@@ -235,7 +236,7 @@ function fieldOf(): Field | null {
   if (field !== undefined) return field
   field = null
   const canvas = document.createElement('canvas')
-  const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false })
+  const gl = glassContext(canvas)
   const picture = document.createElement('canvas')
   const ctx = picture.getContext('2d')
   if (!gl || !ctx) return null
@@ -309,7 +310,10 @@ function keepAhead(key: string, keep: Element | undefined, skip: (el: Element) =
   const drop = () => {
     observer.disconnect()
     off.abort()
-    if (ahead === mine) ahead = null
+    if (ahead === mine) {
+      ahead = null
+      queueMicrotask(releaseIdleField)
+    }
   }
   const observer = new MutationObserver((records) => void (changed(records) && drop()))
   const mine = { key, keep, fresh: () => !changed(observer.takeRecords()), drop }
@@ -322,6 +326,15 @@ function keepAhead(key: string, keep: Element | undefined, skip: (el: Element) =
 type Run = { end: () => void; gather: number }
 /** The gather that is on the page now. */
 let running: Run | null = null
+
+// a new lean can take over the texture in the same task
+function releaseIdleField() {
+  if (running || ahead || !field?.tex) return
+  field.gl.deleteTexture(field.tex)
+  field.tex = null
+  field.picture.width = field.picture.height = 0
+  field.canvas.width = field.canvas.height = 1
+}
 
 const ease = (t: number) => t * t * (3 - 2 * t)
 
@@ -378,7 +391,7 @@ function play(
   const w = right - left
   const h = bottom - top
   if (w < 8 || h < 8) return null
-  const dpr = Math.min(2, devicePixelRatio || 1)
+  const dpr = glassEffectDpr(w, h)
 
   // The page takes over from where the last gather had it.
   const from = running?.gather ?? 0
@@ -393,7 +406,9 @@ function play(
     stale = true
     ahead?.drop()
   }
+  let lastFrame: Frame | null = null
   const take = () => {
+    lastFrame = null
     stale = false
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     ctx.fillStyle = surfaceColorOf(document.body)
@@ -413,7 +428,7 @@ function play(
       const box = target.getBoundingClientRect()
       return box.width > 0 && box.height > 0 && box.right > left && box.left < right && box.bottom > top && box.top < bottom
     })
-  // (A size written again, even the same one, throws the canvas's memory away and makes it anew.)
+  if (warm && moving()) return null
   const pw = Math.round(w * dpr)
   const ph = Math.round(h * dpr)
   for (const c of [picture, canvas]) {
@@ -444,8 +459,7 @@ function play(
     f.th = picture.height
   } else gl.bindTexture(gl.TEXTURE_2D, f.tex)
   if (!ready) take()
-  // A page that plays by itself (an animation, a video, a canvas) has no picture that lasts.
-  if (warm && !stale && !moving() && ![...document.querySelectorAll('video, canvas')].some((el) => el !== canvas && !options.keep?.contains(el) && !el.closest('[data-glass-skip]'))) keepAhead(key, options.keep, skip)
+  if (warm && !stale) keepAhead(key, options.keep, skip)
   let takenAt = performance.now()
 
   const scale = clamp(span / 600, 0.25, 1)
@@ -474,6 +488,7 @@ function play(
     const where = kept ? `${kept.left},${kept.top},${kept.width},${kept.height}` : ''
     if (!kept || where === keptAt) return
     keptAt = where
+    lastFrame = null
     gl.uniform4f(at.uKeep, kept.left + kept.width / 2 - left, kept.top + kept.height / 2 - top, kept.width / 2, kept.height / 2)
     gl.uniform1f(at.uKeepR, Math.min(kept.width / 2, kept.height / 2, keepRadius))
     // Its room is as much smaller as it is drawn smaller (a slide that goes in with the page).
@@ -497,7 +512,10 @@ function play(
     removeEventListener('scroll', scrolled, { capture: true })
     removeEventListener('resize', end)
     canvas.remove()
-    if (running === run) running = null
+    if (running === run) {
+      running = null
+      queueMicrotask(releaseIdleField)
+    }
   }
   // (Once the picture is fixed the page under it is changing, and may scroll as it does: its caller ends it.)
   const scrolled = () => {
@@ -526,6 +544,8 @@ function play(
       end()
       return false
     }
+    if (lastFrame && lastFrame.gather === page.gather && lastFrame.haze === page.haze && lastFrame.front === page.front && lastFrame.ring === page.ring) return true
+    lastFrame = page
     run.gather = page.gather
     // How far out of the point this frame can show anything: all of the field while a ripple runs.
     const far = page.ring > 0 ? reach : shownWithin(Math.abs(page.gather) * pull, Math.abs(page.haze) * hazePx, fades, reach)
@@ -611,7 +631,11 @@ export function gatherPage(point: { x: number; y: number }, options: GatherOptio
  * that picture is let go, and a caller may make it again. Nothing happens while a gather is on the page.
  */
 export function warmLean(point: { x: number; y: number }, options: GatherOptions = {}, missing: () => void = () => {}): void {
-  if (running) return
+  if (running || typeof document === 'undefined' || isLowPowerGlass()) return
+  // canvas and video pixels can change without a dom mutation
+  for (const el of document.querySelectorAll('video, canvas')) {
+    if (!options.keep?.contains(el) && !el.closest('[data-glass-skip]')) return
+  }
   play(point, options, () => null, undefined, missing)?.end()
 }
 
