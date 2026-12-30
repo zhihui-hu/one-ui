@@ -16,7 +16,7 @@
 // COPY THIS FILE VERBATIM. Do not rewrite or "simplify" the shader: the look comes
 // from the exact constants below. MIT — https://github.com/bilalgursen/liquid-glass
 
-import { clamp, glassContext, glassDpr, HANDED_ON, isLowPowerGlass, lerp, LIGHT, stepSpring, type Spring } from './glass-core'
+import { clamp, glassContext, glassDpr, HANDED_ON, isLowPowerGlass, lerp, LIGHT, stepSpring, watchGlassDpr, type Spring } from './glass-core'
 
 export { clamp, glassDpr, HANDED_ON, isLowPowerGlass, isSoftwareWebGL, lerp, LIGHT, SPRINGS, stepSpring, type Spring } from './glass-core'
 
@@ -3076,7 +3076,7 @@ function createEngine(): GlassEngine | null {
       st.width = `${m.width}px`
       st.height = `${m.height}px`
     }
-    const dpr = glassDpr(gl)
+    const dpr = glassDpr(gl, m)
     const devW = Math.max(2, Math.round(m.width * dpr))
     const devH = Math.max(2, Math.round(m.height * dpr))
     if (v.canvas.width !== devW || v.canvas.height !== devH) {
@@ -3960,10 +3960,11 @@ function createEngine(): GlassEngine | null {
   themeObserver.observe(document.body, { attributes: true, attributeFilter: ['data-theme'], subtree: true })
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', invalidateAll, { signal })
   reduced.addEventListener('change', invalidateAll, { signal })
-  // A radial bend scales with the viewport.
-  window.addEventListener('resize', invalidateAll, { passive: true, signal })
+  let unwatchDpr: (() => void) | undefined
   glCanvas.addEventListener('webglcontextlost', () => {
     dead = true
+    unwatchDpr?.()
+    unwatchDpr = undefined
     listeners.abort()
     themeObserver.disconnect()
     cancelAnimationFrame(raf)
@@ -4009,6 +4010,8 @@ function createEngine(): GlassEngine | null {
   return {
     prepare,
     add: (v) => {
+      // radial bends depend on viewport size even when the pixel ratio stays the same
+      if (!views.size && !dead) unwatchDpr = watchGlassDpr(invalidateAll, { viewport: true })
       views.add(v)
       meltsChanged = true
       wake()
@@ -4017,7 +4020,11 @@ function createEngine(): GlassEngine | null {
       views.delete(v)
       shown.delete(v)
       scrolling.beside.delete(v)
-      if (!views.size) queueMicrotask(releaseIdleBuffers)
+      if (!views.size) {
+        unwatchDpr?.()
+        unwatchDpr = undefined
+        queueMicrotask(releaseIdleBuffers)
+      }
       lights.delete(v)
       flashes.delete(v)
       // The glass that melted into it lets go.

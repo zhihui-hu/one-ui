@@ -88,9 +88,39 @@ export function isLowPowerGlass(gl?: WebGL2RenderingContext | null): boolean {
   return low
 }
 
-export function glassDpr(gl?: WebGL2RenderingContext | null): number {
-  const raw = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1
-  return Math.min(raw, isLowPowerGlass(gl) ? 1 : 1.5)
+const deviceDpr = () => typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1
+
+export function glassDpr(gl?: WebGL2RenderingContext | null, size?: { width: number; height: number }): number {
+  const native = deviceDpr()
+  const lowPower = isLowPowerGlass(gl)
+  const baseline = lowPower ? 1 : 1.5
+  if (!size || native <= baseline) return Math.min(native, baseline)
+
+  const detailPixelBudget = (lowPower ? 128 : 256) * 1024
+  const area = Math.max(1, size.width * size.height)
+  return Math.min(native, Math.max(baseline, Math.sqrt(detailPixelBudget / area)))
+}
+
+export function watchGlassDpr(refresh: () => void, { viewport = false } = {}) {
+  let dpr = deviceDpr()
+  const resolution = () => window.matchMedia(`(resolution: ${dpr}dppx)`)
+  let query = resolution()
+  const update = (event: Event) => {
+    const next = deviceDpr()
+    if (next !== dpr) {
+      query.removeEventListener('change', update)
+      dpr = next
+      query = resolution()
+      query.addEventListener('change', update)
+    } else if (!viewport || event.type !== 'resize') return
+    refresh()
+  }
+  query.addEventListener('change', update)
+  window.addEventListener('resize', update, { passive: true })
+  return () => {
+    query.removeEventListener('change', update)
+    window.removeEventListener('resize', update)
+  }
 }
 
 export function glassEffectDpr(width: number, height: number) {

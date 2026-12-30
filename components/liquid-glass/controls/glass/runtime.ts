@@ -1,5 +1,5 @@
 // the lens shader is adapted from the hero slider's three.js TSL glass pass.
-import { glassContext, glassDpr, HANDED_ON, isLowPowerGlass, LIGHT, stepSpring, type Spring } from '../../glass-core'
+import { glassContext, glassDpr, HANDED_ON, isLowPowerGlass, LIGHT, stepSpring, watchGlassDpr, type Spring } from '../../glass-core'
 import { drawTrack, sameTrack, type GlassTrack } from './draw'
 import type { LensState } from './physics'
 import { glassTokens, hexToRgb, type GlassThemeName, type GlassTokens } from './tokens'
@@ -411,6 +411,7 @@ async function createRuntime() {
 
   const views = new Map<Element, View>()
   const visible = new Set<View>()
+  let unwatchDpr: (() => void) | undefined
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
   let raf = 0
   let last = 0
@@ -488,7 +489,7 @@ async function createRuntime() {
   new MutationObserver(refresh).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
 
   function updateTrack(v: View, spec: GlassViewSpec, track: GlassTrack) {
-    const dpr = glassDpr(gl)
+    const dpr = glassDpr(gl, spec)
     const devW = Math.max(2, Math.round(spec.width * dpr))
     const devH = Math.max(2, Math.round(spec.height * dpr))
     const resized = devW !== v.devW || devH !== v.devH
@@ -717,9 +718,33 @@ async function createRuntime() {
     block[at.uLightMix] = u.lightMix
     block.set(u.light, at.uLight)
     gl.bufferSubData(gl.UNIFORM_BUFFER, 0, block)
+
+    // without a shadow, only the track, lens and their antialiased edges can cover pixels
+    const track = u.shOp === 0 ? v.track : null
+    let left = 0
+    let top = 0
+    let right = v.devW
+    let bottom = v.devH
+    if (track) {
+      const { x, y, length, height, fillEnd, rtl } = track
+      const pad = 2
+      const startX = x * v.dpr
+      const endX = Math.max(x + length, x + height, fillEnd) * v.dpr
+      const trackLeft = rtl ? v.devW - endX : startX
+      const trackRight = rtl ? v.devW - startX : endX
+      left = Math.max(0, Math.floor(Math.min(trackLeft, (v.lensX - v.lensHx) * u.unit)) - pad)
+      right = Math.min(v.devW, Math.ceil(Math.max(trackRight, (v.lensX + v.lensHx) * u.unit)) + pad)
+      top = Math.max(0, Math.floor(Math.min((y - height / 2) * v.dpr, (v.lensY - v.lensHy) * u.unit)) - pad)
+      bottom = Math.min(v.devH, Math.ceil(Math.max((y + height / 2) * v.dpr, (v.lensY + v.lensHy) * u.unit)) + pad)
+      gl.enable(gl.SCISSOR_TEST)
+      gl.scissor(left, glH - bottom, right - left, bottom - top)
+    }
     gl.drawArrays(gl.TRIANGLES, 0, 6)
+    if (track) gl.disable(gl.SCISSOR_TEST)
     v.ctx.clearRect(0, 0, v.devW, v.devH)
-    v.ctx.drawImage(glCanvas, 0, 0, v.devW, v.devH, 0, 0, v.devW, v.devH)
+    const w = right - left
+    const h = bottom - top
+    v.ctx.drawImage(glCanvas, left, top, w, h, left, top, w, h)
     v.renders++
     v.renderMs += performance.now() - start
     if (!v.ready) {
@@ -833,6 +858,7 @@ async function createRuntime() {
         renders: 0,
         renderMs: 0,
       }
+      if (!views.size) unwatchDpr = watchGlassDpr(refresh)
       views.set(canvas, view)
       io.observe(canvas)
       return {
@@ -849,6 +875,8 @@ async function createRuntime() {
           gl.deleteTexture(view.bgTex)
           if (!visible.size) stop()
           if (!views.size) {
+            unwatchDpr?.()
+            unwatchDpr = undefined
             glW = glCanvas.width = 1
             glH = glCanvas.height = 1
             beam.over = null
