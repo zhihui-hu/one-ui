@@ -1,12 +1,6 @@
-name: Update dependencies
+name: Manually merge Dependabot npm updates
 
 on:
-  workflow_run:
-    workflows: [Dependency check]
-    types: [completed]
-    branches: ["dependabot/npm_and_yarn/**"]
-  schedule:
-    - cron: "17 21 * * *"
   workflow_dispatch:
 
 concurrency:
@@ -17,12 +11,7 @@ permissions: {}
 
 jobs:
   list:
-    if: >-
-      github.ref == 'refs/heads/main' &&
-      (github.event_name != 'workflow_run' ||
-        (github.event.workflow_run.event == 'pull_request' &&
-         github.event.workflow_run.conclusion == 'success' &&
-         github.event.workflow_run.head_repository.full_name == github.repository))
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

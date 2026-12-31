@@ -1,0 +1,29 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "enabledManagers": ["npm"],
+  "includePaths": ["package.json", "pnpm-lock.yaml"],
+  "automerge": false,
+  "ignoreUnstable": true,
+  "respectLatest": true,
+  "rangeStrategy": "bump",
+  "prHourlyLimit": 0,
+  "packageRules": [
+    {
+      "matchDatasources": ["npm"],
+      "allowedVersions": "/^\\d+\\.\\d+\\.\\d+(?:\\+[0-9A-Za-z.-]+)?$/"
+    },
+    {
+      "matchDepTypes": ["packageManager"],
+      "enabled": false
+    },
+    {
+      "matchUpdateTypes": ["minor", "patch"],
+      "matchIsBreaking": false,
+      "groupName": "non-breaking dependencies"
+    }
+  ],
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": ["at any time"]
+  }
+}

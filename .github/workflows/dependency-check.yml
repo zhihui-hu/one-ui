@@ -21,7 +21,7 @@ permissions:
 jobs:
   lockfile:
     runs-on: ubuntu-latest
-    timeout-minutes: ${{ inputs.pull && 20 || 5 }}
+    timeout-minutes: ${{ (inputs.pull || startsWith(github.head_ref, 'renovate/')) && 20 || 5 }}
     outputs:
       base: ${{ steps.revision.outputs.base }}
       head: ${{ steps.revision.outputs.head }}
@@ -117,7 +117,9 @@ jobs:
 
       - name: Build the proposed merge
         id: build
-        if: inputs.pull && steps.versions.outputs.current == 'true'
+        if: >-
+          (inputs.pull && steps.versions.outputs.current == 'true') ||
+          (github.event_name == 'pull_request' && startsWith(github.head_ref, 'renovate/'))
         env:
           NEXT_TELEMETRY_DISABLED: 1
         run: |
