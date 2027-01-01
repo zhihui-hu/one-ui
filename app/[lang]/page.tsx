@@ -23,7 +23,7 @@ export async function generateMetadata({
 
 export default async function Home({ params }: LocaleParams) {
   const lang = await resolveLocale(params);
-  const { home } = getMessages(lang);
+  const { home, demos } = getMessages(lang);
   const homeComponents =
     lang === "en"
       ? undefined
@@ -137,9 +137,9 @@ export default async function Home({ params }: LocaleParams) {
     </>
   );
 
-  return homeComponents ? (
-    <I18nScope components={homeComponents}>{content}</I18nScope>
-  ) : (
-    content
+  return (
+    <I18nScope components={homeComponents} demos={demos}>
+      {content}
+    </I18nScope>
   );
 }

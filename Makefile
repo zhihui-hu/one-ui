@@ -8,7 +8,7 @@ DEV_PORT := 27552
 help:
 	@echo "One UI | Animated React components and shadcn registry"
 	@echo ""
-	@echo "  make dev        Start Next.js at http://127.0.0.1:$(DEV_PORT)"
+	@echo "  make dev        Start Next.js on localhost and 127.0.0.1 (port $(DEV_PORT))"
 	@echo "  make build      Build the site and registry"
 	@echo "  make registry   Generate the shadcn registry JSON files"
 	@echo "  make deploy     Build and deploy to Cloudflare Workers"
@@ -39,7 +39,7 @@ dev:
 			exit 1; \
 		fi; \
 	fi; \
-	exec $(PNPM) run dev --hostname 127.0.0.1 --port $(DEV_PORT)
+	exec $(PNPM) run dev --port $(DEV_PORT)
 
 build:
 	@$(PNPM) run build
