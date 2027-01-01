@@ -713,7 +713,11 @@ export function Demo() {
       },
       {
         name: "action",
-        type: "{ label: string; onClick: () => void }",
+        type: "{ label: string; onClick: () => void; dismissOnClick?: boolean }",
+      },
+      {
+        name: "copyText",
+        type: "string | boolean",
       },
       {
         name: "duration",
@@ -737,7 +741,7 @@ export function Demo() {
       {
         name: "ripple",
         type: "boolean",
-        default: "true",
+        default: "false",
       },
       {
         name: "swipeDirections",

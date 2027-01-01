@@ -204,19 +204,20 @@
   "toast": {
     "name": "消息提示",
     "description": "一个带有动画状态图标的 toast 通知，基于 Sonner 构建。",
-    "interaction": "新通知出现时，波纹从通知附近向外扩散。悬停会展开通知堆叠，异步通知会在原位从加载圈切换为勾或叉。可以滑动关闭、点击操作按钮，或悬停显示关闭按钮。",
+    "interaction": "普通提示会自动消失，错误提示会常驻并提供复制按钮，重要事项可按需开启波纹提醒。悬停会展开通知堆叠，异步通知会在原位从加载圈切换为勾或叉。",
     "props": {
       "toast(title, options)": "显示一条普通 toast 并返回其 id。toast.success、toast.error、toast.warning、toast.info 和 toast.loading 接受相同参数，并附加状态图标。",
       "toast.promise": "在任务完成前显示 messages.loading，之后在同一条 toast 中切换为 messages.success 或 messages.error。二者都可以是接收结果的函数。",
       "description": "标题下方弱化显示的第二行文字。",
-      "action": "右侧的连续曲率圆角按钮。点击会执行 onClick 并关闭通知。",
-      "duration": "toast 关闭前的毫秒数。加载中的 toast 会一直保留，直到被更新或关闭。",
+      "action": "右侧的连续曲率圆角按钮。点击会执行 onClick，默认同时关闭通知。",
+      "copyText": "在右侧显示带文字的复制按钮，点击不关闭通知。错误 toast 默认启用并自动复制错误信息，传 false 可隐藏。",
+      "duration": "toast 关闭前的毫秒数。默认普通和成功为 4000ms，警告和带操作按钮为 6000ms，错误与加载中需手动关闭或更新。",
       "id": "复用 id 可更新已显示的 toast，而不是新增一条。",
       "dismissible": "显示关闭按钮并允许滑动关闭。",
       "position": "通知堆叠的位置。Toaster 也接受 Sonner 的 expand、visibleToasts、offset、duration 和 hotkey 等属性。",
-      "ripple": "在支持 WebGL2 时为新通知播放玻璃波纹。设为 false 或开启系统的减少动态效果即可关闭波纹。",
+      "ripple": "在支持 WebGL2 时播放玻璃波纹以吸引注意。默认关闭，可在单条 toast 或 Toaster 上开启，减少动态效果设置会自动禁用。",
       "gap": "用于 Toaster，展开后各 toast 之间的间距（像素）。",
-      "labels": "在 Toaster 上设置，覆盖所有 toast 关闭按钮的无障碍标签。",
+      "labels": "在 Toaster 上设置，覆盖关闭与复制按钮的文案和无障碍标签。",
       "swipeDirections": "可滑动关闭的方向。默认支持左右和靠近通知的上下边缘方向。"
     },
     "credits": [

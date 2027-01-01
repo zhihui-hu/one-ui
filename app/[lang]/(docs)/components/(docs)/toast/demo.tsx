@@ -25,10 +25,13 @@ export default function ToastPage() {
       run: () =>
         toast.error(t.error.title, {
           description: t.error.description,
-          action: {
-            label: t.error.action,
-            onClick: () => toast.success(t.error.done),
-          },
+        }),
+    },
+    {
+      label: t.longError.button,
+      run: () =>
+        toast.error(t.longError.title, {
+          description: t.longError.description,
         }),
     },
     {
@@ -36,6 +39,7 @@ export default function ToastPage() {
       run: () =>
         toast.warning(t.warning.title, {
           description: t.warning.description,
+          ripple: true,
         }),
     },
     {

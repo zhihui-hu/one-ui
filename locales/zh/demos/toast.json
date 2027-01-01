@@ -1,5 +1,5 @@
 {
-  "labels": { "dismiss": "关闭" },
+  "labels": { "dismiss": "关闭", "copy": "复制", "copied": "已复制" },
   "containerAriaLabel": "通知",
   "success": {
     "button": "成功",
@@ -12,6 +12,11 @@
     "description": "文件超过 10 MB。",
     "action": "重试",
     "done": "已上传"
+  },
+  "longError": {
+    "button": "长错误",
+    "title": "请求失败（502）",
+    "description": "POST /api/v1/uploads 返回 502 Bad Gateway：上游服务读取响应头超时，请稍后重试或复制完整信息提交排查（requestId: req_9f8a7c6d5e4b3a21）。"
   },
   "warning": {
     "button": "警告",

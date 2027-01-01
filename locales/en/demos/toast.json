@@ -1,5 +1,5 @@
 {
-  "labels": { "dismiss": "Dismiss" },
+  "labels": { "dismiss": "Dismiss", "copy": "Copy", "copied": "Copied" },
   "containerAriaLabel": "Notifications",
   "success": {
     "button": "Success",
@@ -12,6 +12,11 @@
     "description": "The file is over 10 MB.",
     "action": "Retry",
     "done": "Uploaded"
+  },
+  "longError": {
+    "button": "Long error",
+    "title": "Request failed (502)",
+    "description": "POST /api/v1/uploads failed with 502 Bad Gateway: upstream timed out while reading response headers. Retry later or copy this detail for support (requestId: req_9f8a7c6d5e4b3a21)."
   },
   "warning": {
     "button": "Warning",

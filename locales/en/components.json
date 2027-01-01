@@ -204,19 +204,20 @@
   "toast": {
     "name": "Toast",
     "description": "A toast notification with animated status icons, built on Sonner.",
-    "interaction": "A new toast arrives with a ripple around it. Toasts fan out when hovered, and a promise toast changes from a spinner into a check or a cross in place. Swipe a toast away, press its action, or hover it to show the close button.",
+    "interaction": "Routine confirmations dismiss automatically, error toasts stay open with a copy button, and important notices can opt into a ripple effect. Toasts fan out when hovered, and a promise toast changes from a spinner into a check or a cross in place.",
     "props": {
       "toast(title, options)": "Shows a plain toast and returns its id. toast.success, toast.error, toast.warning, toast.info and toast.loading take the same arguments and add a status icon.",
       "toast.promise": "Shows messages.loading until the task settles, then swaps to messages.success or messages.error in the same toast. Either can be a function of the result.",
       "description": "Muted second line under the title.",
-      "action": "A button with smooth corners on the right. Clicking it runs onClick and closes the toast.",
-      "duration": "Milliseconds before the toast closes. Loading toasts stay until updated or dismissed.",
+      "action": "A button with smooth corners on the right. Clicking it runs onClick and closes the toast unless dismissOnClick is false.",
+      "copyText": "Shows a text copy button without dismissing the toast. Enabled by default on error toasts; pass false to hide it or a string to customize the copied text.",
+      "duration": "Milliseconds before the toast closes. Defaults to 4000ms for routine toasts, 6000ms for warnings or actions, and Infinity for errors and loading.",
       "id": "Reuse an id to update a toast that is already showing instead of adding a new one.",
       "dismissible": "Shows the close button and allows swiping it away.",
       "position": "Where the stack sits. Toaster also accepts Sonner props like expand, visibleToasts, offset, duration and hotkey.",
-      "ripple": "Plays a Liquid Glass ripple for newly arriving toasts when WebGL2 is available. Set to false to turn it off. Reduced motion disables the ripple.",
+      "ripple": "Plays a Liquid Glass ripple to draw attention when WebGL2 is available. Defaults to false; enable per toast or on Toaster. Reduced motion disables it.",
       "gap": "On Toaster, the space in pixels between expanded toasts.",
-      "labels": "Set on Toaster. Overrides the accessible label of every toast's close button.",
+      "labels": "Set on Toaster. Overrides the close button label and copy button text.",
       "swipeDirections": "Directions that dismiss a toast. Includes horizontal swipes and the nearest vertical edge by default."
     },
     "credits": [
