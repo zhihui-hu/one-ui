@@ -1,6 +1,12 @@
 "use client";
 
-import { useRef, useState, type ComponentProps } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ComponentProps,
+} from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
 
@@ -65,6 +71,9 @@ const ROLL = {
 
 const SHAKE = [0, -5, 4, -2, 0];
 
+const useIsomorphicLayoutEffect =
+  typeof window !== "undefined" ? useLayoutEffect : useEffect;
+
 const toSlots = (code: string, length: number) =>
   Array.from({ length }, (_, i) => code[i] ?? "");
 
@@ -122,7 +131,7 @@ export function OtpInput({
   );
   const [cleared, setCleared] = useState(false);
   const [focused, setFocused] = useState<number | null>(null);
-  const [caretX, setCaretX] = useState(0);
+  const [caretX, setCaretX] = useState<number | null>(null);
   const inputs = useRef<(HTMLInputElement | null)[]>([]);
   const cells = useRef<(HTMLDivElement | null)[]>([]);
   // the slot the user deliberately moved to, so a full code only changes on purpose
@@ -136,7 +145,16 @@ export function OtpInput({
       : toSlots(value, length);
   const numeric = type === "numbers";
   const scale = SIZES[size];
-  const caretVisible = focused !== null && !slots[focused];
+  const caretVisible = focused !== null && !slots[focused] && caretX !== null;
+
+  // child input autofocus fires before parent cell ref attaches
+  useIsomorphicLayoutEffect(() => {
+    if (focused === null) return;
+    const cell = cells.current[focused];
+    if (cell && cell.offsetWidth > 0) {
+      setCaretX(cell.offsetLeft + cell.offsetWidth / 2);
+    }
+  }, [focused, size, length]);
 
   const commit = (next: string[]) => {
     if (value === undefined) setUncontrolled(next);
@@ -259,9 +277,14 @@ export function OtpInput({
           const index = inputs.current.indexOf(
             event.target as HTMLInputElement,
           );
-          const cell = cells.current[index];
+          if (index === -1) return;
+          const cell =
+            cells.current[index] ??
+            (event.target as HTMLInputElement).parentElement;
           setFocused(index);
-          if (cell) setCaretX(cell.offsetLeft + cell.offsetWidth / 2);
+          if (cell && cell.offsetWidth > 0) {
+            setCaretX(cell.offsetLeft + cell.offsetWidth / 2);
+          }
         }}
         onBlur={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget as Node)) {
